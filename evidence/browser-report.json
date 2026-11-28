@@ -1,12 +1,12 @@
 {
-  "validatedAt": "2026-11-28T05:54:58.866Z",
+  "validatedAt": "2026-11-28T17:54:58.450Z",
   "mode": "preview",
-  "baseUrl": "http://127.0.0.1:7100",
+  "baseUrl": "http://127.0.0.1:7102",
   "checks": [
     {
       "name": "local validation server starts on requested host and port",
       "pass": true,
-      "details": "http://127.0.0.1:7100"
+      "details": "http://127.0.0.1:7102"
     },
     {
       "name": "cold start opens Earth with a You Are Here frame",
@@ -163,9 +163,9 @@
       "pass": true,
       "details": {
         "before": {
-          "x": -8.650450142975867,
-          "y": 38.55296224662704,
-          "z": 41.36228734407745,
+          "x": -8.65045014297251,
+          "y": 38.552962246625135,
+          "z": 41.36228734407994,
           "targetX": 0,
           "targetY": 0,
           "targetZ": 0
@@ -196,7 +196,7 @@
       "details": null
     },
     {
-      "name": "Gaia neighbourhood discloses measured reference astrometry, derived time, fixed display radius, and incompleteness",
+      "name": "Gaia neighbourhood discloses measured astrometry, derived time, fixed radius, incompleteness, and the unofficial thread",
       "pass": true,
       "details": null
     },
@@ -288,7 +288,7 @@
       "details": null
     },
     {
-      "name": "Gaia method links the direct astrometry field definitions and discloses motion limits",
+      "name": "Gaia method links scientific sources and discloses motion and unofficial-thread limits",
       "pass": true,
       "details": null
     },
@@ -296,7 +296,7 @@
       "name": "desktop Gaia method stays bounded and clears the course action and time instrument",
       "pass": true,
       "details": {
-        "panelTop": 296,
+        "panelTop": 194,
         "panelBottom": 654,
         "panelLeft": 965.375,
         "panelRight": 1395.375,
@@ -329,6 +329,74 @@
         "timeTop": 664.625,
         "timeVisible": true
       }
+    },
+    {
+      "name": "observer shift preserves exact selected time, canvas, camera, and controls while creating a shareable URL",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "Barnard observer draws 383 sources, excludes its self-direction, and hides the independent NASA overlay",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "WebGL observer-relative source probe matches independent subtraction, RA/Dec, model distance, and Float32 display coordinates",
+      "pass": true,
+      "details": {
+        "expected": {
+          "sourceId": "114207651462714880",
+          "ra": 50.71051413670665,
+          "dec": 20.283318486114098,
+          "relativePositionPc": [
+            5.231738147928139,
+            3.0534248422011965,
+            6.394328635689862
+          ],
+          "observerDistancePc": 8.80806028684303,
+          "displayRadius": 17.890580646377785,
+          "displayPosition": [
+            10.626497799527103,
+            6.201994719388254,
+            12.987905215309867
+          ],
+          "heliocentricPositionPc": [
+            5.2071715382023145,
+            3.2959975859862434,
+            4.580213648600068
+          ]
+        }
+      }
+    },
+    {
+      "name": "six real sources redraw the actual thread and home is the exact negative observer vector",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "observer exact-link reload restores Barnard, selected time, 383 sources, and independent shifted geometry",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "shifted selected-time stepping updates the observer-relative buffer without recreating or moving the scene",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "shifted source audit exposes 383 selectable sources and omits only the observer",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "shifted inspector separates heliocentric published distance from observer-relative derived values and corrections",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "return to Sun restores all 384 sources, Barnard diagnostics, the original NASA geometry, and the same camera and canvas",
+      "pass": true,
+      "details": null
     },
     {
       "name": "golden path arrives at the real TRAPPIST-1 system",
@@ -398,7 +466,7 @@
     {
       "name": "system URL is shareable",
       "pass": true,
-      "details": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=system&from=atlas&q=TRAPPIST-1+e"
+      "details": "http://127.0.0.1:7102/?planet=TRAPPIST-1+e&view=system&from=atlas&q=TRAPPIST-1+e"
     },
     {
       "name": "all seven TRAPPIST-1 worlds have DOM alternatives",
@@ -448,7 +516,7 @@
     {
       "name": "direct camera manipulation remains on the world canvas and updates URL state",
       "pass": true,
-      "details": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.116&el=0.121"
+      "details": "http://127.0.0.1:7102/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.116&el=0.121"
     },
     {
       "name": "deep link reopens the same world and camera",
@@ -479,15 +547,15 @@
       "name": "portrait: copy exact link preserves world, camera, and template",
       "pass": true,
       "details": {
-        "clipboard": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.116&el=0.121&share=portrait",
-        "current": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.116&el=0.121&share=portrait"
+        "clipboard": "http://127.0.0.1:7102/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.116&el=0.121&share=portrait",
+        "current": "http://127.0.0.1:7102/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.116&el=0.121&share=portrait"
       }
     },
     {
       "name": "portrait: actual high-resolution PNG download has correct dimensions and content",
       "pass": true,
       "details": {
-        "bytes": 2748575,
+        "bytes": 2748485,
         "filename": "trappist-1-e-portrait.png",
         "width": 1800,
         "height": 2250
@@ -497,15 +565,15 @@
       "name": "field-note: copy exact link preserves world, camera, and template",
       "pass": true,
       "details": {
-        "clipboard": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.116&el=0.121&share=field-note",
-        "current": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.116&el=0.121&share=field-note"
+        "clipboard": "http://127.0.0.1:7102/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.116&el=0.121&share=field-note",
+        "current": "http://127.0.0.1:7102/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.116&el=0.121&share=field-note"
       }
     },
     {
       "name": "field-note: actual high-resolution PNG download has correct dimensions and content",
       "pass": true,
       "details": {
-        "bytes": 1123616,
+        "bytes": 1123763,
         "filename": "trappist-1-e-field-note.png",
         "width": 2400,
         "height": 1800
@@ -515,15 +583,15 @@
       "name": "orbital-study: copy exact link preserves world, camera, and template",
       "pass": true,
       "details": {
-        "clipboard": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.116&el=0.121&share=orbital-study",
-        "current": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.116&el=0.121&share=orbital-study"
+        "clipboard": "http://127.0.0.1:7102/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.116&el=0.121&share=orbital-study",
+        "current": "http://127.0.0.1:7102/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.116&el=0.121&share=orbital-study"
       }
     },
     {
       "name": "orbital-study: actual high-resolution PNG download has correct dimensions and content",
       "pass": true,
       "details": {
-        "bytes": 544824,
+        "bytes": 544729,
         "filename": "trappist-1-e-orbital-study.png",
         "width": 2200,
         "height": 2200
@@ -533,8 +601,8 @@
       "name": "Share closes with Escape back to the same world and camera",
       "pass": true,
       "details": {
-        "before": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.116&el=0.121",
-        "after": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.116&el=0.121"
+        "before": "http://127.0.0.1:7102/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.116&el=0.121",
+        "after": "http://127.0.0.1:7102/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.116&el=0.121"
       }
     },
     {
@@ -555,7 +623,7 @@
     {
       "name": "migrated exact link removes all legacy Studio parameters",
       "pass": true,
-      "details": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&az=0.000&el=0.080&share=portrait"
+      "details": "http://127.0.0.1:7102/?planet=TRAPPIST-1+e&view=planet&az=0.000&el=0.080&share=portrait"
     },
     {
       "name": "system view contains a seven-world orbital fingerprint",
@@ -864,12 +932,12 @@
       "pass": true,
       "details": {
         "panel": {
-          "top": 529.125,
+          "top": 514.734375,
           "bottom": 700,
           "left": 16,
           "right": 359,
           "width": 343,
-          "height": 170.875
+          "height": 185.265625
         },
         "course": {
           "top": 357.125,
@@ -907,9 +975,17 @@
           {
             "top": 559.515625,
             "bottom": 603.515625,
-            "left": 245.3125,
+            "left": 165.609375,
+            "right": 209.609375,
+            "width": 44,
+            "height": 44
+          },
+          {
+            "top": 559.515625,
+            "bottom": 603.515625,
+            "left": 252.203125,
             "right": 346,
-            "width": 100.6875,
+            "width": 93.796875,
             "height": 44
           },
           {
@@ -964,6 +1040,113 @@
     },
     {
       "name": "closing mobile Gaia inspection restores the secondary action and time instrument",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile observer shift preserves selected time, canvas, camera, and independent source geometry",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile Barnard observer: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 375,
+        "scrollWidth": 375,
+        "height": 812,
+        "scrollHeight": 812
+      }
+    },
+    {
+      "name": "mobile shifted instrument clears course, method, and disclosure with 44px touch targets",
+      "pass": true,
+      "details": {
+        "panel": {
+          "top": 514.734375,
+          "bottom": 700,
+          "left": 16,
+          "right": 359,
+          "width": 343,
+          "height": 185.265625
+        },
+        "course": {
+          "top": 361.125,
+          "bottom": 413.125,
+          "left": 22,
+          "right": 353,
+          "width": 331,
+          "height": 52
+        },
+        "method": {
+          "top": 463.125,
+          "bottom": 507.125,
+          "left": 22,
+          "right": 353,
+          "width": 331,
+          "height": 44
+        },
+        "disclosure": {
+          "top": 724.40625,
+          "bottom": 750,
+          "left": 22,
+          "right": 353,
+          "width": 331,
+          "height": 25.59375
+        },
+        "controls": [
+          {
+            "top": 559.515625,
+            "bottom": 603.515625,
+            "left": 29,
+            "right": 73,
+            "width": 44,
+            "height": 44
+          },
+          {
+            "top": 559.515625,
+            "bottom": 603.515625,
+            "left": 79,
+            "right": 123,
+            "width": 44,
+            "height": 44
+          },
+          {
+            "top": 559.515625,
+            "bottom": 603.515625,
+            "left": 186.375,
+            "right": 230.375,
+            "width": 44,
+            "height": 44
+          },
+          {
+            "top": 559.515625,
+            "bottom": 603.515625,
+            "left": 293.75,
+            "right": 346,
+            "width": 52.25,
+            "height": 44
+          },
+          {
+            "top": 624.3125,
+            "bottom": 668.3125,
+            "left": 29,
+            "right": 346,
+            "width": 317,
+            "height": 44
+          }
+        ],
+        "viewportWidth": 375,
+        "viewportHeight": 812
+      }
+    },
+    {
+      "name": "mobile shifted narrative discloses the illustrative thread and hidden NASA hosts",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile return restores the source count, original NASA overlay, URL, canvas, and camera",
       "pass": true,
       "details": null
     },
@@ -1163,6 +1346,26 @@
       "details": null
     },
     {
+      "name": "reduced-motion observer shift is explicit, exact-linkable, and free of CSS animation",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion Barnard observer: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1280,
+        "scrollWidth": 1280,
+        "height": 800,
+        "scrollHeight": 800
+      }
+    },
+    {
+      "name": "reduced-motion shifted manual time preserves the observer and updates derived geometry",
+      "pass": true,
+      "details": null
+    },
+    {
       "name": "gas giant receives bands, never solid terrain",
       "pass": true,
       "details": null
@@ -1181,7 +1384,7 @@
       "name": "reduced-motion exports a full-resolution Field Note PNG",
       "pass": true,
       "details": {
-        "bytes": 1176968
+        "bytes": 1176778
       }
     },
     {
@@ -1240,7 +1443,7 @@
       }
     },
     {
-      "name": "no-WebGL Gaia fallback renders all 384 traceable sources",
+      "name": "no-WebGL Gaia fallback renders 384 traceable sources and discloses the unofficial six-source thread",
       "pass": true,
       "details": null
     },
@@ -1275,6 +1478,26 @@
       "details": null
     },
     {
+      "name": "no-WebGL observer shift draws 383 sources, excludes observer self-direction, hides NASA hosts, and retains honest still copy",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL shifted source matches independent relative vector, RA/Dec, model distance, and display geometry",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL six-source polygon and home marker match independent observer-relative geometry",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL return restores 384 sources, 96 unchanged NASA hosts, and the observer-free exact URL",
+      "pass": true,
+      "details": null
+    },
+    {
       "name": "no-WebGL fallback renders a still reconstruction",
       "pass": true,
       "details": null
@@ -1293,7 +1516,7 @@
       "name": "no-WebGL static renderer exports a high-resolution Orbital Study PNG",
       "pass": true,
       "details": {
-        "bytes": 542832
+        "bytes": 543068
       }
     },
     {
@@ -1335,7 +1558,7 @@
       "ready": true,
       "view": "earth",
       "planet": null,
-      "fps": 34,
+      "fps": 23,
       "drawCalls": 2,
       "triangles": 20896,
       "systems": 4865,
@@ -1344,6 +1567,7 @@
       "issEpoch": null,
       "moonEpoch": null,
       "gaiaYearOffset": 0,
+      "gaiaObserver": "sun",
       "camera": {
         "x": 0,
         "y": 0.4492529737540238,
@@ -1354,13 +1578,13 @@
       },
       "transitioning": false,
       "resources": 12,
-      "transferBytes": 2321737
+      "transferBytes": 2325519
     },
     "iss": {
       "ready": true,
       "view": "earth",
       "planet": null,
-      "fps": 42,
+      "fps": 34,
       "drawCalls": 5,
       "triangles": 22056,
       "systems": 4865,
@@ -1369,6 +1593,7 @@
       "issEpoch": "2026-11-27T09:39:25.185Z",
       "moonEpoch": null,
       "gaiaYearOffset": 0,
+      "gaiaObserver": "sun",
       "camera": {
         "x": 0,
         "y": 0.4492529737540238,
@@ -1383,7 +1608,7 @@
       "ready": true,
       "view": "earth",
       "planet": null,
-      "fps": 42,
+      "fps": 35,
       "drawCalls": 5,
       "triangles": 22728,
       "systems": 4865,
@@ -1392,6 +1617,7 @@
       "issEpoch": null,
       "moonEpoch": "2026-12-18T03:00:00.000Z",
       "gaiaYearOffset": 0,
+      "gaiaObserver": "sun",
       "camera": {
         "x": 0,
         "y": 0.4492529737540238,
@@ -1406,7 +1632,7 @@
       "ready": true,
       "view": "solar",
       "planet": null,
-      "fps": 57,
+      "fps": 46,
       "drawCalls": 19,
       "triangles": 14754,
       "systems": 4865,
@@ -1415,6 +1641,7 @@
       "issEpoch": null,
       "moonEpoch": null,
       "gaiaYearOffset": 0,
+      "gaiaObserver": "sun",
       "camera": {
         "x": -8.650450142977336,
         "y": 38.55296224662774,
@@ -1429,8 +1656,8 @@
       "ready": true,
       "view": "neighbourhood",
       "planet": null,
-      "fps": 60,
-      "drawCalls": 3,
+      "fps": 58,
+      "drawCalls": 4,
       "triangles": 2,
       "systems": 4865,
       "planets": 6473,
@@ -1438,6 +1665,31 @@
       "issEpoch": null,
       "moonEpoch": null,
       "gaiaYearOffset": 1000,
+      "gaiaObserver": "sun",
+      "camera": {
+        "x": 0,
+        "y": 7.000000000000002,
+        "z": 43.999999999999986,
+        "targetX": 0,
+        "targetY": 0,
+        "targetZ": 0
+      },
+      "transitioning": false
+    },
+    "neighbourhoodBarnard": {
+      "ready": true,
+      "view": "neighbourhood",
+      "planet": null,
+      "fps": 60,
+      "drawCalls": 4,
+      "triangles": 4,
+      "systems": 4865,
+      "planets": 6473,
+      "solarEpoch": "2026-11-26T00:00:00.000Z",
+      "issEpoch": null,
+      "moonEpoch": null,
+      "gaiaYearOffset": 2000,
+      "gaiaObserver": "barnard",
       "camera": {
         "x": 0,
         "y": 7.000000000000002,
@@ -1461,6 +1713,7 @@
       "issEpoch": null,
       "moonEpoch": null,
       "gaiaYearOffset": 0,
+      "gaiaObserver": "sun",
       "camera": {
         "x": 40.70286419357998,
         "y": -3.692278068855854,
@@ -1475,7 +1728,7 @@
       "ready": true,
       "view": "atlas",
       "planet": null,
-      "fps": 60,
+      "fps": 57,
       "drawCalls": 6,
       "triangles": 2,
       "systems": 4865,
@@ -1484,10 +1737,11 @@
       "issEpoch": null,
       "moonEpoch": null,
       "gaiaYearOffset": 0,
+      "gaiaObserver": "sun",
       "camera": {
-        "x": -0.4577370143272756,
+        "x": -0.4151612315513373,
         "y": 1.036737631740055,
-        "z": 17.964288238297915,
+        "z": 17.96532260313604,
         "targetX": 0,
         "targetY": 0,
         "targetZ": 0
@@ -1500,7 +1754,7 @@
       "ready": true,
       "view": "planet",
       "planet": "TRAPPIST-1 e",
-      "fps": 26,
+      "fps": 21,
       "drawCalls": 4,
       "triangles": 26498,
       "systems": 4865,
@@ -1509,10 +1763,11 @@
       "issEpoch": null,
       "moonEpoch": null,
       "gaiaYearOffset": 0,
+      "gaiaObserver": "sun",
       "camera": {
-        "x": -4.1124971129607845e-7,
-        "y": 0.4499999999999999,
-        "z": 7.123008113139342,
+        "x": -0.0000039300876391592765,
+        "y": 0.4499999999999997,
+        "z": 7.123008113138265,
         "targetX": 0,
         "targetY": 0,
         "targetZ": 0
@@ -1530,9 +1785,14 @@
     "desktop-earth-moon.png",
     "desktop-earth.png",
     "desktop-evidence.png",
+    "desktop-gaia-barnard-reduced-motion.png",
+    "desktop-gaia-barnard-selected-time.png",
+    "desktop-gaia-barnard-source.png",
+    "desktop-gaia-barnard.png",
     "desktop-gaia-method.png",
     "desktop-gaia-selected-time.png",
     "desktop-gaia-source.png",
+    "desktop-gaia-sun-restored.png",
     "desktop-gas-giant-reduced-motion.png",
     "desktop-journeys.png",
     "desktop-lookback.png",
@@ -1550,6 +1810,7 @@
     "desktop-static-earth-moon.png",
     "desktop-static-earth.png",
     "desktop-static-fallback.png",
+    "desktop-static-gaia-barnard.png",
     "desktop-static-gaia-selected-time.png",
     "desktop-static-gaia-source.png",
     "desktop-static-neighbourhood.png",
@@ -1561,6 +1822,7 @@
     "mobile-earth-moon.png",
     "mobile-earth.png",
     "mobile-evidence.png",
+    "mobile-gaia-barnard.png",
     "mobile-gaia-method.png",
     "mobile-gaia-selected-time.png",
     "mobile-gaia-source.png",

@@ -14,6 +14,7 @@ interface Window {
     issEpoch: string | null;
     moonEpoch: string | null;
     gaiaYearOffset: number;
+    gaiaObserver: import('./lib/gaia').GaiaObserver;
     camera: { x: number; y: number; z: number; targetX: number; targetY: number; targetZ: number };
     transitioning: boolean;
   };

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { Body, GeoMoon, HelioVector, KM_PER_AU, Rotation_EQJ_ECL, RotateVector } from 'astronomy-engine';
 import { json2satrec, propagate } from 'satellite.js';
 import { buildSnapshot } from './fetch-gaia-neighbourhood.mjs';
-import { BARNARD_SOURCE_ID, independentGaiaState } from './gaia-motion-reference.mjs';
+import { BARNARD_SOURCE_ID, independentGaiaObserverView, independentGaiaState, independentGaiaSunView } from './gaia-motion-reference.mjs';
 
 const root = process.cwd();
 const read = async (relative) => readFile(path.join(root, relative), 'utf8');
@@ -46,6 +46,24 @@ const barnardExpectedAngle = Math.atan(Math.hypot(barnard.pmra, barnard.pmdec) *
 assert(Math.abs(barnardAngularChange - barnardExpectedAngle) < 1e-12, 'Independent Barnard +1,000-year tangent-motion probe disagrees with its angular contract.');
 assert(barnardReference.displayRadius === barnardProbe.displayRadius && Math.abs(Math.hypot(...barnardProbe.displayPosition) - barnardReference.displayRadius) < 1e-12, 'Barnard display radius did not remain fixed at the J2016.0 median.');
 assert(barnardProbe.ra !== barnardReference.ra && barnardProbe.dec !== barnardReference.dec && barnardProbe.distancePc > barnardReference.distancePc, 'Barnard selected-time probe did not independently change both direction and model distance.');
+assert(gaia.observerModel.status === 'DERIVED' && gaia.observerModel.barnardSourceId === BARNARD_SOURCE_ID, 'Gaia observer identity or derivation status changed.');
+assert(gaia.observerModel.geometryPolicy.includes('subtract Barnard’s selected-time derived Cartesian vector') && gaia.observerModel.displayPolicy.includes('no selected-time or observer-relative distance interval'), 'Gaia observer geometry or uncertainty policy is incomplete.');
+assert(gaia.observerModel.overlayPolicy.includes('hidden for the Barnard observer') && gaia.observerModel.lightTimePolicy.includes('No light-time'), 'Gaia observer overlay or geometric-view policy is incomplete.');
+const patternIds = gaia.observerModel.referencePattern.sourceIds;
+assert(gaia.observerModel.referencePattern.status === 'IMAGINED' && gaia.observerModel.referencePattern.officialConstellation === false && patternIds.length === 6 && new Set(patternIds).size === 6 && !patternIds.includes(BARNARD_SOURCE_ID), 'Gaia reference thread must remain six distinct, unofficial, non-observer sources.');
+const patternStar = gaia.stars.find((star) => star.source_id === patternIds[0]);
+assert(patternStar, 'Gaia reference-thread probe source is missing.');
+const patternSunProbe = independentGaiaObserverView(patternStar, barnard, 1000, 'sun');
+const patternObserverProbe = independentGaiaObserverView(patternStar, barnard, 1000, 'barnard');
+const expectedRelative = patternSunProbe.positionPc.map((component, index) => component - barnardProbe.positionPc[index]);
+assert(patternObserverProbe.relativePositionPc.every((component, index) => Math.abs(component - expectedRelative[index]) < 1e-12), 'Independent observer-relative vector subtraction failed.');
+assert(Math.abs(patternObserverProbe.observerDistancePc - Math.hypot(...expectedRelative)) < 1e-12 && Math.abs(patternObserverProbe.displayRadius - (5 + 13 * Math.log10(patternObserverProbe.observerDistancePc + 1))) < 1e-12, 'Observer-relative model distance or display transform failed.');
+assert(patternObserverProbe.ra !== patternSunProbe.ra && patternObserverProbe.dec !== patternSunProbe.dec && Math.abs(Math.hypot(...patternObserverProbe.displayPosition) - patternObserverProbe.displayRadius) < 1e-12, 'Observer shift did not independently deform the reference source geometry.');
+const homeProbe = independentGaiaSunView(barnard, 1000);
+assert(homeProbe.relativePositionPc.every((component, index) => Math.abs(component + barnardProbe.positionPc[index]) < 1e-12) && Math.abs(homeProbe.observerDistancePc - barnardProbe.distancePc) < 1e-12, 'Home is not independently opposite the selected-time observer vector.');
+let observerSelfExcluded = false;
+try { independentGaiaObserverView(barnard, barnard, 1000, 'barnard'); } catch { observerSelfExcluded = true; }
+assert(observerSelfExcluded, 'The observer must not acquire a sky direction from itself.');
 
 const solar = await json('src/data/solar-system.json');
 const solarBodies = [
@@ -228,6 +246,31 @@ const report = {
       fixedDisplayRadius: barnardProbe.displayRadius,
       radialVelocityAssumption: 0,
       selectedTimeCovariance: null,
+    },
+    observerShift: {
+      status: gaia.observerModel.status,
+      observer: 'Barnard’s Star',
+      observerSourceId: BARNARD_SOURCE_ID,
+      probeSourceId: patternStar.source_id,
+      probeYearOffset: 1000,
+      visibleSourceCount: gaia.rowCount - 1,
+      observerSelfExcluded,
+      relativePositionPc: patternObserverProbe.relativePositionPc,
+      observerRelativeRaDecDeg: [patternObserverProbe.ra, patternObserverProbe.dec],
+      observerRelativeModelDistancePc: patternObserverProbe.observerDistancePc,
+      observerRelativeDistanceInterval: null,
+      displayRadius: patternObserverProbe.displayRadius,
+      homeRelativePositionPc: homeProbe.relativePositionPc,
+      homeObserverRelativeModelDistancePc: homeProbe.observerDistancePc,
+      homeDisplayPosition: homeProbe.displayPosition,
+      nasaOverlay: 'hidden while shifted; restored at unchanged Sun-centred archive geometry',
+      lightTimeCorrection: false,
+      aberrationCorrection: false,
+      referenceThread: {
+        status: gaia.observerModel.referencePattern.status,
+        officialConstellation: false,
+        sourceIds: patternIds,
+      },
     },
     exactRawRuntimeMatch: true,
   },

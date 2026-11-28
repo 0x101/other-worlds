@@ -2,7 +2,7 @@ import type { Catalogue, PlanetRow, ViewName } from '../types';
 import { generateWorld, displayOrbit } from '../lib/world';
 import { hashString, skyPosition } from '../lib/catalogue';
 import { hostColor, lookBackGeometry, nearbyHosts, solarDisplayBodies } from '../lib/goldenPath';
-import { GAIA_NEIGHBOURHOOD, formatGaiaTime, gaiaDisplayColour, gaiaStateAt, type GaiaStar } from '../lib/gaia';
+import { BARNARD_SOURCE_ID, formatGaiaTime, gaiaDisplayColour, gaiaObserverViewAt, gaiaReferencePatternAt, gaiaSunViewAt, gaiaVisibleStars, type GaiaObserver, type GaiaStar } from '../lib/gaia';
 import { formatSolarEpoch } from '../lib/solarTime';
 import { formatIssEpoch, issStateAt, issTraceAt } from '../lib/iss';
 import { formatMoonEpoch, moonStateAt, moonTraceAt } from '../lib/moon';
@@ -15,11 +15,12 @@ interface StaticSceneProps {
   issEpoch: string | null;
   moonEpoch: string | null;
   gaiaYearOffset: number;
+  gaiaObserver: GaiaObserver;
   onSelect: (planet: PlanetRow) => void;
   onGaiaSelect: (star: GaiaStar) => void;
 }
 
-export default function StaticScene({ catalogue, view, planet, solarEpoch, issEpoch, moonEpoch, gaiaYearOffset, onSelect, onGaiaSelect }: StaticSceneProps) {
+export default function StaticScene({ catalogue, view, planet, solarEpoch, issEpoch, moonEpoch, gaiaYearOffset, gaiaObserver, onSelect, onGaiaSelect }: StaticSceneProps) {
   const iss = view === 'earth' && issEpoch ? { state: issStateAt(issEpoch), trace: issTraceAt(issEpoch) } : null;
   const moon = view === 'earth' && moonEpoch ? { state: moonStateAt(moonEpoch), trace: moonTraceAt(moonEpoch) } : null;
   if (view === 'earth') {
@@ -77,11 +78,17 @@ export default function StaticScene({ catalogue, view, planet, solarEpoch, issEp
   }
 
   if (view === 'neighbourhood') {
+    const shifted = gaiaObserver === 'barnard';
+    const stars = gaiaVisibleStars(gaiaObserver);
+    const views = stars.map((star) => ({ star, state: gaiaObserverViewAt(star, gaiaYearOffset, gaiaObserver) }));
+    const pattern = gaiaReferencePatternAt(gaiaYearOffset, gaiaObserver);
+    const home = gaiaSunViewAt(gaiaYearOffset, gaiaObserver);
+    const homePosition = home?.displayPosition ?? { x: 0, y: 0, z: 0 };
     return (
       <div className="static-scene static-neighbourhood" data-testid="static-scene">
-        <svg viewBox="-32 -32 64 64" role="img" aria-label={`Still map of 384 quality-filtered Gaia DR3 stars at ${formatGaiaTime(gaiaYearOffset)} and 96 independent NASA exoplanet hosts at preserved archive directions; fixed reference-distance display; not a complete census`}>
-          {GAIA_NEIGHBOURHOOD.stars.map((star) => {
-            const state = gaiaStateAt(star, gaiaYearOffset);
+        <svg viewBox="-32 -32 64 64" role="img" data-gaia-observer={gaiaObserver} data-gaia-visible-count={stars.length} aria-label={shifted ? `Still geometric map from Barnard’s Star of 383 retained Gaia DR3 sources at ${formatGaiaTime(gaiaYearOffset)}; observer self-direction omitted; illustrative six-source thread; NASA hosts hidden; no light-time or aberration correction` : `Still map of 384 quality-filtered Gaia DR3 stars at ${formatGaiaTime(gaiaYearOffset)} and 96 independent NASA exoplanet hosts at preserved archive directions; illustrative six-source thread, not an official constellation; fixed reference-distance display; not a complete census`}>
+          <polygon className="gaia-reference-thread" points={pattern.map((view) => `${view.displayPosition.x},${view.displayPosition.z}`).join(' ')} fill="none" stroke="#c3b18e" strokeOpacity="0.3" strokeWidth="0.09" pointerEvents="none" data-source-ids={pattern.map((view) => view.sourceId).join(',')} data-thread-display={pattern.map((view) => [view.displayPosition.x, view.displayPosition.y, view.displayPosition.z].join(',')).join('|')} />
+          {views.map(({ star, state }) => {
             const position = state.displayPosition;
             return (
               <circle
@@ -97,17 +104,20 @@ export default function StaticScene({ catalogue, view, planet, solarEpoch, issEp
                 data-ra-deg={state.ra}
                 data-dec-deg={state.dec}
                 data-display-position={[position.x, position.y, position.z].join(',')}
+                data-relative-position-pc={[state.relativePositionPc.x, state.relativePositionPc.y, state.relativePositionPc.z].join(',')}
+                data-observer-distance-pc={state.observerDistancePc}
               >
-                <title>Gaia DR3 {star.source_id}: derived direction at {formatGaiaTime(gaiaYearOffset)}; {star.r_med_geo.toFixed(3)} pc is the published J2016.0 geometric posterior median</title>
+                <title>Gaia DR3 {star.source_id}: derived {shifted ? 'Barnard-centred' : 'selected-time'} direction at {formatGaiaTime(gaiaYearOffset)}; {star.r_med_geo.toFixed(3)} pc is the published J2016.0 heliocentric geometric posterior median{shifted ? `; ${state.observerDistancePc.toFixed(4)} pc is derived model-relative distance without an interval` : ''}</title>
               </circle>
             );
           })}
-          {nearbyHosts(catalogue).map((host) => (
+          {!shifted && nearbyHosts(catalogue).map((host) => (
             <circle className="nasa-exoplanet-host" key={host.planet.hostname} cx={host.position.x} cy={host.position.z} r="0.25" fill={hostColor(host)} stroke="#f1dec0" strokeWidth="0.05" opacity="0.9" onClick={() => onSelect(host.planet)}>
               <title>{host.planet.hostname}: {host.distancePc.toFixed(2)} parsecs, NASA archive-reported; direction unchanged by Gaia selected time</title>
             </circle>
           ))}
-          <circle cx="0" cy="0" r="0.5" fill="#e5c49a"><title>Sun / home</title></circle>
+          <circle className="gaia-home" cx={homePosition.x} cy={homePosition.z} r="0.5" fill="#e5c49a" data-display-position={[homePosition.x, homePosition.y, homePosition.z].join(',')} data-relative-position-pc={home ? [home.relativePositionPc.x, home.relativePositionPc.y, home.relativePositionPc.z].join(',') : '0,0,0'} data-observer-distance-pc={home?.observerDistancePc ?? 0}><title>Sun / home{shifted ? ' · derived opposite the observer vector' : ''}</title></circle>
+          {shifted && <circle className="gaia-observer" cx="0" cy="0" r="0.36" fill="#dc7957" data-gaia-source={BARNARD_SOURCE_ID} data-display-position="0,0,0"><title>Barnard’s Star / observer origin · no sky direction from itself</title></circle>}
         </svg>
       </div>
     );

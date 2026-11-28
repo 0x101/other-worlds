@@ -2,7 +2,7 @@ import type { ExperienceName, FilterName, JourneyState, ShareTemplate, ViewName 
 import { DEFAULT_SOLAR_EPOCH, normalizeSolarEpoch } from './solarTime';
 import { normalizeIssEpoch } from './iss';
 import { normalizeMoonEpoch } from './moon';
-import { normalizeGaiaYearOffset } from './gaia';
+import { normalizeGaiaObserver, normalizeGaiaYearOffset } from './gaia';
 
 const VIEWS: ViewName[] = ['earth', 'solar', 'neighbourhood', 'atlas', 'system', 'planet', 'lookback'];
 const FILTERS: FilterName[] = ['all', 'rocky', 'giants', 'temperate', 'transiting', 'nearby'];
@@ -15,6 +15,7 @@ export const DEFAULT_JOURNEY: JourneyState = {
   issEpoch: null,
   moonEpoch: null,
   gaiaYearOffset: 0,
+  gaiaObserver: 'sun',
   planetName: null,
   origin: 'neighbourhood',
   filter: 'all',
@@ -55,6 +56,7 @@ export function parseJourney(search: string): JourneyState {
     issEpoch,
     moonEpoch: view === 'earth' && issEpoch === null && params.has('moon') ? normalizeMoonEpoch(params.get('moon')) : null,
     gaiaYearOffset: view === 'neighbourhood' ? normalizeGaiaYearOffset(params.get('gaiaTime')) : 0,
+    gaiaObserver: view === 'neighbourhood' ? normalizeGaiaObserver(params.get('gaiaObserver')) : 'sun',
     planetName: planetName && (view === 'system' || view === 'planet' || view === 'lookback') ? planetName : null,
     origin: params.get('from') === 'atlas' ? 'atlas' : 'neighbourhood',
     filter: filterParam && FILTERS.includes(filterParam) ? filterParam : 'all',
@@ -77,6 +79,7 @@ export function journeySearch(state: JourneyState): string {
   if (state.view === 'earth' && state.issEpoch !== null) params.set('iss', normalizeIssEpoch(state.issEpoch));
   if (state.view === 'earth' && state.issEpoch === null && state.moonEpoch !== null) params.set('moon', normalizeMoonEpoch(state.moonEpoch));
   if (state.view === 'neighbourhood' && state.gaiaYearOffset !== 0) params.set('gaiaTime', String(normalizeGaiaYearOffset(String(state.gaiaYearOffset))));
+  if (state.view === 'neighbourhood' && state.gaiaObserver !== 'sun') params.set('gaiaObserver', normalizeGaiaObserver(state.gaiaObserver));
   if (state.planetName && state.origin === 'atlas') params.set('from', 'atlas');
   if (state.filter !== 'all') params.set('filter', state.filter);
   if (state.query) params.set('q', state.query);

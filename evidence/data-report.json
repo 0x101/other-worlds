@@ -1,5 +1,5 @@
 {
-  "validatedAt": "2026-11-28T06:07:43.780Z",
+  "validatedAt": "2026-11-28T17:43:47.318Z",
   "passed": true,
   "base": {
     "rows": 6473,
@@ -114,6 +114,53 @@
       "fixedDisplayRadius": 10.869444679928385,
       "radialVelocityAssumption": 0,
       "selectedTimeCovariance": null
+    },
+    "observerShift": {
+      "status": "DERIVED",
+      "observer": "Barnard’s Star",
+      "observerSourceId": "4472832130942575872",
+      "probeSourceId": "114207651462714880",
+      "probeYearOffset": 1000,
+      "visibleSourceCount": 383,
+      "observerSelfExcluded": true,
+      "relativePositionPc": [
+        5.231738147928139,
+        3.0534248422011965,
+        6.394328635689862
+      ],
+      "observerRelativeRaDecDeg": [
+        50.71051413670665,
+        20.283318486114098
+      ],
+      "observerRelativeModelDistancePc": 8.80806028684303,
+      "observerRelativeDistanceInterval": null,
+      "displayRadius": 17.890580646377785,
+      "homeRelativePositionPc": [
+        0.024566609725824813,
+        -0.2425727437850471,
+        1.8141149870897937
+      ],
+      "homeObserverRelativeModelDistancePc": 1.8304256993182295,
+      "homeDisplayPosition": [
+        0.14594370276797103,
+        -1.4410602363809686,
+        10.777175256072713
+      ],
+      "nasaOverlay": "hidden while shifted; restored at unchanged Sun-centred archive geometry",
+      "lightTimeCorrection": false,
+      "aberrationCorrection": false,
+      "referenceThread": {
+        "status": "IMAGINED",
+        "officialConstellation": false,
+        "sourceIds": [
+          "114207651462714880",
+          "96331172942614528",
+          "87921523897823872",
+          "2560771312759450496",
+          "2515037264041041536",
+          "3269362645115584640"
+        ]
+      }
     },
     "exactRawRuntimeMatch": true
   },

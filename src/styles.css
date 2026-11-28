@@ -548,7 +548,10 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .gaia-time-readout > span { color: var(--p-faint); font-size: 8px; letter-spacing: .14em; text-transform: uppercase; }
 .gaia-time-readout > output { color: var(--text); font-size: 11px; font-variant-numeric: tabular-nums; letter-spacing: .035em; }
 .gaia-time-actions { display: flex; gap: 6px; margin-top: 10px; }
-.gaia-time-actions .text-button { margin-left: auto; font-size: 10px; }
+.gaia-time-actions .text-button { min-height: 44px; margin-left: 0; padding-right: 7px; padding-left: 7px; font-size: 9px; white-space: nowrap; }
+.gaia-time-actions .gaia-reset { margin-left: auto; }
+.gaia-time-actions .gaia-observer-toggle { color: var(--accent); }
+.gaia-time-readout strong { color: var(--text-muted); font-weight: 500; }
 .gaia-time-slider { display: grid; gap: 4px; margin-top: 8px; color: var(--text-muted); font-size: 8px; letter-spacing: .04em; }
 .gaia-time-slider input { width: 100%; min-height: 30px; margin: 0; accent-color: var(--p-accent); cursor: pointer; }
 .gaia-time-bounds { display: flex; justify-content: space-between; margin-top: -5px; color: var(--p-faint); font-size: 7px; font-variant-numeric: tabular-nums; }
@@ -572,12 +575,18 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .gaia-time-readout > span { font-size: 7px; }
   .gaia-time-readout > output { font-size: 9px; text-align: right; }
   .gaia-time-actions { margin-top: 6px; }
-  .gaia-time-actions .icon-button { width: 44px; height: 44px; }
+  .gaia-time-actions .icon-button { width: 44px; height: 44px; flex: 0 0 44px; }
+  .gaia-time-actions .text-button { min-width: 44px; min-height: 44px; }
+  .gaia-time-actions .gaia-reset span { display: none; }
+  .gaia-time-actions .gaia-observer-toggle { margin-left: auto; }
   .gaia-time-slider { margin-top: 4px; }
   .gaia-time-slider input { min-height: 44px; }
   .gaia-time > p { margin-top: 5px; font-size: 7px; }
   .gaia-time-suppressed { display: none; }
   .neighbourhood-copy.gaia-inspection-active .expedition-actions .text-button { display: none; }
+  .neighbourhood-copy.gaia-observer-active h1 { margin-bottom: 8px; }
+  .neighbourhood-copy.gaia-observer-active .expedition-actions { margin-top: 4px; }
+  .neighbourhood-copy.gaia-observer-active .gaia-method { margin-top: 0; }
   .gaia-inspector .gaia-inspector-limit { font-size: 8px; }
 }
 

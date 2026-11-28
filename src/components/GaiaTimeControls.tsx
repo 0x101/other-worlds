@@ -1,30 +1,35 @@
-import { ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Orbit, RotateCcw } from 'lucide-react';
 import {
   GAIA_MAX_YEAR_OFFSET,
   GAIA_MIN_YEAR_OFFSET,
   GAIA_YEAR_STEP,
   formatGaiaTime,
   shiftGaiaYearOffset,
+  type GaiaObserver,
 } from '../lib/gaia';
 
 interface GaiaTimeControlsProps {
   offset: number;
+  observer: GaiaObserver;
   staticMode: boolean;
   suppressed?: boolean;
   onOffset: (offset: number) => void;
+  onObserver: (observer: GaiaObserver) => void;
 }
 
-export default function GaiaTimeControls({ offset, staticMode, suppressed = false, onOffset }: GaiaTimeControlsProps) {
+export default function GaiaTimeControls({ offset, observer, staticMode, suppressed = false, onOffset, onObserver }: GaiaTimeControlsProps) {
+  const shifted = observer === 'barnard';
   return (
     <section className={`gaia-time ${suppressed ? 'gaia-time-suppressed' : ''}`} aria-label="Gaia proper-motion selected-time controls">
       <div className="gaia-time-readout">
-        <span>Derived sky · selected time</span>
+        <span>Derived sky · selected time · observer <strong>{shifted ? 'Barnard’s Star' : 'Sun'}</strong></span>
         <output aria-live="polite">{formatGaiaTime(offset)}</output>
       </div>
       <div className="gaia-time-actions">
         <button className="icon-button" onClick={() => onOffset(shiftGaiaYearOffset(offset, -GAIA_YEAR_STEP))} disabled={offset === GAIA_MIN_YEAR_OFFSET} aria-label="Previous 1,000 years" title="One thousand Julian years earlier"><ChevronLeft size={17} /></button>
         <button className="icon-button" onClick={() => onOffset(shiftGaiaYearOffset(offset))} disabled={offset === GAIA_MAX_YEAR_OFFSET} aria-label="Next 1,000 years" title="One thousand Julian years later"><ChevronRight size={17} /></button>
-        <button className="text-button" onClick={() => onOffset(0)} disabled={offset === 0} aria-label="Reset to Gaia J2016.0"><RotateCcw size={14} />Reference epoch</button>
+        <button className="text-button gaia-reset" onClick={() => onOffset(0)} disabled={offset === 0} aria-label="Reset to Gaia J2016.0"><RotateCcw size={14} /><span>Reference epoch</span></button>
+        <button className="text-button gaia-observer-toggle" aria-label={shifted ? 'Return to the Sun observer' : 'Observe from Barnard’s Star'} aria-pressed={shifted} onClick={() => onObserver(shifted ? 'sun' : 'barnard')}><Orbit size={14} /><span>{shifted ? 'Sun' : 'Barnard’s Star'}</span></button>
       </div>
       <label className="gaia-time-slider">Years from Gaia J2016.0
         <input
@@ -38,7 +43,7 @@ export default function GaiaTimeControls({ offset, staticMode, suppressed = fals
         />
       </label>
       <div className="gaia-time-bounds" aria-hidden="true"><span>−10,000</span><span>J2016.0</span><span>+10,000</span></div>
-      <p role="status">Transverse-motion approximation · not a live sky.{staticMode ? ' Still reconstruction · same derived directions.' : ''}</p>
+      <p role="status">{shifted ? 'Observer-relative geometry · illustrative thread · no light-time or aberration.' : 'Transverse-motion approximation · not a live sky.'}{staticMode ? ` Still reconstruction · ${shifted ? 'same observer-relative derivation' : 'same derived directions'}.` : ''}</p>
     </section>
   );
 }

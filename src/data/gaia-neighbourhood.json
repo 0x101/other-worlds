@@ -19,7 +19,29 @@
     "timeScale": "TCB",
     "radialVelocityPolicy": "Radial velocity is not retained in this bounded slice. The zero-radial-velocity component is a disclosed approximation, never an observed or inferred zero.",
     "uncertaintyPolicy": "Source pmra_error and pmdec_error remain attached at J2016.0. No selected-time covariance or credible region is claimed because full astrometric covariances, distance uncertainty propagation, and radial-velocity uncertainty are not modeled.",
-    "distancePolicy": "Published r_med_geo/r_lo_geo/r_hi_geo remain J2016.0 geometric posterior values. The display radius stays fixed at r_med_geo while only derived direction changes; no selected-time distance interval is invented."
+    "distancePolicy": "Published r_med_geo/r_lo_geo/r_hi_geo remain J2016.0 geometric posterior values. For the Sun observer, display radius stays fixed at r_med_geo while only derived direction changes; no selected-time distance interval is invented. Observer-relative model distance changes display radius only for the Barnard observer, without a new interval."
+  },
+  "observerModel": {
+    "status": "DERIVED",
+    "barnardSourceId": "4472832130942575872",
+    "geometryPolicy": "For the Barnard observer, subtract Barnard’s selected-time derived Cartesian vector from every other retained source vector. Directions and observer-relative distances are geometric model derivations under the same zero-radial-velocity assumption.",
+    "displayPolicy": "Sun-observer display radius remains fixed at the published J2016.0 median transform. Barnard-observer display radius uses the same logarithmic transform with derived observer-relative model distance; no selected-time or observer-relative distance interval is claimed.",
+    "overlayPolicy": "The independent Sun-centred NASA host overlay is hidden for the Barnard observer and restored unchanged for the Sun observer; it is neither propagated nor represented as a Gaia crossmatch.",
+    "lightTimePolicy": "Observer-shifted geometry is geometric only. No light-time, aberration, observer-surface, visibility, or spacecraft-view correction is applied.",
+    "referencePattern": {
+      "status": "IMAGINED",
+      "label": "Other Worlds local six",
+      "officialConstellation": false,
+      "disclosure": "The connecting thread is an application-only visual guide, not an IAU constellation or a claim of physical association. All six source identities and positions come from the retained Gaia slice.",
+      "sourceIds": [
+        "114207651462714880",
+        "96331172942614528",
+        "87921523897823872",
+        "2560771312759450496",
+        "2515037264041041536",
+        "3269362645115584640"
+      ]
+    }
   },
   "frame": "ICRS-aligned Gaia-CRF3; J2016.0 reference directions with optional derived selected-time proper-motion propagation",
   "origin": "Sun; published geometric distances are heliocentric",
@@ -67,9 +89,11 @@
     "Displayed distance is the published r_med_geo geometric posterior median, not 1000/parallax; r_lo_geo and r_hi_geo remain attached as the J2016.0 16th–84th percentile interval.",
     "Reference unit direction uses ICRS-aligned J2016.0 RA/Dec: x=cos(dec)cos(ra), y=sin(dec), z=cos(dec)sin(ra).",
     "Selected-time directions use r = r_med_geo*u + deltaTCBJulianYears*r_med_geo*(pmra*e_ra + pmdec*e_dec)*pi/(180*3600*1000), then normalize only for direction. pmra is mu_alpha_star and receives no additional cos(dec). Radial velocity is omitted by explicit approximation.",
-    "Display radius is fixed at 5 + 13*log10(r_med_geo + 1) scene units for every selected time. This logarithmic transform is visual compression, not a physical coordinate or selected-time distance estimate.",
+    "For the Sun observer, display radius stays fixed at 5 + 13*log10(r_med_geo + 1) scene units for every selected time. This logarithmic transform is visual compression, not a physical coordinate or selected-time distance estimate.",
+    "For the Barnard observer, subtract Barnard’s selected-time derived Cartesian vector from every other source vector, then derive observer-relative RA/Dec and distance. Apply 5 + 13*log10(observerDistancePc + 1) to that model distance; no observer-relative distance interval, light-time, aberration, visibility, or observer-surface claim is added. The observer source itself has no sky direction and is omitted.",
+    "The six-source reference thread is IMAGINED and application-only, not an official constellation or physical association; its source identities and geometry remain measured or derived.",
     "BP-RP colour drives the disclosed display colour ramp; G magnitude is retained for selection and inspection. Point glyphs are not resolved stellar images.",
-    "The NASA host overlay remains at preserved archive directions and is not propagated or represented as a Gaia crossmatch.",
+    "The NASA host overlay remains at preserved archive directions and is not propagated or represented as a Gaia crossmatch. It is hidden for the Barnard observer and restored unchanged for the Sun observer.",
     "No parallax zero-point correction, live claim, full selected-time covariance, perspective acceleration, binary/orbital acceleration, or missing-distance fallback is applied."
   ],
   "stars": [

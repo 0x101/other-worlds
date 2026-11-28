@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import GaiaTimeControls from './GaiaTimeControls';
 
-const controls = (offset = 0, staticMode = false) => ({ offset, staticMode, onOffset: vi.fn() });
+const controls = (offset = 0, staticMode = false) => ({ offset, observer: 'sun' as const, staticMode, onOffset: vi.fn(), onObserver: vi.fn() });
 
 afterEach(cleanup);
 

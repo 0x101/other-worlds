@@ -118,4 +118,15 @@ import { DEFAULT_JOURNEY, journeySearch, parseJourney } from './urlState';
     expect(journeySearch({ ...selected, view: 'solar' })).toBe('?view=solar');
     expect(journeySearch({ ...selected, gaiaYearOffset: 0 })).toBe('?view=neighbourhood');
   });
+
+  it('round-trips the bounded Gaia observer with selected time and fails other observers closed', () => {
+    const selected = { ...DEFAULT_JOURNEY, view: 'neighbourhood' as const, gaiaYearOffset: 1000, gaiaObserver: 'barnard' as const };
+    expect(journeySearch(selected)).toBe('?view=neighbourhood&gaiaTime=1000&gaiaObserver=barnard');
+    expect(parseJourney(journeySearch(selected))).toEqual(selected);
+    expect(parseJourney('?view=neighbourhood&gaiaObserver=barnard').gaiaObserver).toBe('barnard');
+    for (const invalid of ['Barnard', 'earth', '4472832130942575872', 'invalid']) expect(parseJourney(`?view=neighbourhood&gaiaObserver=${invalid}`).gaiaObserver).toBe('sun');
+    expect(parseJourney('?view=solar&gaiaObserver=barnard').gaiaObserver).toBe('sun');
+    expect(journeySearch({ ...selected, view: 'solar' })).toBe('?view=solar');
+    expect(journeySearch({ ...selected, gaiaObserver: 'sun' })).toBe('?view=neighbourhood&gaiaTime=1000');
+  });
 });

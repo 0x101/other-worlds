@@ -1,5 +1,7 @@
 import snapshot from '../data/gaia-neighbourhood.json';
 
+export type GaiaObserver = 'sun' | 'barnard';
+
 export interface GaiaStar {
   source_id: string;
   ra: number;
@@ -42,6 +44,21 @@ export interface GaiaNeighbourhood {
     radialVelocityPolicy: string;
     uncertaintyPolicy: string;
     distancePolicy: string;
+  };
+  observerModel: {
+    status: 'DERIVED';
+    barnardSourceId: string;
+    geometryPolicy: string;
+    displayPolicy: string;
+    overlayPolicy: string;
+    lightTimePolicy: string;
+    referencePattern: {
+      status: 'IMAGINED';
+      label: string;
+      officialConstellation: false;
+      disclosure: string;
+      sourceIds: string[];
+    };
   };
   frame: string;
   origin: string;
@@ -110,9 +127,10 @@ export function parseGaiaNeighbourhood(input: unknown): GaiaNeighbourhood {
   requireCondition(Array.isArray(raw.stars), 'Gaia snapshot has no stars array.');
   const stars = raw.stars.map(parseStar);
   requireCondition(raw.rowCount === stars.length && stars.length > 0 && stars.length <= 384, 'Gaia row count exceeds its bounded manifest.');
-  requireCondition(new Set(stars.map((star) => star.source_id)).size === stars.length, 'Duplicate Gaia source identifiers.');
+  const sourceIds = new Set(stars.map((star) => star.source_id));
+  requireCondition(sourceIds.size === stars.length, 'Duplicate Gaia source identifiers.');
   for (const field of ['title', 'retrievedAt', 'rawSha256', 'frame', 'origin', 'query']) requireCondition(typeof raw[field] === 'string' && raw[field], `Missing Gaia metadata: ${field}.`);
-  for (const field of ['referenceEpoch', 'source', 'selection', 'motionModel']) requireCondition(raw[field] && typeof raw[field] === 'object', `Missing Gaia metadata: ${field}.`);
+  for (const field of ['referenceEpoch', 'source', 'selection', 'motionModel', 'observerModel']) requireCondition(raw[field] && typeof raw[field] === 'object', `Missing Gaia metadata: ${field}.`);
   requireCondition(raw.units && typeof raw.units === 'object' && Array.isArray(raw.transformations), 'Missing Gaia units or transformations.');
   const epoch = raw.referenceEpoch as Record<string, unknown>;
   requireCondition(epoch.value === 2016 && epoch.label === 'J2016.0' && epoch.timeScale === 'TCB', 'Gaia epoch semantics changed unexpectedly.');
@@ -120,11 +138,21 @@ export function parseGaiaNeighbourhood(input: unknown): GaiaNeighbourhood {
   requireCondition(motion.status === 'DERIVED' && motion.timeScale === 'TCB' && motion.offsetUnit === 'Julian year', 'Gaia motion derivation or time-scale semantics changed.');
   requireCondition(motion.minYearOffset === -10000 && motion.maxYearOffset === 10000 && motion.stepYears === 1000, 'Gaia selected-time bounds changed unexpectedly.');
   for (const field of ['method', 'radialVelocityPolicy', 'uncertaintyPolicy', 'distancePolicy']) requireCondition(typeof motion[field] === 'string' && motion[field], `Missing Gaia motion policy: ${field}.`);
+  const observer = raw.observerModel as Record<string, unknown>;
+  requireCondition(observer.status === 'DERIVED' && typeof observer.barnardSourceId === 'string' && sourceIds.has(observer.barnardSourceId), 'Gaia observer identity is not an exact retained source.');
+  for (const field of ['geometryPolicy', 'displayPolicy', 'overlayPolicy', 'lightTimePolicy']) requireCondition(typeof observer[field] === 'string' && observer[field], `Missing Gaia observer policy: ${field}.`);
+  requireCondition(observer.referencePattern && typeof observer.referencePattern === 'object', 'Missing Gaia reference pattern.');
+  const pattern = observer.referencePattern as Record<string, unknown>;
+  requireCondition(pattern.status === 'IMAGINED' && pattern.officialConstellation === false && typeof pattern.label === 'string' && typeof pattern.disclosure === 'string', 'Gaia reference pattern must remain an explicitly unofficial application guide.');
+  requireCondition(Array.isArray(pattern.sourceIds) && pattern.sourceIds.length === 6 && pattern.sourceIds.every((id) => typeof id === 'string' && sourceIds.has(id) && id !== observer.barnardSourceId), 'Gaia reference pattern must contain six retained non-observer exact string IDs.');
+  requireCondition(new Set(pattern.sourceIds).size === 6, 'Gaia reference pattern contains duplicate source IDs.');
   return { ...raw, stars } as unknown as GaiaNeighbourhood;
 }
 
 export const GAIA_NEIGHBOURHOOD = parseGaiaNeighbourhood(snapshot);
 export const GAIA_BY_ID = new Map(GAIA_NEIGHBOURHOOD.stars.map((star) => [star.source_id, star]));
+export const BARNARD_SOURCE_ID = GAIA_NEIGHBOURHOOD.observerModel.barnardSourceId;
+export const GAIA_REFERENCE_SOURCE_IDS = [...GAIA_NEIGHBOURHOOD.observerModel.referencePattern.sourceIds];
 export const GAIA_MIN_YEAR_OFFSET = -10000;
 export const GAIA_MAX_YEAR_OFFSET = 10000;
 export const GAIA_YEAR_STEP = 1000;
@@ -136,8 +164,16 @@ export function normalizeGaiaYearOffset(value: string | null): number {
   return Number.isSafeInteger(offset) && offset >= GAIA_MIN_YEAR_OFFSET && offset <= GAIA_MAX_YEAR_OFFSET ? offset : 0;
 }
 
+export function normalizeGaiaObserver(value: string | null): GaiaObserver {
+  return value === 'barnard' ? 'barnard' : 'sun';
+}
+
 function requireYearOffset(offset: number): void {
   requireCondition(Number.isSafeInteger(offset) && offset >= GAIA_MIN_YEAR_OFFSET && offset <= GAIA_MAX_YEAR_OFFSET, 'Gaia time offset must be an integer inside the declared Julian-year bounds.');
+}
+
+function requireObserver(observer: GaiaObserver): void {
+  requireCondition(observer === 'sun' || observer === 'barnard', 'Unknown Gaia observer.');
 }
 
 export function shiftGaiaYearOffset(offset: number, deltaYears = GAIA_YEAR_STEP): number {
@@ -197,13 +233,77 @@ export function gaiaStateAt(star: GaiaStar, yearOffset: number) {
     dec: propagatedDec * 180 / Math.PI,
     positionPc,
     distancePc,
-    // The display radius remains the published J2016.0 median; only direction moves.
+    // The Sun-observer display radius remains the published J2016.0 median.
     displayPosition: directionDisplayPosition(propagatedRa, propagatedDec, gaiaDisplayRadius(distance)),
   };
 }
 
 export function gaiaDisplayPosition(star: GaiaStar, yearOffset = 0) {
   return gaiaStateAt(star, yearOffset).displayPosition;
+}
+
+function relativeGaiaView(sourceId: string, yearOffset: number, observer: 'barnard', relativePositionPc: { x: number; y: number; z: number }) {
+  const observerDistancePc = Math.hypot(relativePositionPc.x, relativePositionPc.y, relativePositionPc.z);
+  requireCondition(observerDistancePc > 0 && Number.isFinite(observerDistancePc), `${sourceId}: no finite observer-relative distance.`);
+  const ra = Math.atan2(relativePositionPc.z, relativePositionPc.x) * 180 / Math.PI;
+  const dec = Math.asin(Math.max(-1, Math.min(1, relativePositionPc.y / observerDistancePc))) * 180 / Math.PI;
+  return {
+    sourceId,
+    yearOffset,
+    observer,
+    ra: (ra + 360) % 360,
+    dec,
+    relativePositionPc,
+    observerDistancePc,
+    // Shifted views use the model-relative distance, never a selected-time interval.
+    displayPosition: directionDisplayPosition(ra * Math.PI / 180, dec * Math.PI / 180, gaiaDisplayRadius(observerDistancePc)),
+  };
+}
+
+export function gaiaObserverViewAt(star: GaiaStar, yearOffset = 0, observer: GaiaObserver = 'sun') {
+  requireObserver(observer);
+  const heliocentric = gaiaStateAt(star, yearOffset);
+  if (observer === 'sun') {
+    return {
+      sourceId: star.source_id,
+      yearOffset,
+      observer,
+      ra: heliocentric.ra,
+      dec: heliocentric.dec,
+      relativePositionPc: heliocentric.positionPc,
+      observerDistancePc: heliocentric.distancePc,
+      displayPosition: heliocentric.displayPosition,
+      heliocentric,
+    };
+  }
+  requireCondition(star.source_id !== BARNARD_SOURCE_ID, 'The observer source has no sky direction from itself.');
+  const origin = gaiaStateAt(GAIA_BY_ID.get(BARNARD_SOURCE_ID)!, yearOffset).positionPc;
+  return {
+    ...relativeGaiaView(star.source_id, yearOffset, observer, {
+      x: heliocentric.positionPc.x - origin.x,
+      y: heliocentric.positionPc.y - origin.y,
+      z: heliocentric.positionPc.z - origin.z,
+    }),
+    heliocentric,
+  };
+}
+
+export function gaiaSunViewAt(yearOffset = 0, observer: GaiaObserver = 'sun') {
+  requireObserver(observer);
+  requireYearOffset(yearOffset);
+  if (observer === 'sun') return null;
+  const origin = gaiaStateAt(GAIA_BY_ID.get(BARNARD_SOURCE_ID)!, yearOffset).positionPc;
+  return relativeGaiaView('sun', yearOffset, observer, { x: -origin.x, y: -origin.y, z: -origin.z });
+}
+
+export function gaiaVisibleStars(observer: GaiaObserver): GaiaStar[] {
+  requireObserver(observer);
+  return observer === 'barnard' ? GAIA_NEIGHBOURHOOD.stars.filter((star) => star.source_id !== BARNARD_SOURCE_ID) : GAIA_NEIGHBOURHOOD.stars;
+}
+
+export function gaiaReferencePatternAt(yearOffset = 0, observer: GaiaObserver = 'sun') {
+  requireObserver(observer);
+  return GAIA_REFERENCE_SOURCE_IDS.map((id) => gaiaObserverViewAt(GAIA_BY_ID.get(id)!, yearOffset, observer));
 }
 
 const COLOUR_RAMP = [
