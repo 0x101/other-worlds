@@ -326,16 +326,49 @@ try {
   await page.getByRole('button', { name: 'Reset to Gaia J2016.0' }).click();
   await page.waitForFunction(() => document.querySelector('.scene-canvas')?.dataset.gaiaYearOffset === '0');
   check('Gaia reset restores the reference epoch and removes URL time state', await page.getByRole('button', { name: 'Reset to Gaia J2016.0' }).isDisabled() && !page.url().includes('gaiaTime='));
+  const spatialSnapshot = async () => page.evaluate(() => {
+    const data = document.querySelector('.scene-canvas')?.dataset;
+    const ids = data?.gaiaDrawnSourceIds?.split(',').filter(Boolean) ?? [];
+    return {
+      catalogue: Number(data?.gaiaCatalogueCount), drawn: Number(data?.gaiaVisibleCount), culled: Number(data?.gaiaCulledCount),
+      full: Number(data?.gaiaFullDetailCount), reduced: Number(data?.gaiaReducedDetailCount), nodes: Number(data?.gaiaSpatialNodeCount),
+      leaves: Number(data?.gaiaSpatialLeafCount), visited: Number(data?.gaiaSpatialVisitedNodes), updateMs: Number(data?.gaiaSpatialUpdateMs),
+      idCount: ids.length, uniqueIds: new Set(ids).size, camera: { ...window.__OTHER_WORLDS__.camera },
+    };
+  });
+  const spatialInitial = await spatialSnapshot();
+  check('spatial Gaia LOD conserves 384 exact IDs with deterministic culling and two non-aggregate detail tiers', spatialInitial.catalogue === 384 && spatialInitial.drawn === 373 && spatialInitial.culled === 11 && spatialInitial.full === 213 && spatialInitial.reduced === 160 && spatialInitial.nodes === 224 && spatialInitial.leaves === 185 && spatialInitial.visited <= spatialInitial.nodes && spatialInitial.idCount === spatialInitial.drawn && spatialInitial.uniqueIds === spatialInitial.drawn && Number.isFinite(spatialInitial.updateMs) && spatialInitial.updateMs >= 0, spatialInitial);
   await page.mouse.click(gaiaClickTarget.x, gaiaClickTarget.y);
   await page.waitForTimeout(200);
-  check('WebGL picking opens the exact Gaia source inspector', await page.locator('.gaia-inspector').isVisible() && await page.locator('.gaia-inspector').getByText(`Gaia DR3 ${gaiaClickTarget.sourceId}`, { exact: true }).isVisible(), gaiaClickTarget);
+  check('WebGL picking opens the exact full-detail Gaia source inspector', await page.locator('.gaia-inspector').isVisible() && await page.locator('.gaia-inspector').getByText(`Gaia DR3 ${gaiaClickTarget.sourceId}`, { exact: true }).isVisible(), gaiaClickTarget);
   if (await page.locator('.gaia-inspector').isVisible()) await page.getByRole('button', { name: 'Close Gaia source inspector' }).click();
+  const reducedClickTarget = { sourceId: '2395413147718069504', x: 1176.5588289185025, y: 605.0412271465138 };
+  let reducedPicked = false;
+  if (await page.evaluate((sourceId) => document.querySelector('.scene-canvas')?.dataset.gaiaReducedSourceIds?.split(',').includes(sourceId), reducedClickTarget.sourceId)) {
+    await page.mouse.click(reducedClickTarget.x, reducedClickTarget.y);
+    await page.waitForTimeout(200);
+    reducedPicked = await page.locator('.gaia-inspector').isVisible() && await page.locator('.gaia-inspector').getByText(`Gaia DR3 ${reducedClickTarget.sourceId}`, { exact: true }).isVisible();
+  }
+  check('WebGL picking preserves the exact source ID in the reduced-detail buffer', reducedPicked, reducedClickTarget);
+  if (await page.locator('.gaia-inspector').isVisible()) await page.getByRole('button', { name: 'Close Gaia source inspector' }).click();
+  await page.mouse.move(1030, 420);
+  await page.mouse.wheel(0, 520);
+  await page.waitForFunction(() => window.__OTHER_WORLDS__.camera.z > 50);
+  await ready(page, 'neighbourhood');
+  const spatialWide = await spatialSnapshot();
+  check('wheel input immediately re-evaluates the spatial view and shifts distant nodes to reduced sprites', spatialWide.catalogue === 384 && spatialWide.drawn === 384 && spatialWide.culled === 0 && spatialWide.full === 192 && spatialWide.reduced === 192 && spatialWide.full < spatialInitial.full && spatialWide.reduced > spatialInitial.reduced && spatialWide.idCount === spatialWide.uniqueIds, spatialWide);
+  await shot(page, 'desktop-gaia-spatial-wide');
+  await page.mouse.wheel(0, -520);
+  await page.waitForFunction(() => Math.abs(window.__OTHER_WORLDS__.camera.z - 44) < 0.000001);
+  await ready(page, 'neighbourhood');
+  const spatialRestored = await spatialSnapshot();
+  check('reverse wheel travel restores the original camera, exact source set, and full/reduced counts on the same canvas', spatialRestored.drawn === spatialInitial.drawn && spatialRestored.culled === spatialInitial.culled && spatialRestored.full === spatialInitial.full && spatialRestored.reduced === spatialInitial.reduced && Object.keys(spatialInitial.camera).every((key) => Math.abs(spatialRestored.camera[key] - spatialInitial.camera[key]) < 0.000001) && await page.evaluate(() => window.__gaiaValidationCanvas === document.querySelector('.scene-canvas canvas')), spatialRestored);
   await page.getByRole('button', { name: 'Next 1,000 years' }).click();
   await page.waitForFunction(() => document.querySelector('.scene-canvas')?.dataset.gaiaYearOffset === '1000');
   await page.getByText('Catalogue & distance method', { exact: true }).click();
   const gaiaSelector = page.getByLabel('Inspect by Gaia source ID');
   check('Gaia audit exposes all 384 exact string source IDs plus an empty choice', await gaiaSelector.locator('option').count() === 385);
-  check('Gaia method links scientific sources and discloses motion and unofficial-thread limits', await page.getByRole('link', { name: 'Astrometry field definitions' }).getAttribute('href') === gaia.source.astrometryDocumentation && await page.getByRole('link', { name: 'IAU constellation perspective' }).getAttribute('href') === 'https://www.iau.org/IAU/IAU/Astronomy-FAQs/Constellations.aspx' && await page.getByText(/Radial velocity is zero only as an explicit model assumption/).isVisible() && await page.getByText(/not a Gaia crossmatch/).isVisible() && await page.getByText(/The faint six-source thread is an application-only visual guide, not an IAU constellation or physical association/).isVisible());
+  check('Gaia method links scientific sources and discloses motion, spatial LOD, and unofficial-thread limits', await page.getByRole('link', { name: 'Astrometry field definitions' }).getAttribute('href') === gaia.source.astrometryDocumentation && await page.getByRole('link', { name: 'IAU constellation perspective' }).getAttribute('href') === 'https://www.iau.org/IAU/IAU/Astronomy-FAQs/Constellations.aspx' && await page.getByText(/Radial velocity is zero only as an explicit model assumption/).isVisible() && await page.getByText(/display-space octree/).isVisible() && await page.getByText(/no synthetic aggregate stars or binary pages/i).isVisible() && await page.getByText(/not a Gaia crossmatch/).isVisible() && await page.getByText(/The faint six-source thread is an application-only visual guide, not an IAU constellation or physical association/).isVisible());
   const desktopGaiaMethodGeometry = await page.evaluate(() => {
     const panel = document.querySelector('.gaia-method > div').getBoundingClientRect();
     const course = document.querySelector('.neighbourhood-copy .primary-button').getBoundingClientRect();
@@ -358,7 +391,10 @@ try {
   await shot(page, 'desktop-gaia-source');
   await page.getByRole('button', { name: 'Close Gaia source inspector' }).click();
   await page.getByRole('button', { name: 'Reset to Gaia J2016.0' }).click();
-  performance.neighbourhood = await page.evaluate(() => ({ ...window.__OTHER_WORLDS__ }));
+  performance.neighbourhood = await page.evaluate(() => {
+    const data = document.querySelector('.scene-canvas')?.dataset;
+    return { ...window.__OTHER_WORLDS__, gaiaSpatial: { catalogue: Number(data?.gaiaCatalogueCount), drawn: Number(data?.gaiaVisibleCount), culled: Number(data?.gaiaCulledCount), full: Number(data?.gaiaFullDetailCount), reduced: Number(data?.gaiaReducedDetailCount), nodes: Number(data?.gaiaSpatialNodeCount), updateMs: Number(data?.gaiaSpatialUpdateMs) } };
+  });
 
   await page.getByRole('button', { name: 'Next 1,000 years' }).click();
   await page.waitForFunction(() => document.querySelector('.scene-canvas')?.dataset.gaiaYearOffset === '1000');
@@ -377,9 +413,9 @@ try {
     const camera = window.__OTHER_WORLDS__.camera;
     return window.__gaiaValidationCanvas === document.querySelector('.scene-canvas canvas') && Object.keys(before.camera).every((key) => Math.abs(camera[key] - before.camera[key]) < 0.000001) && window.__OTHER_WORLDS__.gaiaYearOffset === 1000 && window.__OTHER_WORLDS__.gaiaObserver === 'barnard' && data?.gaiaObserverSourceId === '4472832130942575872' && data?.gaiaObserverDisplay === '0,0,0';
   }, observerBefore));
-  check('Barnard observer draws 383 sources, excludes its self-direction, and hides the independent NASA overlay', await page.evaluate(() => {
+  check('Barnard observer retains 383 eligible sources, excludes its self-direction, and hides the independent NASA overlay', await page.evaluate(() => {
     const data = document.querySelector('.scene-canvas')?.dataset;
-    return data?.gaiaVisibleCount === '383' && data?.nasaHostPositions === undefined && data?.gaiaBarnardRaDeg === undefined && data?.gaiaBarnardDecDeg === undefined && data?.gaiaBarnardDisplay === undefined;
+    return data?.gaiaCatalogueCount === '383' && data?.nasaHostPositions === undefined && data?.gaiaBarnardRaDeg === undefined && data?.gaiaBarnardDecDeg === undefined && data?.gaiaBarnardDisplay === undefined;
   }) && await page.locator('.neighbourhood-copy > p', { hasText: /NASA hosts are hidden/ }).isVisible());
   check('WebGL observer-relative source probe matches independent subtraction, RA/Dec, model distance, and Float32 display coordinates', await page.evaluate((expected) => {
     const data = document.querySelector('.scene-canvas')?.dataset;
@@ -400,7 +436,7 @@ try {
   await ready(page, 'neighbourhood');
   check('observer exact-link reload restores Barnard, selected time, 383 sources, and independent shifted geometry', page.url() === shiftedGaiaUrl && await page.evaluate((expected) => {
     const data = document.querySelector('.scene-canvas')?.dataset;
-    return window.__OTHER_WORLDS__?.gaiaObserver === 'barnard' && window.__OTHER_WORLDS__?.gaiaYearOffset === 1000 && data?.gaiaVisibleCount === '383' && Math.abs(Number(data?.gaiaPatternRaDeg) - expected.ra) < 1e-10 && Math.abs(Number(data?.gaiaPatternDecDeg) - expected.dec) < 1e-10;
+    return window.__OTHER_WORLDS__?.gaiaObserver === 'barnard' && window.__OTHER_WORLDS__?.gaiaYearOffset === 1000 && data?.gaiaCatalogueCount === '383' && Math.abs(Number(data?.gaiaPatternRaDeg) - expected.ra) < 1e-10 && Math.abs(Number(data?.gaiaPatternDecDeg) - expected.dec) < 1e-10;
   }, patternBarnardAt1000[0]));
   await page.evaluate(() => { window.__gaiaValidationCanvas = document.querySelector('.scene-canvas canvas'); });
   const shiftedReloadBefore = await page.evaluate(() => ({ camera: { ...window.__OTHER_WORLDS__.camera } }));
@@ -413,7 +449,10 @@ try {
     return window.__gaiaValidationCanvas === document.querySelector('.scene-canvas canvas') && Object.keys(before.camera).every((key) => Math.abs(camera[key] - before.camera[key]) < 0.000001) && Math.abs(Number(data?.gaiaPatternRaDeg) - expected.ra) < 1e-10 && Math.abs(Number(data?.gaiaPatternDecDeg) - expected.dec) < 1e-10 && Math.abs(Number(data?.gaiaPatternObserverDistancePc) - expected.observerDistancePc) < 1e-12;
   }, { expected: patternBarnardAt2000[0], before: shiftedReloadBefore }));
   await shot(page, 'desktop-gaia-barnard-selected-time');
-  performance.neighbourhoodBarnard = await page.evaluate(() => ({ ...window.__OTHER_WORLDS__ }));
+  performance.neighbourhoodBarnard = await page.evaluate(() => {
+    const data = document.querySelector('.scene-canvas')?.dataset;
+    return { ...window.__OTHER_WORLDS__, gaiaSpatial: { catalogue: Number(data?.gaiaCatalogueCount), drawn: Number(data?.gaiaVisibleCount), culled: Number(data?.gaiaCulledCount), full: Number(data?.gaiaFullDetailCount), reduced: Number(data?.gaiaReducedDetailCount), nodes: Number(data?.gaiaSpatialNodeCount), updateMs: Number(data?.gaiaSpatialUpdateMs) } };
+  });
   await page.getByText('Catalogue & distance method', { exact: true }).click();
   const shiftedGaiaSelector = page.getByLabel('Inspect by Gaia source ID');
   check('shifted source audit exposes 383 selectable sources and omits only the observer', await shiftedGaiaSelector.locator('option').count() === 384 && await shiftedGaiaSelector.locator(`option[value="${BARNARD_SOURCE_ID}"]`).count() === 0);
@@ -429,7 +468,7 @@ try {
     const data = document.querySelector('.scene-canvas')?.dataset;
     const camera = window.__OTHER_WORLDS__.camera;
     const thread = data?.gaiaReferenceThread?.split('|').map((point) => point.split(',').map(Number)) ?? [];
-    return window.__gaiaValidationCanvas === document.querySelector('.scene-canvas canvas') && Object.keys(before.camera).every((key) => Math.abs(camera[key] - before.camera[key]) < 0.000001) && data?.gaiaVisibleCount === '384' && data?.nasaHostPositions === original && data?.gaiaBarnardRaDeg !== undefined && data?.gaiaObserverSourceId === undefined && thread.length === 6 && thread.every((point, index) => point.every((value, axis) => Math.abs(value - expected[index].displayPosition[axis]) < 0.000002));
+    return window.__gaiaValidationCanvas === document.querySelector('.scene-canvas canvas') && Object.keys(before.camera).every((key) => Math.abs(camera[key] - before.camera[key]) < 0.000001) && data?.gaiaCatalogueCount === '384' && data?.nasaHostPositions === original && data?.gaiaBarnardRaDeg !== undefined && data?.gaiaObserverSourceId === undefined && thread.length === 6 && thread.every((point, index) => point.every((value, axis) => Math.abs(value - expected[index].displayPosition[axis]) < 0.000002));
   }, { before: shiftedReloadBefore, original: observerBefore.nasa, expected: patternSunAt2000 }));
   await shot(page, 'desktop-gaia-sun-restored');
   await page.getByRole('button', { name: 'Reset to Gaia J2016.0' }).click();
@@ -678,6 +717,12 @@ try {
   await ready(phone, 'neighbourhood');
   await noOverflow(phone, 'mobile Gaia neighbourhood');
   check('mobile Gaia neighbourhood keeps journey, catalogue, and selected-time controls visible', await phone.getByRole('button', { name: 'Plot course for TRAPPIST-1' }).isVisible() && await phone.getByText('Catalogue & distance method', { exact: true }).isVisible() && await phone.locator('.gaia-time').isVisible());
+  check('mobile spatial culling conserves all 384 exact sources and keeps both detail tiers', await phone.evaluate(() => {
+    const data = document.querySelector('.scene-canvas')?.dataset;
+    const ids = data?.gaiaDrawnSourceIds?.split(',').filter(Boolean) ?? [];
+    const drawn = Number(data?.gaiaVisibleCount);
+    return Number(data?.gaiaCatalogueCount) === 384 && drawn + Number(data?.gaiaCulledCount) === 384 && drawn < 384 && Number(data?.gaiaFullDetailCount) > 0 && Number(data?.gaiaReducedDetailCount) > 0 && Number(data?.gaiaFullDetailCount) + Number(data?.gaiaReducedDetailCount) === drawn && ids.length === drawn && new Set(ids).size === drawn;
+  }));
   const mobileGaiaTimeGeometry = await phone.evaluate(() => {
     const box = (selector) => {
       const rect = document.querySelector(selector).getBoundingClientRect();
@@ -731,7 +776,7 @@ try {
   check('mobile observer shift preserves selected time, canvas, camera, and independent source geometry', phone.url().includes('gaiaTime=1000&gaiaObserver=barnard') && await phone.locator('.gaia-time output').textContent() === 'J2016.0 + 1,000 Julian years · TCB' && await phone.evaluate(({ before, expected }) => {
     const data = document.querySelector('.scene-canvas')?.dataset;
     const camera = window.__OTHER_WORLDS__.camera;
-    return window.__gaiaValidationCanvas === document.querySelector('.scene-canvas canvas') && Object.keys(before.camera).every((key) => Math.abs(camera[key] - before.camera[key]) < 0.000001) && data?.gaiaVisibleCount === '383' && data?.nasaHostPositions === undefined && Math.abs(Number(data?.gaiaPatternRaDeg) - expected.ra) < 1e-10 && Math.abs(Number(data?.gaiaPatternDecDeg) - expected.dec) < 1e-10;
+    return window.__gaiaValidationCanvas === document.querySelector('.scene-canvas canvas') && Object.keys(before.camera).every((key) => Math.abs(camera[key] - before.camera[key]) < 0.000001) && data?.gaiaCatalogueCount === '383' && data?.nasaHostPositions === undefined && Math.abs(Number(data?.gaiaPatternRaDeg) - expected.ra) < 1e-10 && Math.abs(Number(data?.gaiaPatternDecDeg) - expected.dec) < 1e-10;
   }, { before: mobileObserverBefore, expected: patternBarnardAt1000[0] }));
   await noOverflow(phone, 'mobile Barnard observer');
   const mobileObserverGeometry = await phone.evaluate(() => {
@@ -757,7 +802,7 @@ try {
   check('mobile return restores the source count, original NASA overlay, URL, canvas, and camera', !phone.url().includes('gaiaObserver=') && phone.url().includes('gaiaTime=1000') && await phone.evaluate((before) => {
     const data = document.querySelector('.scene-canvas')?.dataset;
     const camera = window.__OTHER_WORLDS__.camera;
-    return data?.gaiaVisibleCount === '384' && data?.nasaHostPositions === before.nasa && window.__gaiaValidationCanvas === document.querySelector('.scene-canvas canvas') && Object.keys(before.camera).every((key) => Math.abs(camera[key] - before.camera[key]) < 0.000001);
+    return data?.gaiaCatalogueCount === '384' && data?.nasaHostPositions === before.nasa && window.__gaiaValidationCanvas === document.querySelector('.scene-canvas canvas') && Object.keys(before.camera).every((key) => Math.abs(camera[key] - before.camera[key]) < 0.000001);
   }, mobileObserverBefore));
   await phone.goto(base, { waitUntil: 'networkidle' });
   await ready(phone, 'earth');
@@ -856,7 +901,7 @@ try {
   await quiet.waitForFunction(() => document.querySelector('.scene-canvas')?.dataset.gaiaObserver === 'barnard');
   check('reduced-motion observer shift is explicit, exact-linkable, and free of CSS animation', quiet.url().includes('gaiaTime=1000&gaiaObserver=barnard') && await quiet.locator('.gaia-time').evaluate((element) => getComputedStyle(element).animationName === 'none') && await quiet.evaluate((expected) => {
     const data = document.querySelector('.scene-canvas')?.dataset;
-    return data?.gaiaVisibleCount === '383' && Math.abs(Number(data?.gaiaPatternRaDeg) - expected.ra) < 1e-10 && Math.abs(Number(data?.gaiaPatternDecDeg) - expected.dec) < 1e-10;
+    return data?.gaiaCatalogueCount === '383' && Math.abs(Number(data?.gaiaPatternRaDeg) - expected.ra) < 1e-10 && Math.abs(Number(data?.gaiaPatternDecDeg) - expected.dec) < 1e-10;
   }, patternBarnardAt1000[0]));
   await noOverflow(quiet, 'reduced-motion Barnard observer');
   await shot(quiet, 'desktop-gaia-barnard-reduced-motion');

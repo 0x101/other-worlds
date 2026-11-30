@@ -6,6 +6,7 @@ import { displayOrbit, generateWorld, seededRandom } from '../lib/world';
 import { hashString, skyPosition } from '../lib/catalogue';
 import { hostColor, lookBackGeometry, nearbyHosts, solarDisplayBodies } from '../lib/goldenPath';
 import { BARNARD_SOURCE_ID, GAIA_BY_ID, GAIA_NEIGHBOURHOOD, gaiaDisplayColour, gaiaObserverViewAt, gaiaReferencePatternAt, gaiaStateAt, gaiaSunViewAt, gaiaVisibleStars, type GaiaObserver, type GaiaStar } from '../lib/gaia';
+import { GaiaSpatialIndex, type GaiaSpatialSelection } from '../lib/gaiaSpatial';
 import { issStateAt, issTraceAt } from '../lib/iss';
 import { moonStateAt, moonTraceAt } from '../lib/moon';
 
@@ -239,6 +240,11 @@ class WorldEngine {
   private currentMoonEpoch: string | null = null;
   private currentGaiaYearOffset = 0;
   private currentGaiaObserver: GaiaObserver = 'sun';
+  private gaiaSources: { star: GaiaStar; position: { x: number; y: number; z: number }; color: THREE.Color }[] = [];
+  private gaiaSpatialIndex: GaiaSpatialIndex | null = null;
+  private gaiaSpatialSelection: GaiaSpatialSelection | null = null;
+  private gaiaSpatialUpdateMs = 0;
+  private gaiaVisibilityDirty = true;
   private catalogue: Catalogue;
   private callbacks: EngineCallbacks;
   private reducedMotion: boolean;
@@ -280,6 +286,8 @@ class WorldEngine {
     this.controls.zoomSpeed = 0.65;
     this.controls.addEventListener('start', () => { this.transition = null; });
     this.controls.addEventListener('end', () => this.emitCamera());
+    // OrbitControls can apply wheel input before the next animation frame.
+    this.controls.addEventListener('change', () => { if (this.currentView === 'neighbourhood') this.gaiaVisibilityDirty = true; });
     this.camera.position.set(0, 0.45, 7.8);
     this.controls.target.set(0, 0, 0);
     this.bindPointer();
@@ -539,12 +547,17 @@ class WorldEngine {
 
   private buildNeighbourhood(): void {
     const capacity = GAIA_NEIGHBOURHOOD.stars.length;
-    const gaiaGeometry = new THREE.BufferGeometry();
-    gaiaGeometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(capacity * 3), 3).setUsage(THREE.DynamicDrawUsage));
-    gaiaGeometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(capacity * 3), 3).setUsage(THREE.DynamicDrawUsage));
-    const gaiaPoints = new THREE.Points(gaiaGeometry, new THREE.PointsMaterial({ size: 0.48, map: this.spriteTexture, vertexColors: true, transparent: true, opacity: 0.88, alphaTest: 0.035, depthWrite: false }));
-    gaiaPoints.name = 'gaia-dr3-neighbourhood';
-    this.content.add(gaiaPoints);
+    const createGaiaPoints = (name: string, size: number, opacity: number): THREE.Points => {
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(capacity * 3), 3).setUsage(THREE.DynamicDrawUsage));
+      geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(capacity * 3), 3).setUsage(THREE.DynamicDrawUsage));
+      const points = new THREE.Points(geometry, new THREE.PointsMaterial({ size, map: this.spriteTexture, vertexColors: true, transparent: true, opacity, alphaTest: 0.035, depthWrite: false }));
+      points.name = name;
+      this.content.add(points);
+      return points;
+    };
+    createGaiaPoints('gaia-dr3-neighbourhood', 0.48, 0.88);
+    createGaiaPoints('gaia-dr3-neighbourhood-reduced', 0.32, 0.62);
 
     const hosts = nearbyHosts(this.catalogue);
     const positions = new Float32Array(hosts.length * 3);
@@ -583,25 +596,60 @@ class WorldEngine {
     this.updateNeighbourhood();
   }
 
-  private clearGaiaDiagnostics(): void {
-    for (const key of ['gaiaBarnardRaDeg', 'gaiaBarnardDecDeg', 'gaiaBarnardDisplay', 'nasaHostPositions', 'gaiaObserver', 'gaiaVisibleCount', 'gaiaPatternSourceId', 'gaiaPatternRaDeg', 'gaiaPatternDecDeg', 'gaiaPatternPositionPc', 'gaiaPatternObserverDistancePc', 'gaiaPatternDisplay', 'gaiaReferenceThread', 'gaiaReferenceThreadSourceIds', 'gaiaObserverSourceId', 'gaiaObserverDisplay', 'gaiaHomeDisplay', 'gaiaHomePositionPc', 'gaiaHomeDistancePc', 'gaiaHomeRaDeg', 'gaiaHomeDecDeg']) delete this.container.dataset[key];
+  private getGaiaPoints(): [THREE.Points, THREE.Points] | null {
+    const full = this.content.getObjectByName('gaia-dr3-neighbourhood');
+    const reduced = this.content.getObjectByName('gaia-dr3-neighbourhood-reduced');
+    return full instanceof THREE.Points && reduced instanceof THREE.Points ? [full, reduced] : null;
   }
 
-  private updateGaiaDiagnostics(points?: THREE.Points): void {
+  private clearGaiaDiagnostics(): void {
+    for (const key of ['gaiaBarnardRaDeg', 'gaiaBarnardDecDeg', 'gaiaBarnardDisplay', 'gaiaBarnardRendered', 'nasaHostPositions', 'gaiaObserver', 'gaiaVisibleCount', 'gaiaCatalogueCount', 'gaiaCulledCount', 'gaiaFullDetailCount', 'gaiaReducedDetailCount', 'gaiaDrawnSourceIds', 'gaiaReducedSourceIds', 'gaiaSpatialNodeCount', 'gaiaSpatialLeafCount', 'gaiaSpatialMaxDepth', 'gaiaSpatialVisitedNodes', 'gaiaSpatialCulledNodes', 'gaiaSpatialUpdateMs', 'gaiaPatternSourceId', 'gaiaPatternRaDeg', 'gaiaPatternDecDeg', 'gaiaPatternPositionPc', 'gaiaPatternObserverDistancePc', 'gaiaPatternDisplay', 'gaiaReferenceThread', 'gaiaReferenceThreadSourceIds', 'gaiaObserverSourceId', 'gaiaObserverDisplay', 'gaiaHomeDisplay', 'gaiaHomePositionPc', 'gaiaHomeDistancePc', 'gaiaHomeRaDeg', 'gaiaHomeDecDeg']) delete this.container.dataset[key];
+    this.gaiaSources = [];
+    this.gaiaSpatialIndex = null;
+    this.gaiaSpatialSelection = null;
+  }
+
+  private getGaiaSourceVertex(sourceId: string): [number, number, number] | null {
+    for (const points of this.getGaiaPoints() ?? []) {
+      const stars = points.userData.gaiaStars as GaiaStar[] | undefined;
+      const index = stars?.findIndex((star) => star.source_id === sourceId) ?? -1;
+      if (index < 0 || index >= points.geometry.drawRange.count) continue;
+      const attribute = points.geometry.getAttribute('position');
+      return [attribute.getX(index), attribute.getY(index), attribute.getZ(index)];
+    }
+    return null;
+  }
+
+  private updateGaiaDiagnostics(): void {
     const barnard = GAIA_BY_ID.get(BARNARD_SOURCE_ID)!;
     const shifted = this.currentGaiaObserver === 'barnard';
     const visibleStars = gaiaVisibleStars(this.currentGaiaObserver);
+    const selection = this.gaiaSpatialSelection;
     const pattern = gaiaReferencePatternAt(this.currentGaiaYearOffset, this.currentGaiaObserver);
     const probe = pattern[0];
-    const attribute = points?.geometry.getAttribute('position');
-    const probeIndex = visibleStars.findIndex((star) => star.source_id === probe.sourceId);
-    const probeDisplay = attribute && probeIndex >= 0
-      ? [attribute.getX(probeIndex), attribute.getY(probeIndex), attribute.getZ(probeIndex)]
-      : [probe.displayPosition.x, probe.displayPosition.y, probe.displayPosition.z];
+    const thread = this.content.getObjectByName('gaia-reference-thread');
+    const threadAttribute = thread instanceof THREE.LineLoop ? thread.geometry.getAttribute('position') : undefined;
+    const probeDisplay = this.getGaiaSourceVertex(probe.sourceId) ?? (threadAttribute
+      ? [threadAttribute.getX(0), threadAttribute.getY(0), threadAttribute.getZ(0)]
+      : [probe.displayPosition.x, probe.displayPosition.y, probe.displayPosition.z]);
+    const fullDetailCount = selection?.fullDetailIndices.length ?? 0;
+    const reducedDetailCount = selection?.reducedDetailIndices.length ?? 0;
+    const drawnIndices = selection ? [...selection.fullDetailIndices, ...selection.reducedDetailIndices].sort((a, b) => a - b) : [];
     this.container.dataset.gaiaYearOffset = String(this.currentGaiaYearOffset);
     this.container.dataset.gaiaObserver = this.currentGaiaObserver;
-    const drawnCount = points && Number.isFinite(points.geometry.drawRange.count) ? points.geometry.drawRange.count : visibleStars.length;
-    this.container.dataset.gaiaVisibleCount = String(drawnCount);
+    this.container.dataset.gaiaVisibleCount = String(fullDetailCount + reducedDetailCount);
+    this.container.dataset.gaiaCatalogueCount = String(visibleStars.length);
+    this.container.dataset.gaiaCulledCount = String(selection?.culledSources ?? visibleStars.length);
+    this.container.dataset.gaiaFullDetailCount = String(fullDetailCount);
+    this.container.dataset.gaiaReducedDetailCount = String(reducedDetailCount);
+    this.container.dataset.gaiaDrawnSourceIds = drawnIndices.map((index) => this.gaiaSources[index].star.source_id).join(',');
+    this.container.dataset.gaiaReducedSourceIds = (selection?.reducedDetailIndices ?? []).map((index) => this.gaiaSources[index].star.source_id).join(',');
+    this.container.dataset.gaiaSpatialNodeCount = String(this.gaiaSpatialIndex?.nodeCount ?? 0);
+    this.container.dataset.gaiaSpatialLeafCount = String(this.gaiaSpatialIndex?.leafCount ?? 0);
+    this.container.dataset.gaiaSpatialMaxDepth = String(this.gaiaSpatialIndex?.maxDepth ?? 0);
+    this.container.dataset.gaiaSpatialVisitedNodes = String(selection?.visitedNodes ?? 0);
+    this.container.dataset.gaiaSpatialCulledNodes = String(selection?.culledNodes ?? 0);
+    this.container.dataset.gaiaSpatialUpdateMs = String(this.gaiaSpatialUpdateMs);
     this.container.dataset.gaiaPatternSourceId = probe.sourceId;
     this.container.dataset.gaiaPatternRaDeg = String(probe.ra);
     this.container.dataset.gaiaPatternDecDeg = String(probe.dec);
@@ -609,8 +657,6 @@ class WorldEngine {
     this.container.dataset.gaiaPatternObserverDistancePc = String(probe.observerDistancePc);
     this.container.dataset.gaiaPatternDisplay = probeDisplay.join(',');
     this.container.dataset.gaiaReferenceThreadSourceIds = pattern.map((view) => view.sourceId).join(',');
-    const thread = this.content.getObjectByName('gaia-reference-thread');
-    const threadAttribute = thread instanceof THREE.LineLoop ? thread.geometry.getAttribute('position') : undefined;
     this.container.dataset.gaiaReferenceThread = threadAttribute
       ? Array.from({ length: 6 }, (_, index) => [threadAttribute.getX(index), threadAttribute.getY(index), threadAttribute.getZ(index)].join(',')).join('|')
       : pattern.map((view) => [view.displayPosition.x, view.displayPosition.y, view.displayPosition.z].join(',')).join('|');
@@ -620,6 +666,7 @@ class WorldEngine {
       delete this.container.dataset.gaiaBarnardRaDeg;
       delete this.container.dataset.gaiaBarnardDecDeg;
       delete this.container.dataset.gaiaBarnardDisplay;
+      delete this.container.dataset.gaiaBarnardRendered;
       const homeView = gaiaSunViewAt(this.currentGaiaYearOffset, 'barnard')!;
       this.container.dataset.gaiaObserverSourceId = BARNARD_SOURCE_ID;
       this.container.dataset.gaiaObserverDisplay = '0,0,0';
@@ -629,41 +676,56 @@ class WorldEngine {
       this.container.dataset.gaiaHomeDecDeg = String(homeView.dec);
     } else {
       const state = gaiaStateAt(barnard, this.currentGaiaYearOffset);
-      const index = visibleStars.indexOf(barnard);
-      const displayPosition = attribute && index >= 0
-        ? [attribute.getX(index), attribute.getY(index), attribute.getZ(index)]
-        : [state.displayPosition.x, state.displayPosition.y, state.displayPosition.z];
+      const vertex = this.getGaiaSourceVertex(BARNARD_SOURCE_ID);
+      const displayPosition = vertex ?? [state.displayPosition.x, state.displayPosition.y, state.displayPosition.z];
       this.container.dataset.gaiaBarnardRaDeg = String(state.ra);
       this.container.dataset.gaiaBarnardDecDeg = String(state.dec);
       this.container.dataset.gaiaBarnardDisplay = displayPosition.join(',');
+      this.container.dataset.gaiaBarnardRendered = vertex ? 'point' : 'derived';
       for (const key of ['gaiaObserverSourceId', 'gaiaObserverDisplay', 'gaiaHomePositionPc', 'gaiaHomeDistancePc', 'gaiaHomeRaDeg', 'gaiaHomeDecDeg']) delete this.container.dataset[key];
     }
+  }
+
+  private updateGaiaVisibility(): void {
+    if (this.currentView !== 'neighbourhood' || !this.gaiaSpatialIndex) return;
+    const gaiaPoints = this.getGaiaPoints();
+    if (!gaiaPoints) return;
+    this.gaiaVisibilityDirty = false;
+    const started = performance.now();
+    const selection = this.gaiaSpatialIndex.select(this.camera, this.container.clientHeight);
+    const tiers = [
+      { points: gaiaPoints[0], sourceIndices: selection.fullDetailIndices },
+      { points: gaiaPoints[1], sourceIndices: selection.reducedDetailIndices },
+    ];
+    tiers.forEach(({ points, sourceIndices }) => {
+      const positionAttribute = points.geometry.getAttribute('position');
+      const colorAttribute = points.geometry.getAttribute('color');
+      sourceIndices.forEach((sourceIndex, index) => {
+        const source = this.gaiaSources[sourceIndex];
+        positionAttribute.setXYZ(index, source.position.x, source.position.y, source.position.z);
+        colorAttribute.setXYZ(index, source.color.r, source.color.g, source.color.b);
+      });
+      positionAttribute.needsUpdate = true;
+      colorAttribute.needsUpdate = true;
+      points.geometry.setDrawRange(0, sourceIndices.length);
+      points.geometry.computeBoundingSphere();
+      points.userData.gaiaStars = sourceIndices.map((index) => this.gaiaSources[index].star);
+    });
+    this.gaiaSpatialSelection = selection;
+    this.gaiaSpatialUpdateMs = performance.now() - started;
+    this.updateGaiaDiagnostics();
   }
 
   private updateNeighbourhood(): void {
     if (this.currentView !== 'neighbourhood') { this.clearGaiaDiagnostics(); return; }
     const shifted = this.currentGaiaObserver === 'barnard';
     const stars = gaiaVisibleStars(this.currentGaiaObserver);
-    const points = this.content.getObjectByName('gaia-dr3-neighbourhood');
-    if (points instanceof THREE.Points) {
-      const positionAttribute = points.geometry.getAttribute('position');
-      const colorAttribute = points.geometry.getAttribute('color');
-      stars.forEach((star, index) => {
-        const position = gaiaObserverViewAt(star, this.currentGaiaYearOffset, this.currentGaiaObserver).displayPosition;
-        const color = new THREE.Color(gaiaDisplayColour(star.bp_rp));
-        positionAttribute.setXYZ(index, position.x, position.y, position.z);
-        colorAttribute.setXYZ(index, color.r, color.g, color.b);
-      });
-      if (stars.length < GAIA_NEIGHBOURHOOD.stars.length) {
-        positionAttribute.setXYZ(stars.length, 0, 0, 0);
-        colorAttribute.setXYZ(stars.length, 0, 0, 0);
-      }
-      positionAttribute.needsUpdate = true;
-      colorAttribute.needsUpdate = true;
-      points.geometry.setDrawRange(0, stars.length);
-      points.geometry.computeBoundingSphere();
-      points.userData.gaiaStars = stars;
-    }
+    this.gaiaSources = stars.map((star) => ({
+      star,
+      position: gaiaObserverViewAt(star, this.currentGaiaYearOffset, this.currentGaiaObserver).displayPosition,
+      color: new THREE.Color(gaiaDisplayColour(star.bp_rp)),
+    }));
+    this.gaiaSpatialIndex = new GaiaSpatialIndex(this.gaiaSources.map((source) => ({ sourceId: source.star.source_id, position: source.position })));
     const hosts = this.content.getObjectByName('nasa-exoplanet-hosts');
     if (hosts instanceof THREE.Points) {
       hosts.visible = !shifted;
@@ -683,7 +745,7 @@ class WorldEngine {
     if (home) home.position.set(homeView?.displayPosition.x ?? 0, homeView?.displayPosition.y ?? 0, homeView?.displayPosition.z ?? 0);
     const observer = this.content.getObjectByName('gaia-observer');
     if (observer) { observer.visible = shifted; observer.position.set(0, 0, 0); }
-    this.updateGaiaDiagnostics(points instanceof THREE.Points ? points : undefined);
+    this.updateGaiaVisibility();
   }
 
   setGaiaYearOffset(offset: number): void {
@@ -787,6 +849,7 @@ class WorldEngine {
       this.transition = { started: performance.now(), from: this.camera.position.clone(), to: destination, targetFrom: this.controls.target.clone(), targetTo: target };
     }
     this.controls.update();
+    if (this.currentView === 'neighbourhood') this.updateGaiaVisibility();
   }
 
   private buildAtlas(): void {
@@ -992,6 +1055,7 @@ class WorldEngine {
       if (moon) moon.position.x = centerX;
       this.updateEarthDisplayScale();
     }
+    if (this.currentView === 'neighbourhood') this.updateGaiaVisibility();
   }
 
   private animate(): void {
@@ -1017,7 +1081,8 @@ class WorldEngine {
       disposeGroup(departing.group);
       return false;
     });
-    this.controls.update();
+    const controlsChanged = this.controls.update();
+    if (this.currentView === 'neighbourhood' && (controlsChanged || this.gaiaVisibilityDirty)) this.updateGaiaVisibility();
     this.renderer.render(this.scene, this.camera);
     this.frameCount += 1;
     if (now - this.frameWindowStart >= 2000) {
