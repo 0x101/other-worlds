@@ -95,7 +95,7 @@ async function framingSnapshot(page) {
   return page.locator('.scene-canvas').evaluate((element) => {
     const data = element.dataset;
     const bounds = element.getBoundingClientRect();
-    const [left, top, right, bottom] = data.safeFrame.split(',').map(Number);
+    const [left, top, right, bottom] = data.safeFrame ? data.safeFrame.split(',').map(Number) : [0, 0, bounds.width, bounds.height];
     const pose = data.cameraPose.split(',').map(Number);
     const x = (left + right) / 2;
     const y = (top + bottom) / 2;
@@ -115,13 +115,57 @@ async function framingSnapshot(page) {
 }
 
 function framingCamera(snapshot) {
-  const camera = new THREE.PerspectiveCamera(snapshot.fov, snapshot.width / snapshot.height, 0.1, Math.max(500, snapshot.fitDistance * 3.5));
+  const far = Number.isFinite(snapshot.fitDistance) ? Math.max(500, snapshot.fitDistance * 3.5) : 500;
+  const camera = new THREE.PerspectiveCamera(snapshot.fov, snapshot.width / snapshot.height, 0.1, far);
   const { left, top, right, bottom } = snapshot.frame;
   camera.setViewOffset(snapshot.width, snapshot.height, snapshot.width / 2 - (left + right) / 2, snapshot.height / 2 - (top + bottom) / 2, snapshot.width, snapshot.height);
   camera.position.fromArray(snapshot.position);
   camera.lookAt(new THREE.Vector3().fromArray(snapshot.target));
   camera.updateMatrixWorld();
   return camera;
+}
+
+function projectedWorldPoint(snapshot, point) {
+  const projected = new THREE.Vector3().fromArray(point).project(framingCamera(snapshot));
+  return { x: (projected.x + 1) * snapshot.width / 2, y: (1 - projected.y) * snapshot.height / 2, z: projected.z };
+}
+
+async function projectedNamedPoint(page, diagnostic, name) {
+  const [snapshot, positions] = await Promise.all([
+    framingSnapshot(page),
+    page.locator('.scene-canvas').evaluate((element, key) => JSON.parse(element.dataset[key] ?? '{}'), diagnostic),
+  ]);
+  if (!positions[name]) throw new Error(`Missing projected ${diagnostic} position for ${name}.`);
+  return projectedWorldPoint(snapshot, positions[name]);
+}
+
+async function hoverTarget(page, target, expectedKey, label) {
+  await page.mouse.move(target.x, target.y);
+  await page.waitForFunction((key) => document.querySelector('.scene-canvas')?.dataset.hoverKey === key, expectedKey, { timeout: 5000 });
+  const state = await page.evaluate(() => {
+    const tooltip = document.querySelector('.scene-object-tooltip');
+    const bounds = tooltip.getBoundingClientRect();
+    const overlaps = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
+    const selectors = ['.app-header', '.expedition-copy', '.world-intro', '.solar-time', '.solar-worlds', '.system-actions', '.sibling-rail', '.system-fingerprint', '.gaia-time', '.gaia-inspector', '.scene-context', '.expedition-disclosure', '.scene-fit'];
+    const collisions = selectors.filter((selector) => {
+      const element = document.querySelector(selector);
+      if (!element) return false;
+      const rect = element.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0 && overlaps(bounds, rect);
+    });
+    return {
+      tooltip: tooltip.textContent,
+      hidden: tooltip.hidden,
+      pointerEvents: getComputedStyle(tooltip).pointerEvents,
+      bounds: { left: bounds.left, top: bounds.top, right: bounds.right, bottom: bounds.bottom },
+      collisions,
+      width: innerWidth,
+      height: innerHeight,
+      data: { ...document.querySelector('.scene-canvas').dataset },
+    };
+  });
+  check(`${label} identifies the exact object with a legible, collision-free tooltip`, !state.hidden && state.pointerEvents === 'none' && state.collisions.length === 0 && state.bounds.left >= 0 && state.bounds.top >= 0 && state.bounds.right <= state.width && state.bounds.bottom <= state.height, { target, expectedKey, ...state });
+  return state;
 }
 
 function projectedBounds(snapshot, points) {
@@ -236,25 +280,36 @@ try {
   await shot(page, 'desktop-earth');
   performance.earth = await page.evaluate(() => ({ ...window.__OTHER_WORLDS__, resources: performance.getEntriesByType('resource').length, transferBytes: performance.getEntriesByType('resource').reduce((sum, entry) => sum + (entry.transferSize || 0), 0) }));
   check('Earth opens without an unsolicited live-style satellite tracker', await page.locator('.iss-expedition').count() === 0 && !page.url().includes('iss='));
+  // A wheel can precede the next two-second diagnostic sample. Compare only a settled post-Fit camera.
+  await page.evaluate(() => { window.__earthIssSettleReference = null; });
+  await page.waitForFunction(() => {
+    const current = window.__OTHER_WORLDS__?.camera;
+    if (!current) return false;
+    const previous = window.__earthIssSettleReference;
+    window.__earthIssSettleReference = { ...current };
+    return previous && Object.keys(previous).every((key) => Math.abs(current[key] - previous[key]) < 0.0001);
+  }, null, { polling: 2100, timeout: 15000 });
   const cameraBeforeIss = await page.evaluate(() => ({ ...window.__OTHER_WORLDS__.camera }));
   await page.evaluate(() => { window.__issValidationCanvas = document.querySelector('.scene-canvas canvas'); });
   await page.getByRole('button', { name: 'Meet the ISS' }).click();
   await page.waitForFunction((epoch) => document.querySelector('.scene-canvas')?.dataset.issEpoch === epoch, iss.selection.defaultEpoch);
   await ready(page, 'earth');
   check('ISS expedition opens at the preserved source epoch with its actual source credit', await page.locator('.iss-selected-time time').getAttribute('datetime') === iss.selection.defaultEpoch && page.url().includes(`iss=${encodeURIComponent(iss.selection.defaultEpoch)}`) && await page.getByRole('link', { name: 'CT / OMM' }).getAttribute('href') === iss.source.requestUrl);
-  check('ISS marker matches independently propagated TEME kilometres without resetting canvas or camera', await page.evaluate(({ expected, before }) => {
-    const actual = document.querySelector('.scene-canvas')?.dataset.issTemeKm?.split(',').map(Number) ?? [];
-    const camera = window.__OTHER_WORLDS__.camera;
-    return expected.length === actual.length && expected.every((value, index) => Math.abs(value - actual[index]) < 0.0000001) && window.__issValidationCanvas === document.querySelector('.scene-canvas canvas') && Object.keys(before).every((key) => Math.abs(camera[key] - before[key]) < 0.000001);
-  }, { expected: issVectorAt(iss.selection.defaultEpoch), before: cameraBeforeIss }));
+  const issInitial = await page.evaluate(() => ({
+    actual: document.querySelector('.scene-canvas')?.dataset.issTemeKm?.split(',').map(Number) ?? [],
+    sameCanvas: window.__issValidationCanvas === document.querySelector('.scene-canvas canvas'),
+    camera: { ...window.__OTHER_WORLDS__.camera },
+  }));
+  check('ISS marker matches independently propagated TEME kilometres without resetting canvas or camera', issVectorAt(iss.selection.defaultEpoch).every((value, index) => Math.abs(value - issInitial.actual[index]) < 0.0000001) && issInitial.sameCanvas && Object.keys(cameraBeforeIss).every((key) => Math.abs(issInitial.camera[key] - cameraBeforeIss[key]) < 0.000001), { expected: issVectorAt(iss.selection.defaultEpoch), before: cameraBeforeIss, ...issInitial });
   await page.getByRole('button', { name: 'Next 10 minutes' }).click();
   await page.waitForFunction(() => document.querySelector('.scene-canvas')?.dataset.issEpoch === '2026-11-27T09:39:25.185Z');
   await ready(page, 'earth');
-  check('ISS ten-minute step updates exact-link state and derived TEME geometry in the existing scene', page.url().includes('iss=2026-11-27T09%3A39%3A25.185Z') && await page.evaluate(({ expected, before }) => {
-    const actual = document.querySelector('.scene-canvas')?.dataset.issTemeKm?.split(',').map(Number) ?? [];
-    const camera = window.__OTHER_WORLDS__.camera;
-    return expected.every((value, index) => Math.abs(value - actual[index]) < 0.0000001) && window.__issValidationCanvas === document.querySelector('.scene-canvas canvas') && Object.keys(before).every((key) => Math.abs(camera[key] - before[key]) < 0.000001);
-  }, { expected: issVectorAt('2026-11-27T09:39:25.185Z'), before: cameraBeforeIss }));
+  const issStepped = await page.evaluate(() => ({
+    actual: document.querySelector('.scene-canvas')?.dataset.issTemeKm?.split(',').map(Number) ?? [],
+    sameCanvas: window.__issValidationCanvas === document.querySelector('.scene-canvas canvas'),
+    camera: { ...window.__OTHER_WORLDS__.camera },
+  }));
+  check('ISS ten-minute step updates exact-link state and derived TEME geometry in the existing scene', page.url().includes('iss=2026-11-27T09%3A39%3A25.185Z') && issVectorAt('2026-11-27T09:39:25.185Z').every((value, index) => Math.abs(value - issStepped.actual[index]) < 0.0000001) && issStepped.sameCanvas && Object.keys(cameraBeforeIss).every((key) => Math.abs(issStepped.camera[key] - cameraBeforeIss[key]) < 0.000001), { expected: issVectorAt('2026-11-27T09:39:25.185Z'), before: cameraBeforeIss, ...issStepped });
   await noOverflow(page, 'desktop ISS expedition');
   await shot(page, 'desktop-earth-iss');
   const selectedIssUrl = page.url();
@@ -319,7 +374,7 @@ try {
   await page.mouse.wheel(0, 360);
   await page.waitForTimeout(250);
   const interruptedDeparture = await framingSnapshot(page);
-  check('wheel input interrupts camera travel from the live pose on the same canvas', liveDeparture.transitioning === 'true' && interruptedDeparture.transitioning === 'false' && Math.hypot(...interruptedDeparture.position) < interruptedDeparture.fitDistance && await page.evaluate(() => window.__moonValidationCanvas === document.querySelector('.scene-canvas canvas')), { live: liveDeparture, interrupted: interruptedDeparture });
+  check('wheel input interrupts camera travel from the live pose on the same canvas', liveDeparture.transitioning === 'true' && interruptedDeparture.transitioning === 'false' && Math.hypot(...interruptedDeparture.position) > Math.hypot(...liveDeparture.position) && await page.evaluate(() => window.__moonValidationCanvas === document.querySelector('.scene-canvas canvas')), { live: liveDeparture, interrupted: interruptedDeparture });
   await page.getByRole('button', { name: 'Fit Solar System' }).click();
   await page.waitForTimeout(1800);
   await ready(page, 'solar');
@@ -330,6 +385,32 @@ try {
   check('Solar System credits the pinned ephemeris rather than the exoplanet snapshot', await page.getByRole('link', { name: 'AE / 2.1.19' }).getAttribute('href') === 'https://github.com/cosinekitty/astronomy/tree/master/source/js');
   await noOverflow(page, 'desktop Solar System');
   await shot(page, 'desktop-solar');
+  const solarHoverTarget = await projectedNamedPoint(page, 'solarBodyPositions', 'Earth');
+  const solarHover = await hoverTarget(page, solarHoverTarget, 'solar:Earth', 'Solar Earth');
+  check('Solar hover retains measured-frame distance, selected-epoch provenance, and home identity', solarHover.tooltip.includes('You are here') && solarHover.tooltip.includes('au heliocentric') && solarHover.tooltip.includes('derived selected-epoch model'), solarHover.tooltip);
+  const beforeHoverBurst = Number(solarHover.data.raycastCount);
+  const hoverBurst = await page.evaluate(async ({ x, y }) => {
+    const canvas = document.querySelector('.scene-canvas canvas');
+    for (let index = 0; index < 24; index += 1) canvas.dispatchEvent(new PointerEvent('pointermove', { clientX: x + (index % 2) * 0.1, clientY: y, pointerId: 1, pointerType: 'mouse', bubbles: true }));
+    const before = Number(document.querySelector('.scene-canvas').dataset.raycastCount);
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const data = document.querySelector('.scene-canvas').dataset;
+    return { before, after: Number(data.raycastCount), hoverAfter: Number(data.hoverRaycastCount), frame: Number(data.lastRaycastFrame) };
+  }, solarHoverTarget);
+  check('24 same-task pointer events cause at most one additional render-frame raycast', hoverBurst.before === beforeHoverBurst && hoverBurst.after - hoverBurst.before <= 1 && hoverBurst.hoverAfter - beforeHoverBurst <= 1, { beforeHoverBurst, ...hoverBurst });
+  performance.hoverPicking = { pointerEvents: 24, raycastsBeforeBurst: beforeHoverBurst, ...hoverBurst };
+  const solarEarthItem = page.locator('.solar-worlds [data-solar-body="Earth"]');
+  await solarEarthItem.focus();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab');
+  check('Solar Earth has an exact keyboard-focus equivalent with visible focus and honest provenance', await solarEarthItem.evaluate((element) => document.activeElement === element && element.matches(':focus-visible') && getComputedStyle(element).outlineStyle !== 'none' && element.getAttribute('aria-label')?.includes('You are here') && element.getAttribute('aria-label')?.includes('Derived selected-epoch model')));
+  await solarEarthItem.hover();
+  await page.waitForFunction(() => document.querySelector('.scene-object-tooltip')?.hidden);
+  check('leaving the canvas for a DOM alternative clears hover without losing keyboard identity', await page.locator('.scene-canvas').evaluate((element) => !element.dataset.hoverKey && !element.dataset.hoverSourceId) && await solarEarthItem.evaluate((element) => document.activeElement === element && element.matches(':focus-visible')));
+  await hoverTarget(page, solarHoverTarget, 'solar:Earth', 'Restored Solar Earth');
+  await shot(page, 'desktop-solar-hover');
+  await page.mouse.move(0, 0);
+  await page.waitForFunction(() => document.querySelector('.scene-object-tooltip')?.hidden);
 
   await page.evaluate(() => { window.__solarValidationCanvas = document.querySelector('.scene-canvas canvas'); });
   const cameraBeforeEpoch = await page.evaluate(() => ({ ...window.__OTHER_WORLDS__.camera }));
@@ -480,11 +561,37 @@ try {
   });
   const spatialInitial = await spatialSnapshot();
   check('spatial Gaia LOD conserves 384 exact IDs with deterministic culling and two non-aggregate detail tiers', spatialInitial.catalogue === 384 && spatialInitial.drawn === 373 && spatialInitial.culled === 11 && spatialInitial.full === 213 && spatialInitial.reduced === 160 && spatialInitial.nodes === 224 && spatialInitial.leaves === 185 && spatialInitial.visited <= spatialInitial.nodes && spatialInitial.idCount === spatialInitial.drawn && spatialInitial.uniqueIds === spatialInitial.drawn && Number.isFinite(spatialInitial.updateMs) && spatialInitial.updateMs >= 0, spatialInitial);
+  const fullGaiaHover = await hoverTarget(page, gaiaClickTarget, `gaia:${gaiaClickTarget.sourceId}`, 'Full-detail Gaia source');
+  check('full-detail hover preserves the exact Gaia source ID, tier, and published J2016.0 distance', fullGaiaHover.data.hoverSourceId === gaiaClickTarget.sourceId && fullGaiaHover.data.hoverTier === 'full' && fullGaiaHover.tooltip.includes('Full-detail point · exact source') && fullGaiaHover.tooltip.includes('pc J2016.0 geometric median'), fullGaiaHover.tooltip);
+  await shot(page, 'desktop-gaia-full-hover');
   await page.mouse.click(gaiaClickTarget.x, gaiaClickTarget.y);
   await page.waitForTimeout(200);
   check('WebGL picking opens the exact full-detail Gaia source inspector', await page.locator('.gaia-inspector').isVisible() && await page.locator('.gaia-inspector').getByText(`Gaia DR3 ${gaiaClickTarget.sourceId}`, { exact: true }).isVisible(), gaiaClickTarget);
   if (await page.locator('.gaia-inspector').isVisible()) await page.getByRole('button', { name: 'Close Gaia source inspector' }).click();
   const reducedClickTarget = { sourceId: '2395413147718069504', x: 1176.5588289185025, y: 605.0412271465138 };
+  const reducedGaiaHover = await hoverTarget(page, reducedClickTarget, `gaia:${reducedClickTarget.sourceId}`, 'Reduced-detail Gaia source');
+  check('reduced-detail hover preserves the same exact identity and measurement provenance without aggregation', reducedGaiaHover.data.hoverSourceId === reducedClickTarget.sourceId && reducedGaiaHover.data.hoverTier === 'reduced' && reducedGaiaHover.tooltip.includes('Reduced-detail point · exact source') && reducedGaiaHover.tooltip.includes('pc J2016.0 geometric median'), reducedGaiaHover.tooltip);
+  await shot(page, 'desktop-gaia-reduced-hover');
+  const nasaSnapshot = await framingSnapshot(page);
+  const nasaTargets = await page.locator('.scene-canvas').evaluate((element) => {
+    const names = JSON.parse(element.dataset.nasaHostNames ?? '[]');
+    const positions = element.dataset.nasaHostPositions?.split(',').map(Number) ?? [];
+    return names.map((hostname, index) => ({ hostname, point: positions.slice(index * 3, index * 3 + 3) }));
+  });
+  const projectedNasaTargets = nasaTargets.map(({ hostname, point }) => ({ hostname, ...projectedWorldPoint(nasaSnapshot, point) })).filter((point) => point.x >= 0 && point.x < nasaSnapshot.width && point.y >= 0 && point.y < nasaSnapshot.height && point.z > -1 && point.z < 1);
+  const visibleNasaTargets = await page.evaluate((candidates) => candidates.filter((point) => document.elementFromPoint(point.x, point.y)?.tagName === 'CANVAS'), projectedNasaTargets);
+  const nasaTarget = visibleNasaTargets.find((point) => point.hostname === 'TRAPPIST-1');
+  if (!nasaTarget) throw new Error('TRAPPIST-1 is not unobscured for NASA host validation.');
+  const nasaHover = await hoverTarget(page, nasaTarget, 'host:TRAPPIST-1', 'NASA exoplanet host');
+  check('NASA host hover is distinguishable from Gaia and retains archive distance and system multiplicity', nasaHover.data.hoverKind === 'host' && nasaHover.data.hoverActionable === 'true' && nasaHover.tooltip.includes('NASA host') && nasaHover.tooltip.includes('pc from Earth') && nasaHover.tooltip.includes('catalogued'), nasaHover.tooltip);
+  await shot(page, 'desktop-nasa-host-hover');
+  await page.mouse.click(nasaTarget.x, nasaTarget.y);
+  await ready(page, 'system');
+  check('activating a hovered NASA host clears transient inspection on the actual destination view', await page.evaluate(() => window.__OTHER_WORLDS__?.planet === 'TRAPPIST-1 b') && page.url().includes('planet=TRAPPIST-1+b') && await page.locator('.scene-object-tooltip').evaluate((element) => element.hidden) && await page.locator('.scene-canvas').evaluate((element) => !element.dataset.hoverKey && !element.dataset.hoverSourceId && element.dataset.hoverSuppressed === 'true'));
+  await page.goBack({ waitUntil: 'networkidle' });
+  await ready(page, 'neighbourhood');
+  await page.mouse.move(0, 0);
+  await page.waitForFunction(() => document.querySelector('.scene-object-tooltip')?.hidden);
   let reducedPicked = false;
   if (await page.evaluate((sourceId) => document.querySelector('.scene-canvas')?.dataset.gaiaReducedSourceIds?.split(',').includes(sourceId), reducedClickTarget.sourceId)) {
     await page.mouse.click(reducedClickTarget.x, reducedClickTarget.y);
@@ -660,6 +767,17 @@ try {
   check('all seven TRAPPIST-1 worlds have DOM alternatives', await page.locator('.sibling-rail button').count() === 7);
   check('TRAPPIST-1 keeps its measured single-star context and archive orbit', await page.locator('.scene-canvas').evaluate((element) => element.dataset.systemArchitecture === 'single-star' && element.dataset.systemStarCount === '1' && element.dataset.systemCircumbinary === 'false' && element.dataset.systemCompanionGeometry === 'NONE' && element.dataset.systemSelectedOrbitBasis === 'MEASURED' && element.dataset.systemSelectedOrbitAu === '0.02925') && await page.getByText('One star. 7 catalogued worlds.', { exact: true }).isVisible());
   await shot(page, 'desktop-system');
+  const systemHoverTarget = await projectedNamedPoint(page, 'systemPlanetPositions', 'TRAPPIST-1 e');
+  const systemHover = await hoverTarget(page, systemHoverTarget, 'planet:TRAPPIST-1 e', 'System planet');
+  check('system hover identifies the selected world without claiming an observed phase', systemHover.data.hoverActionable === 'true' && systemHover.tooltip.includes('TRAPPIST-1 e') && systemHover.tooltip.includes('archive orbit fields') && systemHover.tooltip.includes('illustrative phase'), systemHover.tooltip);
+  const systemSibling = page.getByRole('button', { name: 'TRAPPIST-1 e. Archive orbit fields; illustrative phase.', exact: true });
+  await systemSibling.focus();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab');
+  check('system sibling control provides exact keyboard identity and visible focus', await systemSibling.evaluate((element) => document.activeElement === element && element.matches(':focus-visible') && getComputedStyle(element).outlineStyle !== 'none' && element.getAttribute('aria-pressed') === 'true'));
+  await shot(page, 'desktop-system-hover');
+  await page.mouse.move(0, 0);
+  await page.waitForFunction(() => document.querySelector('.scene-object-tooltip')?.hidden);
 
   await page.getByRole('button', { name: 'Approach TRAPPIST-1 e' }).click();
   await ready(page, 'planet');
@@ -803,6 +921,21 @@ try {
   check('generic multi-star circumbinary rows never expose an unbuilt companion', genericMultiStar.systemArchitecture === 'multi-star' && genericMultiStar.systemStarCount === '4' && genericMultiStar.systemCircumbinary === 'true' && genericMultiStar.systemCompanionGeometry === 'NONE' && genericMultiStar.systemHostDisplay === '0,0,0' && genericMultiStar.systemCompanionDisplay === undefined && await page.getByText('Archive reports 4 bound stars. Companion geometry is not reconstructed.', { exact: true }).isVisible(), genericMultiStar);
   await desktop.close();
 
+  const keyboardJourney = await browser.newContext({ viewport: { width: 1440, height: 960 } });
+  const keyboardPage = await keyboardJourney.newPage();
+  watch(keyboardPage, 'keyboard-journey');
+  await keyboardPage.goto(`${base}/?view=neighbourhood`, { waitUntil: 'networkidle' });
+  await ready(keyboardPage, 'neighbourhood');
+  await keyboardPage.getByText('Catalogue & distance method', { exact: true }).click();
+  const hostSelector = keyboardPage.getByLabel('Visit a NASA host');
+  check('every independent NASA host has a keyboard-selectable navigation alternative', await hostSelector.locator('option').count() === 97 && await hostSelector.locator('option[value="TRAPPIST-1"]').count() === 1);
+  await hostSelector.selectOption('TRAPPIST-1');
+  await ready(keyboardPage, 'system');
+  const hostDestination = await keyboardPage.evaluate(() => ({ planet: window.__OTHER_WORLDS__?.planet, host: document.querySelector('.world-intro h1')?.textContent }));
+  check('NASA host selector travels to the chosen real system without canvas picking', hostDestination.planet === 'TRAPPIST-1 b' && hostDestination.host === 'TRAPPIST-1' && keyboardPage.url().includes('planet=TRAPPIST-1+b') && await keyboardPage.locator('.sibling-rail button').count() === 7, hostDestination);
+  await shot(keyboardPage, 'desktop-keyboard-host-system');
+  await keyboardJourney.close();
+
   const tall = await browser.newContext({ viewport: { width: 1160, height: 1348 }, deviceScaleFactor: 1 });
   const tallPage = await tall.newPage();
   watch(tallPage, 'tall-frame');
@@ -940,6 +1073,23 @@ try {
   check('mobile Solar time controls stay viewport-bounded and clear the course and planet rail', mobileSolarGeometry.panel.top >= mobileSolarGeometry.course.bottom && mobileSolarGeometry.panel.bottom <= mobileSolarGeometry.worlds.top && mobileSolarGeometry.panel.left >= 0 && mobileSolarGeometry.panel.right <= mobileSolarGeometry.viewportWidth && mobileSolarGeometry.panel.bottom <= mobileSolarGeometry.viewportHeight, mobileSolarGeometry);
   check('mobile epoch step preserves a 44px touch target and exact selected time', mobileSolarGeometry.next.height >= 44 && await phone.locator('.solar-time time').getAttribute('datetime') === '2026-11-27T00:00:00.000Z');
   await shot(phone, 'mobile-solar');
+  const mobileSolarHoverTarget = await projectedNamedPoint(phone, 'solarBodyPositions', 'Earth');
+  const cancelledSolarTouch = await mobile.newCDPSession(phone);
+  await cancelledSolarTouch.send('Input.dispatchTouchEvent', {
+    type: 'touchStart',
+    touchPoints: [{ x: mobileSolarHoverTarget.x, y: mobileSolarHoverTarget.y, id: 1 }],
+  });
+  await cancelledSolarTouch.send('Input.dispatchTouchEvent', {
+    type: 'touchCancel',
+    touchPoints: [],
+  });
+  await cancelledSolarTouch.detach();
+  await phone.waitForFunction(() => document.querySelector('.scene-canvas')?.dataset.hoverSuppressed === 'true' && document.querySelector('.scene-object-tooltip')?.hidden);
+  check('touch cancellation clears inspection without activating or replacing the scene', await phone.evaluate(() => window.__OTHER_WORLDS__?.view === 'solar' && window.__mobileFramingCanvas === document.querySelector('.scene-canvas canvas') && !document.querySelector('.scene-canvas')?.dataset.hoverKey));
+  await hoverTarget(phone, mobileSolarHoverTarget, 'solar:Earth', 'Narrow-viewport Solar Earth');
+  await shot(phone, 'mobile-solar-hover');
+  await phone.mouse.move(0, 0);
+  await phone.waitForFunction(() => document.querySelector('.scene-object-tooltip')?.hidden);
   await phone.getByRole('button', { name: 'Travel to nearby suns' }).click();
   await ready(phone, 'neighbourhood');
   await noOverflow(phone, 'mobile Gaia neighbourhood');
@@ -966,6 +1116,22 @@ try {
   });
   check('mobile Gaia time instrument clears journey and disclosure with 44px touch targets', mobileGaiaTimeGeometry.panel.top >= mobileGaiaTimeGeometry.course.bottom && mobileGaiaTimeGeometry.panel.bottom <= mobileGaiaTimeGeometry.disclosure.top && mobileGaiaTimeGeometry.panel.left >= 0 && mobileGaiaTimeGeometry.panel.right <= mobileGaiaTimeGeometry.viewportWidth && mobileGaiaTimeGeometry.controls.every((control) => control.width >= 44 && control.height >= 44 && control.top >= mobileGaiaTimeGeometry.panel.top && control.bottom <= mobileGaiaTimeGeometry.panel.bottom), mobileGaiaTimeGeometry);
   await shot(phone, 'mobile-neighbourhood');
+  const mobileGaiaSnapshot = await framingSnapshot(phone);
+  const mobileGaiaCandidates = gaia.stars.map((star) => {
+    const ra = star.ra * Math.PI / 180;
+    const dec = star.dec * Math.PI / 180;
+    const radius = 5 + Math.log10(star.r_med_geo + 1) * 13;
+    return { sourceId: star.source_id, ...projectedWorldPoint(mobileGaiaSnapshot, [radius * Math.cos(dec) * Math.cos(ra), radius * Math.sin(dec), radius * Math.cos(dec) * Math.sin(ra)]) };
+  }).filter((point) => point.z > -1 && point.z < 1);
+  const mobileGaiaTarget = await phone.evaluate((candidates) => candidates.find((point) => document.elementFromPoint(point.x, point.y)?.tagName === 'CANVAS'), mobileGaiaCandidates);
+  if (!mobileGaiaTarget) throw new Error('No unobscured mobile Gaia point could be projected for touch picking.');
+  const gaiaTouch = await mobile.newCDPSession(phone);
+  await gaiaTouch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: mobileGaiaTarget.x, y: mobileGaiaTarget.y, id: 1 }] });
+  await gaiaTouch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await gaiaTouch.detach();
+  await phone.locator('.gaia-inspector').waitFor();
+  check('mobile touch activates the exact Gaia source without leaving persistent hover', await phone.locator('.gaia-inspector').getByText(`Gaia DR3 ${mobileGaiaTarget.sourceId}`, { exact: true }).isVisible() && await phone.locator('.scene-object-tooltip').evaluate((element) => element.hidden) && await phone.locator('.scene-canvas').evaluate((element) => !element.dataset.hoverKey), mobileGaiaTarget);
+  await phone.getByRole('button', { name: 'Close Gaia source inspector' }).click();
   await phone.getByRole('button', { name: 'Next 1,000 years' }).click();
   await phone.waitForFunction(() => document.querySelector('.scene-canvas')?.dataset.gaiaYearOffset === '1000');
   check('mobile Gaia step preserves exact state and independently derived Barnard geometry', phone.url().includes('gaiaTime=1000') && await phone.locator('.gaia-time output').textContent() === 'J2016.0 + 1,000 Julian years · TCB' && await phone.evaluate((expected) => Math.abs(Number(document.querySelector('.scene-canvas')?.dataset.gaiaBarnardRaDeg) - expected.ra) < 1e-10 && Math.abs(Number(document.querySelector('.scene-canvas')?.dataset.gaiaBarnardDecDeg) - expected.dec) < 1e-10, barnardAt1000));
@@ -1150,6 +1316,14 @@ try {
   await quiet.waitForFunction(() => document.querySelector('.scene-canvas')?.dataset.solarEpoch === '2026-11-27T00:00:00.000Z');
   check('reduced-motion retains deterministic manual epoch stepping', await quiet.locator('.solar-time time').getAttribute('datetime') === '2026-11-27T00:00:00.000Z' && await quiet.locator('.solar-time').evaluate((element) => getComputedStyle(element).animationName === 'none'));
   await shot(quiet, 'desktop-solar-reduced-motion');
+  const quietHoverTarget = await projectedNamedPoint(quiet, 'solarBodyPositions', 'Earth');
+  await hoverTarget(quiet, quietHoverTarget, 'solar:Earth', 'Reduced-motion Solar Earth');
+  await shot(quiet, 'desktop-solar-hover-reduced-motion');
+  await quiet.mouse.down();
+  await quiet.mouse.move(quietHoverTarget.x + 32, quietHoverTarget.y + 24, { steps: 8 });
+  await quiet.mouse.up();
+  await quiet.waitForFunction(() => document.querySelector('.scene-canvas')?.dataset.hoverSuppressed === 'true' && document.querySelector('.scene-object-tooltip')?.hidden);
+  check('actual drag suppresses and clears hover without accidental activation in reduced motion', await quiet.locator('.scene-canvas').evaluate((element) => !element.dataset.hoverKey && element.dataset.hoverSuppressed === 'true') && await quiet.locator('.scene-object-tooltip').evaluate((element) => element.hidden) && await quiet.evaluate(() => window.__OTHER_WORLDS__?.view === 'solar'));
   await quiet.getByRole('button', { name: 'Travel to nearby suns' }).click();
   await ready(quiet, 'neighbourhood');
   await noOverflow(quiet, 'reduced-motion Gaia neighbourhood');
@@ -1284,6 +1458,11 @@ try {
   await fallbackPage.getByRole('button', { name: 'Return to the Sun observer' }).click();
   await fallbackPage.waitForFunction(() => document.querySelector('.static-neighbourhood svg')?.getAttribute('data-gaia-observer') === 'sun');
   check('no-WebGL return restores 384 sources, 96 unchanged NASA hosts, and the observer-free exact URL', !fallbackPage.url().includes('gaiaObserver=') && fallbackPage.url().includes('gaiaTime=1000') && await fallbackPage.locator('.static-neighbourhood .gaia-star').count() === 384 && await fallbackPage.locator('.static-neighbourhood .nasa-exoplanet-host').count() === 96 && await fallbackPage.locator('.static-neighbourhood .nasa-exoplanet-host').evaluateAll((elements) => elements.map((element) => `${element.getAttribute('cx')},${element.getAttribute('cy')}`).join('|')) === staticNasaBefore);
+  await fallbackPage.getByText('Catalogue & distance method', { exact: true }).click();
+  await fallbackPage.getByLabel('Visit a NASA host').selectOption('TRAPPIST-1');
+  await fallbackPage.locator('.static-system').waitFor();
+  check('no-WebGL NASA host selector reaches the chosen seven-world system and its actual archive representative', await fallbackPage.locator('.app').getAttribute('data-view') === 'system' && await fallbackPage.locator('.static-system').isVisible() && fallbackPage.url().includes('planet=TRAPPIST-1+b') && await fallbackPage.locator('.world-intro h1').textContent() === 'TRAPPIST-1' && await fallbackPage.locator('.sibling-rail button').count() === 7);
+  await shot(fallbackPage, 'desktop-static-host-system');
   await fallbackPage.goto(`${base}/?planet=Kepler-16+b&view=system&from=atlas`, { waitUntil: 'networkidle' });
   await fallbackPage.locator('.static-system').waitFor();
   await noOverflow(fallbackPage, 'no-WebGL circumbinary system');

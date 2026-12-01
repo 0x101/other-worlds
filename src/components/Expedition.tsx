@@ -90,7 +90,7 @@ export default function Expedition({ catalogue, view, planet, gaiaStar, solarEpo
         </section>
         <SolarTimeControls epoch={solarEpoch} playing={solarPlaying} rate={solarPlaybackRate} reducedMotion={reducedMotion} staticMode={staticMode} onEpoch={onSolarEpoch} onPlayingChange={onSolarPlayingChange} onRateChange={onSolarPlaybackRateChange} />
         <ol className="solar-worlds" aria-label="Planets in the selected-epoch Solar System model">
-          {bodies.map((body) => <li key={body.name} className={body.name === 'Earth' ? 'is-earth' : ''}><i style={{ background: body.color }} />{body.name}{body.name === 'Earth' && <span>You are here</span>}</li>)}
+          {bodies.map((body) => <li key={body.name} className={body.name === 'Earth' ? 'is-earth' : ''} tabIndex={0} data-solar-body={body.name} aria-label={`${body.name}. ${body.name === 'Earth' ? 'You are here. ' : ''}${body.heliocentricAu.toFixed(3)} au from the Sun. Derived selected-epoch model.`}><i style={{ background: body.color }} />{body.name}{body.name === 'Earth' && <span>You are here</span>}</li>)}
         </ol>
         <div className="expedition-disclosure">Derived geometric heliocentric EQJ/J2000 au → ECL/J2000 display · no light-time or aberration correction · rings are guides</div>
         <Context view={view} />
@@ -131,6 +131,15 @@ export default function Expedition({ catalogue, view, planet, gaiaStar, solarEpo
                   {stars.map((star) => <option key={star.source_id} value={star.source_id}>{star.source_id} · {star.r_med_geo.toFixed(2)} pc</option>)}
                 </select>
               </label>
+              {!shifted && <label>Visit a NASA host
+                <select value="" onChange={(event) => {
+                  const host = hosts.find((candidate) => candidate.planet.hostname === event.target.value);
+                  if (host) onSelect(host.planet);
+                }}>
+                  <option value="" disabled>Choose one of {hosts.length} independent host lights</option>
+                  {hosts.map((host) => <option key={host.planet.hostname} value={host.planet.hostname}>{host.planet.hostname} · {host.distancePc.toFixed(2)} pc</option>)}
+                </select>
+              </label>}
               <nav aria-label="Gaia scientific sources"><a href={GAIA_NEIGHBOURHOOD.source.catalogueDocumentation} target="_blank" rel="noreferrer">Gaia DR3 documentation <ArrowUpRight size={12} /></a><a href={GAIA_NEIGHBOURHOOD.source.astrometryDocumentation} target="_blank" rel="noreferrer">Astrometry field definitions <ArrowUpRight size={12} /></a><a href={GAIA_NEIGHBOURHOOD.source.distanceReference} target="_blank" rel="noreferrer">Distance method <ArrowUpRight size={12} /></a><a href="https://www.iau.org/IAU/IAU/Astronomy-FAQs/Constellations.aspx" target="_blank" rel="noreferrer">IAU constellation perspective <ArrowUpRight size={12} /></a></nav>
             </div>
           </details>

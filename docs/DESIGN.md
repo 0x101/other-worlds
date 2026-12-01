@@ -46,6 +46,12 @@ Share is a focused dialog over the current world, not another destination. It of
 
 The same near-black green, warm paper, Instrument Serif, Manrope, and fine-line language connects all three. The live preview displays the actual export blob. Portrait and Field Note reuse the selected world recipe and saved camera; Orbital Study reuses the system fingerprint shown in the journey. PNG export is a static 2D renderer, so it does not depend on WebGL or motion.
 
+## Object inspection
+
+- Hovering a Solar body, system world, NASA host, or exact Gaia point reveals a quiet identity label, one concise provenance-bound line, and a restrained target ring. Tooltips stay inside the usable scene and choose a nearby placement that avoids the live narrative and controls; they never intercept pointer input.
+- Scientific language remains specific: Solar distance is derived at the selected epoch, system phase is illustrative, NASA distance/multiplicity comes from the preserved archive, and Gaia full/reduced sprites retain exact source identity and their published J2016.0 or explicitly derived observer-relative context. The visual treatment does not imply an observed exoplanet surface or a physical-scale scene.
+- Focusable Solar identities, exact system sibling buttons, and the **Visit a NASA host** selector make the same objects reachable without precision pointing. Keyboard focus is visible; drag, touch cancellation, canvas leave, and navigation clear transient hover rather than leaving a stale identity over a new place.
+
 ## Motion
 
 - View changes use a 1.5 s elapsed-time eased camera interpolation and a brief scene veil. A new destination starts from the live camera/target pose, and direct manipulation interrupts travel without snapping to a stale endpoint. OrbitControls damping is compensated for actual frame elapsed time.

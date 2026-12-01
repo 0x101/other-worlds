@@ -340,7 +340,7 @@ export default function App() {
               </div>
               <div className="sibling-rail" aria-label={`Worlds in the ${selected.hostname} system`}>
                 {siblings.map((planet) => (
-                  <button key={planet.pl_name} className={planet.pl_name === selected.pl_name ? 'active' : ''} aria-pressed={planet.pl_name === selected.pl_name} onClick={() => selectPlanet(planet)}><span style={{ background: generateWorld(planet).palette[1] }} />{planet.pl_name.replace(selected.hostname, '').trim() || planet.pl_name}</button>
+                  <button key={planet.pl_name} className={planet.pl_name === selected.pl_name ? 'active' : ''} aria-label={`${planet.pl_name}. Archive orbit fields; illustrative phase.`} aria-pressed={planet.pl_name === selected.pl_name} onClick={() => selectPlanet(planet)}><span style={{ background: generateWorld(planet).palette[1] }} />{planet.pl_name.replace(selected.hostname, '').trim() || planet.pl_name}</button>
                 ))}
               </div>
             </>

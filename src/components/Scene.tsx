@@ -11,6 +11,7 @@ import { issStateAt, issTraceAt } from '../lib/iss';
 import { moonStateAt, moonTraceAt } from '../lib/moon';
 import { SOLAR_MAX_EPOCH, advanceSolarEpochMs, solarEpochAtMs, solarEpochMs } from '../lib/solarTime';
 import { dampingFactorForDelta, fitPerspectiveDistance, perspectiveViewOffset, type FrameRect } from '../lib/framing';
+import { gaiaInspection, hostInspection, nearestPointInspection, placeInspectionTooltip, planetInspection, solarInspection, type InspectionRect, type ObjectInspection, type PointInspectionCandidate } from '../lib/inspection';
 
 interface SceneProps {
   catalogue: Catalogue;
@@ -237,6 +238,19 @@ function disposeGroup(group: THREE.Group): void {
   group.clear();
 }
 
+interface PickTarget {
+  inspection: ObjectInspection;
+  object: THREE.Object3D;
+  index?: number;
+}
+
+interface HoverLayout {
+  frame: InspectionRect;
+  obstacles: InspectionRect[];
+  width: number;
+  height: number;
+}
+
 class WorldEngine {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
@@ -264,6 +278,24 @@ class WorldEngine {
   private raycaster = new THREE.Raycaster();
   private pointer = new THREE.Vector2();
   private pointerStart = new THREE.Vector2();
+  private pointerClient = new THREE.Vector2();
+  private activePointers = new Set<number>();
+  private pointerInside = false;
+  private pointerDragged = false;
+  private multiPointerGesture = false;
+  private hoverDirty = false;
+  private hoverSuppressed = true;
+  private pendingActivation: { x: number; y: number } | null = null;
+  private hoverTarget: PickTarget | null = null;
+  private hoverLayout: HoverLayout | null = null;
+  private hoverLayoutDirty = true;
+  private tooltip: HTMLDivElement;
+  private tooltipLabel: HTMLElement;
+  private tooltipDetail: HTMLElement;
+  private hoverRing: THREE.Mesh;
+  private renderFrame = 0;
+  private raycastCount = 0;
+  private hoverRaycastCount = 0;
   private resizeObserver: ResizeObserver;
   private frameObserver: ResizeObserver;
   private planetDistance = 7.4;
@@ -294,8 +326,25 @@ class WorldEngine {
     this.renderer.domElement.setAttribute('aria-hidden', 'true');
     this.renderer.domElement.tabIndex = -1;
     container.appendChild(this.renderer.domElement);
+    this.tooltip = document.createElement('div');
+    this.tooltip.className = 'scene-object-tooltip';
+    this.tooltip.setAttribute('role', 'tooltip');
+    this.tooltip.setAttribute('aria-hidden', 'true');
+    this.tooltip.hidden = true;
+    this.tooltipLabel = document.createElement('strong');
+    this.tooltipDetail = document.createElement('span');
+    this.tooltip.append(this.tooltipLabel, this.tooltipDetail);
+    (container.parentElement ?? container).appendChild(this.tooltip);
+    this.hoverRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.82, 1, 48),
+      new THREE.MeshBasicMaterial({ color: 0xe5c49a, transparent: true, opacity: 0.9, depthTest: false, depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false }),
+    );
+    this.hoverRing.name = 'object-inspection-ring';
+    this.hoverRing.visible = false;
+    this.hoverRing.renderOrder = 50;
     this.scene.fog = new THREE.FogExp2(0x080d0e, 0.0065);
     this.scene.add(this.content);
+    this.scene.add(this.hoverRing);
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = !reducedMotion;
     this.controls.dampingFactor = 0.055;
@@ -309,13 +358,17 @@ class WorldEngine {
     this.controls.addEventListener('start', this.beginInteraction);
     this.controls.addEventListener('end', () => this.emitCamera());
     // OrbitControls can apply wheel input before the next animation frame.
-    this.controls.addEventListener('change', () => { if (this.currentView === 'neighbourhood') this.gaiaVisibilityDirty = true; });
+    this.controls.addEventListener('change', () => {
+      if (this.currentView === 'neighbourhood') this.gaiaVisibilityDirty = true;
+      if (!this.hoverSuppressed) this.hoverDirty = true;
+    });
     this.camera.position.set(0, 0.45, 7.8);
     this.controls.target.set(0, 0, 0);
     this.bindPointer();
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(container);
     this.frameObserver = new ResizeObserver(() => {
+      this.hoverLayoutDirty = true;
       if (this.currentView === 'earth' || this.currentView === 'solar' || this.currentView === 'system') this.applySafeFrame(this.safeFrame());
     });
     this.resize();
@@ -342,6 +395,10 @@ class WorldEngine {
   private beginInteraction = () => {
     this.framingPristine = false;
     this.interruptCamera();
+    this.pendingActivation = null;
+    this.hoverSuppressed = true;
+    this.hoverDirty = false;
+    this.clearHover();
   };
 
   private moveCamera(destination: THREE.Vector3, target: THREE.Vector3, instant: boolean): void {
@@ -469,32 +526,232 @@ class WorldEngine {
   };
 
   private bindPointer(): void {
-    this.renderer.domElement.addEventListener('pointerdown', (event) => this.pointerStart.set(event.clientX, event.clientY));
-    this.renderer.domElement.addEventListener('pointerup', (event) => {
-      if (this.pointerStart.distanceTo(new THREE.Vector2(event.clientX, event.clientY)) > 6) return;
-      const bounds = this.renderer.domElement.getBoundingClientRect();
-      this.pointer.set(((event.clientX - bounds.left) / bounds.width) * 2 - 1, -((event.clientY - bounds.top) / bounds.height) * 2 + 1);
-      this.raycaster.setFromCamera(this.pointer, this.camera);
-      this.raycaster.params.Points.threshold = this.currentView === 'atlas' ? 0.55 : this.currentView === 'neighbourhood' ? 0.45 : 0.2;
-      const intersections = this.raycaster.intersectObjects(this.content.children, true);
-      let gaiaStar: GaiaStar | undefined;
-      for (const intersection of intersections) {
-        if (intersection.object instanceof THREE.Points && intersection.index !== undefined && (this.currentView === 'atlas' || this.currentView === 'neighbourhood')) {
-          const names = intersection.object.userData.systems as string[] | undefined;
-          const host = names?.[intersection.index];
-          const planet = host ? this.catalogue.systems.get(host)?.[0] : undefined;
-          if (planet) { this.callbacks.onSelect(planet); return; }
-          const stars = intersection.object.userData.gaiaStars as GaiaStar[] | undefined;
-          if (this.currentView === 'neighbourhood' && stars?.[intersection.index]) gaiaStar ??= stars[intersection.index];
+    const canvas = this.renderer.domElement;
+    canvas.addEventListener('pointerdown', (event) => {
+      this.pointerInside = true;
+      this.pointerClient.set(event.clientX, event.clientY);
+      if (this.activePointers.size === 0) {
+        this.pointerStart.set(event.clientX, event.clientY);
+        this.pointerDragged = false;
+        this.multiPointerGesture = false;
+      }
+      this.activePointers.add(event.pointerId);
+      if (this.activePointers.size > 1) this.multiPointerGesture = true;
+    });
+    canvas.addEventListener('pointermove', (event) => {
+      this.pointerClient.set(event.clientX, event.clientY);
+      if (this.activePointers.has(event.pointerId) && this.pointerStart.distanceTo(this.pointerClient) > 6) this.pointerDragged = true;
+      if (this.activePointers.size > 0 || event.pointerType === 'touch') return;
+      this.pointerInside = true;
+      this.hoverSuppressed = false;
+      this.container.dataset.hoverSuppressed = 'false';
+      this.hoverDirty = true;
+    });
+    canvas.addEventListener('pointerup', (event) => {
+      this.pointerClient.set(event.clientX, event.clientY);
+      const activate = this.activePointers.size === 1 && this.activePointers.has(event.pointerId) && !this.pointerDragged && !this.multiPointerGesture;
+      this.activePointers.delete(event.pointerId);
+      this.pendingActivation = activate ? { x: event.clientX, y: event.clientY } : null;
+      this.hoverSuppressed = true;
+      this.container.dataset.hoverSuppressed = 'true';
+      this.clearHover();
+    });
+    canvas.addEventListener('pointercancel', (event) => {
+      this.activePointers.delete(event.pointerId);
+      this.pendingActivation = null;
+      this.hoverSuppressed = true;
+      this.container.dataset.hoverSuppressed = 'true';
+      this.clearHover();
+    });
+    canvas.addEventListener('pointerleave', () => {
+      if (this.activePointers.size > 0) return;
+      this.pointerInside = false;
+      this.hoverDirty = false;
+      this.clearHover();
+    });
+  }
+
+  private pickTarget(clientX: number, clientY: number, hover: boolean): PickTarget | null {
+    const bounds = this.renderer.domElement.getBoundingClientRect();
+    this.pointer.set(((clientX - bounds.left) / bounds.width) * 2 - 1, -((clientY - bounds.top) / bounds.height) * 2 + 1);
+    this.raycaster.setFromCamera(this.pointer, this.camera);
+    this.raycaster.params.Points.threshold = this.currentView === 'atlas' ? 0.55 : this.currentView === 'neighbourhood' ? 0.45 : 0.2;
+    this.content.updateMatrixWorld(true);
+    const intersections = this.raycaster.intersectObjects(this.content.children, true);
+    this.raycastCount += 1;
+    if (hover) this.hoverRaycastCount += 1;
+    this.container.dataset.raycastCount = String(this.raycastCount);
+    this.container.dataset.hoverRaycastCount = String(this.hoverRaycastCount);
+    this.container.dataset.lastRaycastFrame = String(this.renderFrame);
+    const hostTargets: PointInspectionCandidate<PickTarget>[] = [];
+    const gaiaTargets: PointInspectionCandidate<PickTarget>[] = [];
+    for (const intersection of intersections) {
+      if (intersection.object instanceof THREE.Points && intersection.index !== undefined && (this.currentView === 'atlas' || this.currentView === 'neighbourhood')) {
+        const candidate = {
+          distanceToRay: intersection.distanceToRay ?? Number.POSITIVE_INFINITY,
+          cameraDistance: intersection.distance,
+        };
+        const names = intersection.object.userData.systems as string[] | undefined;
+        const host = names?.[intersection.index];
+        const siblings = host ? this.catalogue.systems.get(host) : undefined;
+        const hostPlanet = siblings?.[0];
+        if (hostPlanet) {
+          hostTargets.push({ ...candidate, target: { object: intersection.object, index: intersection.index, inspection: hostInspection(hostPlanet, siblings.length) } });
+          continue;
         }
-        const name = intersection.object.userData.planetName as string | undefined;
-        if (name) {
-          const planet = this.catalogue.byName.get(name);
-          if (planet) { this.callbacks.onSelect(planet); return; }
+        const stars = intersection.object.userData.gaiaStars as GaiaStar[] | undefined;
+        const star = this.currentView === 'neighbourhood' ? stars?.[intersection.index] : undefined;
+        if (star) {
+          const tier = intersection.object.name === 'gaia-dr3-neighbourhood-reduced' ? 'reduced' : 'full';
+          gaiaTargets.push({ ...candidate, target: { object: intersection.object, index: intersection.index, inspection: gaiaInspection(star, tier, this.currentGaiaObserver) } });
         }
       }
-      if (gaiaStar) this.callbacks.onGaiaSelect(gaiaStar);
+      const solar = intersection.object.userData.solarBody as { name: string; heliocentricAu: number | null } | undefined;
+      if (solar) return { object: intersection.object, inspection: solarInspection(solar.name, solar.heliocentricAu) };
+      const name = intersection.object.userData.planetName as string | undefined;
+      if (name) {
+        const planet = this.catalogue.byName.get(name);
+        if (planet) return { object: intersection.object, inspection: planetInspection(planet) };
+      }
+    }
+    // A real NASA host retains priority over underlying Gaia points; within either point layer the pointer wins over depth order.
+    return nearestPointInspection(hostTargets) ?? nearestPointInspection(gaiaTargets);
+  }
+
+  private processPointer(): void {
+    this.container.dataset.hoverSuppressed = String(this.hoverSuppressed || this.activePointers.size > 0);
+    if (this.pendingActivation) {
+      const activation = this.pendingActivation;
+      this.pendingActivation = null;
+      const target = this.pickTarget(activation.x, activation.y, false);
+      this.clearHover();
+      if (target?.inspection.planet) this.callbacks.onSelect(target.inspection.planet);
+      else if (target?.inspection.gaiaStar) this.callbacks.onGaiaSelect(target.inspection.gaiaStar);
+      return;
+    }
+    if (!this.hoverDirty || this.hoverSuppressed || !this.pointerInside || this.activePointers.size > 0) return;
+    this.hoverDirty = false;
+    const target = this.pickTarget(this.pointerClient.x, this.pointerClient.y, true);
+    if (target) this.showHover(target);
+    else this.clearHover();
+  }
+
+  private clearHover(): void {
+    this.hoverTarget = null;
+    this.hoverLayout = null;
+    this.hoverRing.visible = false;
+    this.tooltip.hidden = true;
+    this.renderer.domElement.style.cursor = '';
+    for (const key of ['hoverKey', 'hoverKind', 'hoverSourceId', 'hoverTier', 'hoverActionable']) delete this.container.dataset[key];
+  }
+
+  private showHover(target: PickTarget): void {
+    if (this.hoverTarget?.inspection.key !== target.inspection.key || this.hoverTarget.inspection.detail !== target.inspection.detail) {
+      this.tooltipLabel.textContent = target.inspection.label;
+      this.tooltipDetail.textContent = target.inspection.detail;
+      this.hoverLayoutDirty = true;
+    }
+    this.hoverTarget = target;
+    this.container.dataset.hoverKey = target.inspection.key;
+    this.container.dataset.hoverKind = target.inspection.kind;
+    this.container.dataset.hoverActionable = String(target.inspection.actionable);
+    if (target.inspection.sourceId) this.container.dataset.hoverSourceId = target.inspection.sourceId;
+    else delete this.container.dataset.hoverSourceId;
+    if (target.inspection.tier) this.container.dataset.hoverTier = target.inspection.tier;
+    else delete this.container.dataset.hoverTier;
+    this.tooltip.dataset.inspectionKind = target.inspection.kind;
+    this.tooltip.hidden = false;
+    this.hoverRing.visible = true;
+    this.renderer.domElement.style.cursor = target.inspection.actionable ? 'pointer' : 'crosshair';
+  }
+
+  private targetPosition(target: PickTarget): THREE.Vector3 {
+    if (target.object instanceof THREE.Points && target.index !== undefined) {
+      const position = target.object.geometry.getAttribute('position');
+      return new THREE.Vector3(position.getX(target.index), position.getY(target.index), position.getZ(target.index)).applyMatrix4(target.object.matrixWorld);
+    }
+    return target.object.getWorldPosition(new THREE.Vector3());
+  }
+
+  private inspectionFrame(): InspectionRect {
+    if (this.currentView === 'earth' || this.currentView === 'solar' || this.currentView === 'system') return this.safeFrame();
+    const width = this.container.clientWidth;
+    const height = this.container.clientHeight;
+    const compact = width <= 640;
+    const margin = compact ? 12 : 28;
+    const containerBounds = this.container.getBoundingClientRect();
+    const box = (selector: string): DOMRect | null => {
+      const element = this.container.parentElement?.querySelector(selector);
+      if (!(element instanceof HTMLElement)) return null;
+      const rect = element.getBoundingClientRect();
+      if (!rect.width || !rect.height) return null;
+      return new DOMRect(rect.left - containerBounds.left, rect.top - containerBounds.top, rect.width, rect.height);
+    };
+    const narrative = box(this.currentView === 'neighbourhood' ? '.neighbourhood-copy' : '.atlas-intro');
+    const header = box('.app-header');
+    let left = margin;
+    let top = Math.max(margin, (header?.bottom ?? 0) + 12);
+    const right = width - margin;
+    let bottom = height - margin;
+    if (narrative) {
+      if (compact) top = Math.max(top, narrative.bottom + 12);
+      else left = Math.max(left, narrative.right + 24);
+    }
+    const bottomSelectors = this.currentView === 'neighbourhood' ? ['.gaia-time', '.scene-context', '.expedition-disclosure'] : ['.atlas-hint'];
+    for (const selector of bottomSelectors) {
+      const rect = box(selector);
+      if (rect) bottom = Math.min(bottom, rect.top - 12);
+    }
+    return { left, top, right, bottom };
+  }
+
+  private inspectionObstacles(): InspectionRect[] {
+    const containerBounds = this.container.getBoundingClientRect();
+    const selectors = ['.app-header', '.expedition-copy', '.world-intro', '.atlas-intro', '.search-dock', '.atlas-hint', '.earth-credit', '.scene-context', '.expedition-disclosure', '.solar-time', '.solar-worlds', '.system-actions', '.sibling-rail', '.system-fingerprint', '.gaia-time', '.gaia-inspector', '.scene-fit'];
+    const obstacles: InspectionRect[] = [];
+    this.container.parentElement?.querySelectorAll(selectors.join(',')).forEach((element) => {
+      const rect = element.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      obstacles.push({ left: rect.left - containerBounds.left, top: rect.top - containerBounds.top, right: rect.right - containerBounds.left, bottom: rect.bottom - containerBounds.top });
     });
+    return obstacles;
+  }
+
+  private updateHoverPresentation(): void {
+    const target = this.hoverTarget;
+    if (!target) return;
+    const position = this.targetPosition(target);
+    const projected = position.clone().project(this.camera);
+    const width = this.container.clientWidth;
+    const height = this.container.clientHeight;
+    const x = (projected.x + 1) * width / 2;
+    const y = (1 - projected.y) * height / 2;
+    if (projected.z < -1 || projected.z > 1 || x < 0 || x > width || y < 0 || y > height) {
+      this.hoverRing.visible = false;
+      this.tooltip.hidden = true;
+      return;
+    }
+    const distance = Math.max(0.001, this.camera.position.distanceTo(position));
+    let objectRadius = 0;
+    if (target.object instanceof THREE.Mesh) {
+      target.object.geometry.computeBoundingSphere();
+      objectRadius = (target.object.geometry.boundingSphere?.radius ?? 0) * target.object.getWorldScale(new THREE.Vector3()).length() / Math.sqrt(3);
+    }
+    const worldPerPixel = 2 * distance * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) / height;
+    const ringPixels = Math.max(18, objectRadius / worldPerPixel + 8);
+    this.hoverRing.position.copy(position);
+    this.hoverRing.quaternion.copy(this.camera.quaternion);
+    this.hoverRing.scale.setScalar(ringPixels * worldPerPixel);
+    this.hoverRing.visible = true;
+    if (this.hoverLayoutDirty || !this.hoverLayout) {
+      const tooltipBounds = this.tooltip.getBoundingClientRect();
+      this.hoverLayout = { frame: this.inspectionFrame(), obstacles: this.inspectionObstacles(), width: tooltipBounds.width, height: tooltipBounds.height };
+      this.hoverLayoutDirty = false;
+    }
+    const placement = placeInspectionTooltip({ x, y }, this.hoverLayout, this.hoverLayout.frame, this.hoverLayout.obstacles);
+    this.tooltip.style.transform = `translate3d(${placement.left}px, ${placement.top}px, 0)`;
+    this.tooltip.dataset.alignment = placement.alignment;
+    this.tooltip.hidden = false;
   }
 
   private buildEarth(): void {
@@ -666,6 +923,8 @@ class WorldEngine {
 
   private buildSolar(): void {
     const sun = new THREE.Mesh(new THREE.SphereGeometry(1.05, 48, 32), new THREE.MeshBasicMaterial({ color: 0xe7c28d }));
+    sun.name = 'solar-sun';
+    sun.userData.solarBody = { name: 'Sun', heliocentricAu: null };
     this.content.add(sun);
     const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.spriteTexture, color: 0xe7c28d, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending }));
     glow.scale.setScalar(8);
@@ -686,6 +945,7 @@ class WorldEngine {
       );
       mesh.name = `solar-${body.name.toLowerCase()}`;
       mesh.position.set(body.position.x, body.position.y, body.position.z);
+      mesh.userData.solarBody = { name: body.name, heliocentricAu: body.heliocentricAu };
       this.content.add(mesh);
       if (body.name === 'Earth') {
         const marker = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.018, 8, 64), new THREE.MeshBasicMaterial({ color: 0xdac39e, transparent: true, opacity: 0.85 }));
@@ -699,7 +959,7 @@ class WorldEngine {
 
   setSolarEpoch(epoch: string): void {
     if (epoch === this.currentSolarEpoch) {
-      this.container.dataset.solarEpoch = epoch;
+      this.applySolarEpoch(epoch);
       return;
     }
     // A manual/external epoch is authoritative and cancels playback without recommitting the old instant.
@@ -712,13 +972,17 @@ class WorldEngine {
     this.currentSolarEpoch = epoch;
     this.container.dataset.solarEpoch = epoch;
     if (this.currentView !== 'solar') return;
-    for (const body of solarDisplayBodies(epoch)) {
+    const bodies = solarDisplayBodies(epoch);
+    this.container.dataset.solarBodyPositions = JSON.stringify(Object.fromEntries(bodies.map((body) => [body.name, [body.position.x, body.position.y, body.position.z]])));
+    for (const body of bodies) {
       const mesh = this.content.getObjectByName(`solar-${body.name.toLowerCase()}`);
       mesh?.position.set(body.position.x, body.position.y, body.position.z);
+      if (mesh?.userData.solarBody) mesh.userData.solarBody.heliocentricAu = body.heliocentricAu;
       const ring = this.content.getObjectByName(`solar-ring-${body.name.toLowerCase()}`);
       if (ring) ring.scale.setScalar(body.displayRadius / (ring.userData.displayRadius as number));
       if (body.name === 'Earth') this.content.getObjectByName('solar-earth-marker')?.position.set(body.position.x, body.position.y, body.position.z);
     }
+    if (this.solarPlaying && !this.hoverSuppressed) this.hoverDirty = true;
   }
 
   setSolarPlaying(playing: boolean, rate: number): void {
@@ -796,6 +1060,7 @@ class WorldEngine {
     points.name = 'nasa-exoplanet-hosts';
     points.userData.sunSystems = names;
     points.userData.sunPositions = Array.from(positions, (value) => value.toFixed(9)).join(',');
+    this.container.dataset.nasaHostNames = JSON.stringify(names);
     this.content.add(points);
 
     const threadGeometry = new THREE.BufferGeometry();
@@ -823,7 +1088,7 @@ class WorldEngine {
   }
 
   private clearGaiaDiagnostics(): void {
-    for (const key of ['gaiaBarnardRaDeg', 'gaiaBarnardDecDeg', 'gaiaBarnardDisplay', 'gaiaBarnardRendered', 'nasaHostPositions', 'gaiaObserver', 'gaiaVisibleCount', 'gaiaCatalogueCount', 'gaiaCulledCount', 'gaiaFullDetailCount', 'gaiaReducedDetailCount', 'gaiaDrawnSourceIds', 'gaiaReducedSourceIds', 'gaiaSpatialNodeCount', 'gaiaSpatialLeafCount', 'gaiaSpatialMaxDepth', 'gaiaSpatialVisitedNodes', 'gaiaSpatialCulledNodes', 'gaiaSpatialUpdateMs', 'gaiaPatternSourceId', 'gaiaPatternRaDeg', 'gaiaPatternDecDeg', 'gaiaPatternPositionPc', 'gaiaPatternObserverDistancePc', 'gaiaPatternDisplay', 'gaiaReferenceThread', 'gaiaReferenceThreadSourceIds', 'gaiaObserverSourceId', 'gaiaObserverDisplay', 'gaiaHomeDisplay', 'gaiaHomePositionPc', 'gaiaHomeDistancePc', 'gaiaHomeRaDeg', 'gaiaHomeDecDeg']) delete this.container.dataset[key];
+    for (const key of ['gaiaBarnardRaDeg', 'gaiaBarnardDecDeg', 'gaiaBarnardDisplay', 'gaiaBarnardRendered', 'nasaHostPositions', 'nasaHostNames', 'gaiaObserver', 'gaiaVisibleCount', 'gaiaCatalogueCount', 'gaiaCulledCount', 'gaiaFullDetailCount', 'gaiaReducedDetailCount', 'gaiaDrawnSourceIds', 'gaiaReducedSourceIds', 'gaiaSpatialNodeCount', 'gaiaSpatialLeafCount', 'gaiaSpatialMaxDepth', 'gaiaSpatialVisitedNodes', 'gaiaSpatialCulledNodes', 'gaiaSpatialUpdateMs', 'gaiaPatternSourceId', 'gaiaPatternRaDeg', 'gaiaPatternDecDeg', 'gaiaPatternPositionPc', 'gaiaPatternObserverDistancePc', 'gaiaPatternDisplay', 'gaiaReferenceThread', 'gaiaReferenceThreadSourceIds', 'gaiaObserverSourceId', 'gaiaObserverDisplay', 'gaiaHomeDisplay', 'gaiaHomePositionPc', 'gaiaHomeDistancePc', 'gaiaHomeRaDeg', 'gaiaHomeDecDeg']) delete this.container.dataset[key];
     this.gaiaSources = [];
     this.gaiaSpatialIndex = null;
     this.gaiaSpatialSelection = null;
@@ -914,8 +1179,8 @@ class WorldEngine {
     const started = performance.now();
     const selection = this.gaiaSpatialIndex.select(this.camera, this.container.clientHeight);
     const tiers = [
-      { points: gaiaPoints[0], sourceIndices: selection.fullDetailIndices },
-      { points: gaiaPoints[1], sourceIndices: selection.reducedDetailIndices },
+      { points: gaiaPoints[0], sourceIndices: selection.fullDetailIndices, tier: 'full' as const },
+      { points: gaiaPoints[1], sourceIndices: selection.reducedDetailIndices, tier: 'reduced' as const },
     ];
     tiers.forEach(({ points, sourceIndices }) => {
       const positionAttribute = points.geometry.getAttribute('position');
@@ -931,6 +1196,21 @@ class WorldEngine {
       points.geometry.computeBoundingSphere();
       points.userData.gaiaStars = sourceIndices.map((index) => this.gaiaSources[index].star);
     });
+    const hoveredSourceId = this.hoverTarget?.inspection.gaiaStar?.source_id;
+    if (hoveredSourceId) {
+      let remapped: PickTarget | null = null;
+      for (const { points, tier } of tiers) {
+        const stars = points.userData.gaiaStars as GaiaStar[];
+        const index = stars.findIndex((star) => star.source_id === hoveredSourceId);
+        if (index >= 0) {
+          remapped = { object: points, index, inspection: gaiaInspection(stars[index], tier, this.currentGaiaObserver) };
+          break;
+        }
+      }
+      if (remapped) this.showHover(remapped);
+      else this.clearHover();
+    }
+    if (!this.hoverSuppressed) this.hoverDirty = true;
     this.gaiaSpatialSelection = selection;
     this.gaiaSpatialUpdateMs = performance.now() - started;
     this.updateGaiaDiagnostics();
@@ -950,8 +1230,13 @@ class WorldEngine {
     if (hosts instanceof THREE.Points) {
       hosts.visible = !shifted;
       hosts.userData.systems = shifted ? [] : hosts.userData.sunSystems;
-      if (shifted) delete this.container.dataset.nasaHostPositions;
-      else this.container.dataset.nasaHostPositions = hosts.userData.sunPositions as string;
+      if (shifted) {
+        delete this.container.dataset.nasaHostPositions;
+        delete this.container.dataset.nasaHostNames;
+      } else {
+        this.container.dataset.nasaHostPositions = hosts.userData.sunPositions as string;
+        this.container.dataset.nasaHostNames = JSON.stringify(hosts.userData.sunSystems ?? []);
+      }
     }
     const thread = this.content.getObjectByName('gaia-reference-thread');
     if (thread instanceof THREE.LineLoop) {
@@ -971,12 +1256,16 @@ class WorldEngine {
   setGaiaYearOffset(offset: number): void {
     this.currentGaiaYearOffset = offset;
     this.container.dataset.gaiaYearOffset = String(offset);
+    this.hoverSuppressed = true;
+    this.clearHover();
     this.updateNeighbourhood();
   }
 
   setGaiaObserver(observer: GaiaObserver): void {
     this.currentGaiaObserver = observer;
     this.container.dataset.gaiaObserver = observer;
+    this.hoverSuppressed = true;
+    this.clearHover();
     this.updateNeighbourhood();
   }
 
@@ -999,11 +1288,15 @@ class WorldEngine {
   setView(view: ViewName, planet: PlanetRow | null, solarEpoch: string, issEpoch: string | null, moonEpoch: string | null, gaiaYearOffset: number, gaiaObserver: GaiaObserver): void {
     const instant = this.reducedMotion || !this.ready;
     this.framingPristine = true;
+    this.pendingActivation = null;
+    this.hoverSuppressed = true;
+    this.hoverDirty = false;
+    this.clearHover();
     this.stopSolarPlayback(false);
     this.camera.clearViewOffset();
     this.camera.far = 500;
     this.camera.updateProjectionMatrix();
-    for (const key of ['safeFrame', 'fitRadius', 'fitDistance']) delete this.container.dataset[key];
+    for (const key of ['safeFrame', 'fitRadius', 'fitDistance', 'solarBodyPositions', 'systemPlanetPositions']) delete this.container.dataset[key];
     const previous = this.content;
     this.scene.remove(previous);
     if (instant || !previous.children.length) disposeGroup(previous);
@@ -1192,6 +1485,7 @@ class WorldEngine {
     this.container.dataset.systemHostDisplay = starPosition.toArray().join(',');
     this.container.dataset.systemSelectedOrbitBasis = selectedOrbit.basis;
     this.container.dataset.systemSelectedOrbitAu = selectedOrbit.au === null ? 'null' : String(selectedOrbit.au);
+    const planetPositions: Record<string, number[]> = {};
     siblings.forEach((planet, index) => {
       const orbit = orbits[index];
       const seed = hashString(planet.pl_name);
@@ -1213,6 +1507,7 @@ class WorldEngine {
       );
       mesh.position.set(Math.cos(angle) * orbit.radius, 0, Math.sin(angle) * orbit.radius * Math.sqrt(1 - eccentricity ** 2));
       mesh.userData.planetName = planet.pl_name;
+      planetPositions[planet.pl_name] = mesh.position.toArray();
       this.content.add(mesh);
       if (planet.pl_name === selected.pl_name) {
         const ring = new THREE.Mesh(new THREE.TorusGeometry(radius * 1.75, 0.016, 8, 64), new THREE.MeshBasicMaterial({ color: 0xdac39e, transparent: true, opacity: 0.85 }));
@@ -1221,6 +1516,7 @@ class WorldEngine {
         this.content.add(ring);
       }
     });
+    this.container.dataset.systemPlanetPositions = JSON.stringify(planetPositions);
     this.updateSystemDisplay();
   }
 
@@ -1314,6 +1610,8 @@ class WorldEngine {
     const width = this.container.clientWidth;
     const height = this.container.clientHeight;
     if (!width || !height) return;
+    this.hoverLayoutDirty = true;
+    if (!this.hoverSuppressed) this.hoverDirty = true;
     this.camera.aspect = width / height;
     this.camera.fov = width < 700 ? 54 : 46;
     this.camera.updateProjectionMatrix();
@@ -1350,6 +1648,7 @@ class WorldEngine {
 
   private animate(): void {
     if (document.hidden) return;
+    this.renderFrame += 1;
     const now = performance.now();
     const elapsedSeconds = Math.max(0, (now - this.lastFrameAt) / 1000);
     this.lastFrameAt = now;
@@ -1386,6 +1685,8 @@ class WorldEngine {
       controlsChanged = this.controls.update(elapsedSeconds);
     }
     if (this.currentView === 'neighbourhood' && (controlsChanged || this.gaiaVisibilityDirty)) this.updateGaiaVisibility();
+    this.processPointer();
+    this.updateHoverPresentation();
     if (now - this.lastDiagnosticAt >= 100) {
       this.container.dataset.cameraPose = [this.camera.position.x, this.camera.position.y, this.camera.position.z, this.controls.target.x, this.controls.target.y, this.controls.target.z].join(',');
       this.container.dataset.cameraTransitioning = String(this.transition !== null);
@@ -1448,6 +1749,11 @@ class WorldEngine {
     this.renderer.domElement.removeEventListener('wheel', this.beginInteraction, { capture: true });
     this.controls.dispose();
     this.renderer.domElement.removeEventListener('webglcontextlost', this.contextLost);
+    this.clearHover();
+    this.scene.remove(this.hoverRing);
+    this.hoverRing.geometry.dispose();
+    (this.hoverRing.material as THREE.Material).dispose();
+    this.tooltip.remove();
     disposeGroup(this.content);
     this.departing.forEach((departing) => disposeGroup(departing.group));
     this.departing = [];
