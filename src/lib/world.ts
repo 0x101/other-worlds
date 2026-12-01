@@ -113,10 +113,27 @@ export function derivedGravity(planet: PlanetRow): number | null {
   return 9.80665 * planet.pl_bmasse / (planet.pl_rade ** 2);
 }
 
+export interface SystemArchitecture {
+  kind: 'single-star' | 'circumbinary' | 'multi-star' | 'unknown';
+  starCount: number | null;
+  circumbinary: boolean | null;
+}
+
+export function systemArchitecture(planet: PlanetRow): SystemArchitecture {
+  const starCount = planet.sy_snum !== null && Number.isInteger(planet.sy_snum) && planet.sy_snum > 0 ? planet.sy_snum : null;
+  const circumbinary = planet.cb_flag === 1 ? true : planet.cb_flag === 0 ? false : null;
+  let kind: SystemArchitecture['kind'] = 'unknown';
+  if (starCount === 1 && circumbinary === false) kind = 'single-star';
+  else if (starCount === 2 && circumbinary === true) kind = 'circumbinary';
+  else if (starCount !== null && starCount > 1) kind = 'multi-star';
+  return { kind, starCount, circumbinary };
+}
+
 export function displayOrbit(planet: PlanetRow, index: number): { radius: number; basis: 'MEASURED' | 'DERIVED' | 'IMAGINED'; au: number | null } {
   let au = planet.pl_orbsmax;
   let basis: 'MEASURED' | 'DERIVED' | 'IMAGINED' = 'MEASURED';
-  if (au === null && planet.pl_orbper !== null && planet.st_mass !== null && planet.st_mass > 0) {
+  // A circumbinary orbit needs total binary/system mass; one row-level stellar mass is not a substitute.
+  if (au === null && systemArchitecture(planet).kind === 'single-star' && planet.pl_orbper !== null && planet.st_mass !== null && planet.st_mass > 0) {
     au = Math.cbrt(planet.st_mass * (planet.pl_orbper / 365.25) ** 2);
     basis = 'DERIVED';
   }

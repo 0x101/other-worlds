@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classifyWorld, derivedGravity, displayOrbit, generateWorld } from './world';
+import { classifyWorld, derivedGravity, displayOrbit, generateWorld, systemArchitecture } from './world';
 import { makePlanet } from '../test/fixtures';
 
 describe('deterministic procedural worlds', () => {
@@ -34,7 +34,32 @@ describe('deterministic procedural worlds', () => {
 
   it('labels Kepler-derived and layout-only orbital scales explicitly', () => {
     expect(displayOrbit(makePlanet({ pl_orbsmax: 0.5 }), 0).basis).toBe('MEASURED');
-    expect(displayOrbit(makePlanet({ pl_orbsmax: null, pl_orbper: 365.25, st_mass: 1 }), 0)).toMatchObject({ basis: 'DERIVED', au: 1 });
+    expect(displayOrbit(makePlanet({ pl_orbsmax: null, pl_orbper: 365.25, st_mass: 1, sy_snum: 1, cb_flag: 0 }), 0)).toMatchObject({ basis: 'DERIVED', au: 1 });
     expect(displayOrbit(makePlanet({ pl_orbsmax: null, pl_orbper: null }), 0).basis).toBe('IMAGINED');
+  });
+
+  it('distinguishes the preserved single-star and circumbinary contracts', () => {
+    expect(systemArchitecture(makePlanet({ hostname: 'TRAPPIST-1', sy_snum: 1, cb_flag: 0 }))).toEqual({
+      kind: 'single-star', starCount: 1, circumbinary: false,
+    });
+    expect(systemArchitecture(makePlanet({ hostname: 'Kepler-16', sy_snum: 2, cb_flag: 1 }))).toEqual({
+      kind: 'circumbinary', starCount: 2, circumbinary: true,
+    });
+    expect(displayOrbit(makePlanet({ pl_orbsmax: 0.7048, sy_snum: 2, cb_flag: 1 }), 0)).toMatchObject({ basis: 'MEASURED', au: 0.7048 });
+  });
+
+  it('never derives a missing circumbinary radius from one stellar mass', () => {
+    const orbit = displayOrbit(makePlanet({ pl_orbsmax: null, pl_orbper: 228.776, st_mass: 0.6897, sy_snum: 2, cb_flag: 1 }), 0);
+    expect(orbit).toEqual({ radius: 5, basis: 'IMAGINED', au: null });
+  });
+
+  it('fails closed for unsupported or contradictory architecture fields', () => {
+    expect(systemArchitecture(makePlanet({ sy_snum: 3, cb_flag: 0 })).kind).toBe('multi-star');
+    expect(systemArchitecture(makePlanet({ hostname: 'PH1', sy_snum: 4, cb_flag: 1 }))).toEqual({
+      kind: 'multi-star', starCount: 4, circumbinary: true,
+    });
+    expect(systemArchitecture(makePlanet({ sy_snum: null, cb_flag: null })).kind).toBe('unknown');
+    expect(systemArchitecture(makePlanet({ sy_snum: 1, cb_flag: 1 })).kind).toBe('unknown');
+    expect(displayOrbit(makePlanet({ pl_orbsmax: null, pl_orbper: 365.25, st_mass: 1, sy_snum: 2, cb_flag: 0 }), 0).basis).toBe('IMAGINED');
   });
 });

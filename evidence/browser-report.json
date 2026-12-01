@@ -1,5 +1,5 @@
 {
-  "validatedAt": "2026-11-30T19:31:06.696Z",
+  "validatedAt": "2026-12-01T01:20:43.892Z",
   "mode": "preview",
   "baseUrl": "http://127.0.0.1:7103",
   "checks": [
@@ -163,17 +163,17 @@
       "pass": true,
       "details": {
         "before": {
-          "x": -8.650450142504614,
-          "y": 38.55296224636092,
-          "z": 41.36228734442402,
+          "x": -8.650450142935828,
+          "y": 38.55296224660445,
+          "z": 41.362287344106875,
           "targetX": 0,
           "targetY": 0,
           "targetZ": 0
         },
         "after": {
-          "x": -8.650450142973027,
-          "y": 38.55296224662543,
-          "z": 41.362287344079554,
+          "x": -8.650450142976968,
+          "y": 38.552962246627644,
+          "z": 41.362287344076655,
           "targetX": 0,
           "targetY": 0,
           "targetZ": 0
@@ -284,7 +284,7 @@
         "nodes": 224,
         "leaves": 185,
         "visited": 224,
-        "updateMs": 0.7999999523162842,
+        "updateMs": 0.7000000476837158,
         "idCount": 373,
         "uniqueIds": 373,
         "camera": {
@@ -328,7 +328,7 @@
         "nodes": 224,
         "leaves": 185,
         "visited": 224,
-        "updateMs": 0.20000004768371582,
+        "updateMs": 0.2999999523162842,
         "idCount": 384,
         "uniqueIds": 384,
         "camera": {
@@ -558,6 +558,11 @@
       "details": null
     },
     {
+      "name": "TRAPPIST-1 keeps its measured single-star context and archive orbit",
+      "pass": true,
+      "details": null
+    },
+    {
       "name": "measured evidence names its NASA source fields",
       "pass": true,
       "details": null
@@ -733,6 +738,97 @@
       "name": "empty-state recovery clears search",
       "pass": true,
       "details": null
+    },
+    {
+      "name": "atlas arrival selects the real Kepler-16 b circumbinary system",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "Kepler-16 separates measured architecture and planet orbit from imagined companion geometry",
+      "pass": true,
+      "details": {
+        "testid": "scene",
+        "gaiaYearOffset": "0",
+        "solarEpoch": "2026-11-26T00:00:00.000Z",
+        "ready": "true",
+        "systemCompanionDisplay": "1.2,0,0",
+        "systemArchitecture": "circumbinary",
+        "systemStarCount": "2",
+        "systemCircumbinary": "true",
+        "systemCompanionGeometry": "IMAGINED",
+        "systemHostDisplay": "-1.2,0,0",
+        "systemSelectedOrbitBasis": "MEASURED",
+        "systemSelectedOrbitAu": "0.7048",
+        "systemDisplayScale": "1",
+        "systemDisplayOffsetY": "0"
+      }
+    },
+    {
+      "name": "desktop circumbinary system: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 960,
+        "scrollHeight": 960
+      }
+    },
+    {
+      "name": "Kepler-16 approach retains the selected world, clears system-only diagnostics, and preserves the canvas",
+      "pass": true,
+      "details": {
+        "planet": "Kepler-16 b",
+        "sameCanvas": true,
+        "dataset": {
+          "testid": "scene",
+          "gaiaYearOffset": "0",
+          "solarEpoch": "2026-11-26T00:00:00.000Z",
+          "ready": "true"
+        }
+      }
+    },
+    {
+      "name": "return from the portrait restores the same circumbinary context, exact orbit, and canvas",
+      "pass": true,
+      "details": {
+        "sameCanvas": true,
+        "dataset": {
+          "testid": "scene",
+          "gaiaYearOffset": "0",
+          "solarEpoch": "2026-11-26T00:00:00.000Z",
+          "ready": "true",
+          "systemCompanionDisplay": "1.2,0,0",
+          "systemArchitecture": "circumbinary",
+          "systemStarCount": "2",
+          "systemCircumbinary": "true",
+          "systemCompanionGeometry": "IMAGINED",
+          "systemHostDisplay": "-1.2,0,0",
+          "systemSelectedOrbitBasis": "MEASURED",
+          "systemSelectedOrbitAu": "0.7048",
+          "systemDisplayScale": "1",
+          "systemDisplayOffsetY": "0"
+        }
+      }
+    },
+    {
+      "name": "generic multi-star circumbinary rows never expose an unbuilt companion",
+      "pass": true,
+      "details": {
+        "testid": "scene",
+        "gaiaYearOffset": "0",
+        "solarEpoch": "2026-11-26T00:00:00.000Z",
+        "systemArchitecture": "multi-star",
+        "systemStarCount": "4",
+        "systemCircumbinary": "true",
+        "systemCompanionGeometry": "NONE",
+        "systemHostDisplay": "0,0,0",
+        "systemSelectedOrbitBasis": "MEASURED",
+        "systemSelectedOrbitAu": "0.652",
+        "systemDisplayScale": "1",
+        "systemDisplayOffsetY": "0",
+        "ready": "true"
+      }
     },
     {
       "name": "mobile Earth: no page overflow",
@@ -1350,6 +1446,133 @@
       }
     },
     {
+      "name": "mobile circumbinary system: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 375,
+        "scrollWidth": 375,
+        "height": 812,
+        "scrollHeight": 812
+      }
+    },
+    {
+      "name": "mobile circumbinary arrival retains source truth, disclosure, and a tappable approach",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile system display clears the facts, planet selector, and supplemental fingerprint using measured projection bounds",
+      "pass": true,
+      "details": {
+        "facts": {
+          "top": 401.125,
+          "bottom": 455.5,
+          "left": 22,
+          "right": 353,
+          "width": 331,
+          "height": 54.375
+        },
+        "rail": {
+          "top": 648,
+          "bottom": 692,
+          "left": 16,
+          "right": 359,
+          "width": 343,
+          "height": 44
+        },
+        "approach": {
+          "top": 705.21875,
+          "bottom": 757.21875,
+          "left": 20,
+          "right": 355,
+          "width": 335,
+          "height": 52
+        },
+        "fingerprint": {
+          "top": 560,
+          "bottom": 628,
+          "left": 295,
+          "right": 363,
+          "width": 68,
+          "height": 68
+        },
+        "scale": 0.8,
+        "offsetY": -7.8,
+        "host": "-0.96,-7.8,0",
+        "companion": "0.96,-7.8,0",
+        "camera": {
+          "x": 0,
+          "y": 17.999999999999996,
+          "z": 33,
+          "targetX": 0,
+          "targetY": 0,
+          "targetZ": 0
+        },
+        "orbit": {
+          "left": 87.133315166924,
+          "right": 287.86668483307596,
+          "top": 481.9192243925291,
+          "bottom": 608.006913116495
+        }
+      }
+    },
+    {
+      "name": "mobile planet selector and approach action retain an intentional gap and 44px targets",
+      "pass": true,
+      "details": {
+        "facts": {
+          "top": 401.125,
+          "bottom": 455.5,
+          "left": 22,
+          "right": 353,
+          "width": 331,
+          "height": 54.375
+        },
+        "rail": {
+          "top": 648,
+          "bottom": 692,
+          "left": 16,
+          "right": 359,
+          "width": 343,
+          "height": 44
+        },
+        "approach": {
+          "top": 705.21875,
+          "bottom": 757.21875,
+          "left": 20,
+          "right": 355,
+          "width": 335,
+          "height": 52
+        },
+        "fingerprint": {
+          "top": 560,
+          "bottom": 628,
+          "left": 295,
+          "right": 363,
+          "width": 68,
+          "height": 68
+        },
+        "scale": 0.8,
+        "offsetY": -7.8,
+        "host": "-0.96,-7.8,0",
+        "companion": "0.96,-7.8,0",
+        "camera": {
+          "x": 0,
+          "y": 17.999999999999996,
+          "z": 33,
+          "targetX": 0,
+          "targetY": 0,
+          "targetZ": 0
+        },
+        "orbit": {
+          "left": 87.133315166924,
+          "right": 287.86668483307596,
+          "top": 481.9192243925291,
+          "bottom": 608.006913116495
+        }
+      }
+    },
+    {
       "name": "768px atlas: no page overflow",
       "pass": true,
       "details": {
@@ -1451,6 +1674,21 @@
     },
     {
       "name": "reduced-motion shifted manual time preserves the observer and updates derived geometry",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion circumbinary system: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1280,
+        "scrollWidth": 1280,
+        "height": 800,
+        "scrollHeight": 800
+      }
+    },
+    {
+      "name": "reduced-motion circumbinary system preserves the honest architecture without CSS animation",
       "pass": true,
       "details": null
     },
@@ -1587,6 +1825,21 @@
       "details": null
     },
     {
+      "name": "no-WebGL circumbinary system: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1280,
+        "scrollWidth": 1280,
+        "height": 800,
+        "scrollHeight": 800
+      }
+    },
+    {
+      "name": "no-WebGL circumbinary system retains exact architecture, an imagined marker, and a DOM planet alternative",
+      "pass": true,
+      "details": null
+    },
+    {
       "name": "no-WebGL fallback renders a still reconstruction",
       "pass": true,
       "details": null
@@ -1647,7 +1900,7 @@
       "ready": true,
       "view": "earth",
       "planet": null,
-      "fps": 28,
+      "fps": 24,
       "drawCalls": 2,
       "triangles": 20896,
       "systems": 4865,
@@ -1667,13 +1920,13 @@
       },
       "transitioning": false,
       "resources": 12,
-      "transferBytes": 2327765
+      "transferBytes": 2328973
     },
     "iss": {
       "ready": true,
       "view": "earth",
       "planet": null,
-      "fps": 28,
+      "fps": 29,
       "drawCalls": 5,
       "triangles": 22056,
       "systems": 4865,
@@ -1697,7 +1950,7 @@
       "ready": true,
       "view": "earth",
       "planet": null,
-      "fps": 32,
+      "fps": 34,
       "drawCalls": 5,
       "triangles": 22728,
       "systems": 4865,
@@ -1721,20 +1974,20 @@
       "ready": true,
       "view": "solar",
       "planet": null,
-      "fps": 38,
+      "fps": 42,
       "drawCalls": 19,
       "triangles": 14754,
       "systems": 4865,
       "planets": 6473,
-      "solarEpoch": "2027-01-03T00:00:00.000Z",
+      "solarEpoch": "2026-11-26T00:00:00.000Z",
       "issEpoch": null,
       "moonEpoch": null,
       "gaiaYearOffset": 0,
       "gaiaObserver": "sun",
       "camera": {
-        "x": -8.6504501429773,
+        "x": -8.650450142977336,
         "y": 38.55296224662774,
-        "z": 41.362287344076506,
+        "z": 41.3622873440765,
         "targetX": 0,
         "targetY": 0,
         "targetZ": 0
@@ -1771,14 +2024,14 @@
         "full": 213,
         "reduced": 160,
         "nodes": 224,
-        "updateMs": 0.5999999046325684
+        "updateMs": 0.5
       }
     },
     "neighbourhoodBarnard": {
       "ready": true,
       "view": "neighbourhood",
       "planet": null,
-      "fps": 59,
+      "fps": 60,
       "drawCalls": 5,
       "triangles": 4,
       "systems": 4865,
@@ -1835,7 +2088,7 @@
       "ready": true,
       "view": "atlas",
       "planet": null,
-      "fps": 44,
+      "fps": 50,
       "drawCalls": 6,
       "triangles": 2,
       "systems": 4865,
@@ -1846,9 +2099,9 @@
       "gaiaYearOffset": 0,
       "gaiaObserver": "sun",
       "camera": {
-        "x": -0.2639036044244858,
-        "y": 1.0367376317400554,
-        "z": 17.968181042345552,
+        "x": -0.3504371703487929,
+        "y": 1.036737631740055,
+        "z": 17.966701669270627,
         "targetX": 0,
         "targetY": 0,
         "targetZ": 0
@@ -1861,7 +2114,7 @@
       "ready": true,
       "view": "planet",
       "planet": "TRAPPIST-1 e",
-      "fps": 11,
+      "fps": 18,
       "drawCalls": 4,
       "triangles": 26498,
       "systems": 4865,
@@ -1872,9 +2125,57 @@
       "gaiaYearOffset": 0,
       "gaiaObserver": "sun",
       "camera": {
-        "x": -0.0000013221609360288866,
-        "y": 0.4499999999999993,
-        "z": 7.123008113139221,
+        "x": -8.178194713115885e-7,
+        "y": 0.4499999999999994,
+        "z": 7.123008113139298,
+        "targetX": 0,
+        "targetY": 0,
+        "targetZ": 0
+      },
+      "transitioning": false
+    },
+    "circumbinarySystem": {
+      "ready": true,
+      "view": "system",
+      "planet": "Kepler-16 b",
+      "fps": 45,
+      "drawCalls": 7,
+      "triangles": 7186,
+      "systems": 4865,
+      "planets": 6473,
+      "solarEpoch": "2026-11-26T00:00:00.000Z",
+      "issEpoch": null,
+      "moonEpoch": null,
+      "gaiaYearOffset": 0,
+      "gaiaObserver": "sun",
+      "camera": {
+        "x": -0.016980421276366373,
+        "y": 17.99999999999995,
+        "z": 32.999995631291945,
+        "targetX": 0,
+        "targetY": 0,
+        "targetZ": 0
+      },
+      "transitioning": false
+    },
+    "mobileCircumbinarySystem": {
+      "ready": true,
+      "view": "system",
+      "planet": "Kepler-16 b",
+      "fps": 43,
+      "drawCalls": 7,
+      "triangles": 5746,
+      "systems": 4865,
+      "planets": 6473,
+      "solarEpoch": "2026-11-26T00:00:00.000Z",
+      "issEpoch": null,
+      "moonEpoch": null,
+      "gaiaYearOffset": 0,
+      "gaiaObserver": "sun",
+      "camera": {
+        "x": 0,
+        "y": 17.999999999999996,
+        "z": 33,
         "targetX": 0,
         "targetY": 0,
         "targetZ": 0
@@ -1924,6 +2225,9 @@
     "desktop-static-neighbourhood.png",
     "desktop-static-share.png",
     "desktop-static-solar.png",
+    "desktop-static-system-circumbinary.png",
+    "desktop-system-circumbinary-reduced-motion.png",
+    "desktop-system-circumbinary.png",
     "desktop-system.png",
     "mobile-atlas.png",
     "mobile-earth-iss.png",
@@ -1938,6 +2242,7 @@
     "mobile-planet.png",
     "mobile-share.png",
     "mobile-solar.png",
+    "mobile-system-circumbinary.png",
     "responsive-1024-atlas.png",
     "responsive-768-atlas.png",
     "share-trappist-1-e-field-note.png",

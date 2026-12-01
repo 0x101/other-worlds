@@ -13,7 +13,7 @@ import type { Catalogue, ExperienceName, JourneyState, PlanetRow, Provenance, Sh
 import { parseCatalogue } from './lib/catalogue';
 import { parseTraceability, validateTraceability } from './lib/traceability';
 import { DEFAULT_JOURNEY, parseJourney, updateBrowserUrl } from './lib/urlState';
-import { formatValue, generateWorld } from './lib/world';
+import { formatValue, generateWorld, systemArchitecture } from './lib/world';
 import { SOLAR_SNAPSHOT, lookBackGeometry } from './lib/goldenPath';
 import { GAIA_NEIGHBOURHOOD, formatGaiaTime, type GaiaObserver, type GaiaStar } from './lib/gaia';
 import { SOLAR_MAX_EPOCH, SOLAR_PLAYBACK_INTERVAL_MS, SOLAR_PLAYBACK_STEP_DAYS, shiftSolarEpoch } from './lib/solarTime';
@@ -144,6 +144,7 @@ export default function App() {
   const selected = journey.planetName && catalogue ? catalogue.byName.get(journey.planetName) ?? null : null;
   const siblings = useMemo(() => selected && catalogue ? catalogue.systems.get(selected.hostname) ?? [selected] : [], [catalogue, selected]);
   const world = selected ? generateWorld(selected) : null;
+  const architecture = selected ? systemArchitecture(selected) : null;
   const canLookBack = selected ? lookBackGeometry(selected) !== null : false;
 
   useEffect(() => {
@@ -296,7 +297,7 @@ export default function App() {
 
       {catalogue && selected && hasWorld && world && (
         <>
-          <section className="world-intro">
+          <section className="world-intro" data-system-architecture={journey.view === 'system' ? architecture?.kind : undefined}>
             <button className="back-button" onClick={goBack}><ArrowLeft size={16} />{journey.view === 'planet' ? 'Back to the system' : journey.origin === 'atlas' ? 'Back to the observed sky' : 'Back to nearby suns'}</button>
             <nav className="experience-nav" aria-label="Interpretation mode">
               {(['wonder', 'observatory'] as ExperienceName[]).map((experience) => (
@@ -305,7 +306,7 @@ export default function App() {
             </nav>
             <span className="section-label">{journey.view === 'planet' ? `${world.kindLabel} / DERIVED CLASS` : `${siblings.length} CATALOGUED ${siblings.length === 1 ? 'WORLD' : 'WORLDS'} / ${selected.hostname}`}</span>
             <h1>{journey.view === 'planet' ? selected.pl_name : selected.hostname}</h1>
-            {journey.view === 'system' ? <p>Now inspecting <strong>{selected.pl_name}</strong><br />{formatValue(selected.sy_dist, 'pc')} from Earth · discovered {formatValue(selected.disc_year)}</p> : <p>A portrait shaped by evidence.<br />A world that remains, in part, imagined.</p>}
+            {journey.view === 'system' ? <p><span className="system-architecture-line">{architecture?.kind === 'single-star' ? `One star. ${siblings.length} catalogued worlds.` : architecture?.kind === 'circumbinary' ? `Two stars. ${selected.pl_name} orbits the binary.` : architecture?.kind === 'multi-star' ? `Archive reports ${architecture.starCount} bound stars. Companion geometry is not reconstructed.` : 'The archive leaves this system’s architecture incomplete; no companion geometry is reconstructed.'}</span><br />Now inspecting <strong>{selected.pl_name}</strong><br />{formatValue(selected.sy_dist, 'pc')} from Earth · discovered {formatValue(selected.disc_year)}</p> : <p>A portrait shaped by evidence.<br />A world that remains, in part, imagined.</p>}
             <div className="world-facts">
               <div><span>Radius</span><strong>{formatValue(selected.pl_rade, 'R⊕')}</strong></div>
               <div><span>Equilibrium</span><strong>{formatValue(selected.pl_eqt, 'K', 0)}</strong></div>
@@ -318,7 +319,7 @@ export default function App() {
               <div className="system-fingerprint"><OrbitalFingerprint planets={siblings} /></div>
               <div className="system-actions">
                 <button className="primary-button" onClick={() => navigate({ view: 'planet', camera: DEFAULT_JOURNEY.camera, evidenceOpen: false, shareTemplate: null })}>Approach {selected.pl_name} <ArrowRight size={18} /></button>
-                <span>Orbital scales compressed · phases illustrative</span>
+                <span>{architecture?.kind === 'circumbinary' ? 'Archive planet orbit · compressed radii · companion marker, separation & phases imagined' : architecture?.kind === 'single-star' ? 'Archive orbit fields · compressed radii · illustrative phases' : 'Compressed orbital display · companions not reconstructed · phases illustrative'}</span>
               </div>
               <div className="sibling-rail" aria-label={`Worlds in the ${selected.hostname} system`}>
                 {siblings.map((planet) => (

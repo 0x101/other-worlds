@@ -102,6 +102,14 @@ Look-back places the observer along the selected host's archive direction, facin
 | Sky and distance | `ra`, `dec`, `sy_dist` | Decimal degrees and parsecs |
 | Status and detections | `pl_controv_flag`, `tran_flag`, `rv_flag`, `ttv_flag`, `pul_flag`, `ptv_flag`, `ast_flag`, `obm_flag`, `micro_flag`, `etv_flag`, `ima_flag`, `dkin_flag` | Positive flags shown as labels; controversial/circumbinary status exposed |
 
+### System architecture and orbital fallback
+
+`sy_snum` is the archive-reported number of gravitationally bound stars in a planetary system. `cb_flag` reports whether a planet orbits a binary system; `pl_orbper` is the orbit around the host star or system, and `pl_orbsmax` is the elliptic-orbit semi-major axis in au. These row-level fields establish architecture and the planet's orbit, not a companion star's physical solution.
+
+The application classifies an exact `sy_snum=1, cb_flag=0` row as single-star and an exact `sy_snum=2, cb_flag=1` row as circumbinary. Other multi-star rows remain generic multi-star, and missing or contradictory flags remain unknown rather than forcing a binary interpretation. TRAPPIST-1 has seven preserved rows with `sy_snum=1, cb_flag=0`; TRAPPIST-1 e retains `pl_orbsmax=0.02925 au` and `pl_orbper=6.101013 days`. Kepler-16 b retains `sy_snum=2, cb_flag=1`, `pl_orbsmax=0.7048 au`, and `pl_orbper=228.776 days`.
+
+Kepler-16's row-level `st_mass=0.6897`, `st_rad=0.6489`, and `st_teff=4450 K` do not supply a companion radius, mass, temperature, luminosity, physical separation, or binary-orbit solution. The existing host glyph is offset for the circumbinary display; the hollow companion marker, its separation, and orbital phases are explicitly IMAGINED. No second light source or companion physical parameters are invented.
+
 ## Missing values
 
 NASA `null` remains JavaScript `null`, renders as `Unknown`, and never becomes zero. Filters requiring a value exclude unknowns. Calculations requiring multiple values return `Unknown` if any input is missing.
@@ -121,13 +129,13 @@ The label means **archive-reported source field**, not necessarily a direct inst
 - **Gaia observer-relative geometry:** subtraction of Barnard’s selected-time derived Cartesian vector from every other retained source at the same TCB offset. Observer-relative direction, model distance, display radius, and the Sun’s negative-observer-vector position are derived; published distances remain heliocentric J2016.0 values and no observer-relative interval or light-time/aberration correction is invented.
 - **Surface gravity:** `9.80665 × pl_bmasse / pl_rade²` m/s², only when both values exist. This is not a habitability claim.
 - **World class:** app-only thresholds: gas giant if radius ≥ 5.5 R⊕ or mass ≥ 100 M⊕; otherwise ice giant if radius ≥ 3.1 R⊕ or mass ≥ 30 M⊕; otherwise sub-Neptune if radius ≥ 1.8 R⊕; otherwise rocky when radius < 1.8 R⊕ or mass < 30 M⊕; otherwise unknown. These are visualization categories, not official NASA classes.
-- **Orbit radius:** measured au is compressed as `clamp(3.8 + ln(1 + au) × 5, 4, 24)` scene units. If au is missing but period and host mass exist, a Kepler estimate `a = (M × P_years²)^(1/3)` is labeled DERIVED.
+- **Orbit radius:** measured au is compressed as `clamp(3.8 + ln(1 + au) × 5, 4, 24)` scene units. If au is missing on an explicitly single-star row but period and host mass exist, a Kepler estimate `a = (M × P_years²)^(1/3)` is labeled DERIVED. Circumbinary, generic multi-star, and unknown architectures cannot use this one-mass fallback.
 - **Planet display scale:** bounded cube-root radius scaling preserves influence without implying a to-scale body.
 
 ### IMAGINED
 
 - The six-source Gaia reference thread is an application-only connecting guide, not an IAU constellation, official stick figure, or physical association. Only its lines are IMAGINED; all six exact source identities and vertex positions remain measured or derived in both observer states.
 - Terrain, clouds, bands, palette variation, atmospheric thickness/color, and axial tilt are deterministic artistic reconstruction from the FNV-1a hash of `pl_name` and a seeded PRNG.
-- Orbital phase and system orientation are illustrative, not positions for a date. If no orbital scale can be calculated, index-spaced radii are labeled IMAGINED.
+- Orbital phase and system orientation are illustrative, not positions for a date. If no orbital scale can be calculated, index-spaced radii are labeled IMAGINED. The exact two-star circumbinary display uses a hollow companion marker and schematic connector; companion geometry, separation, and phases are IMAGINED, while the planet's measured semi-major axis remains measured. Small screens apply a disclosed uniform `0.8` scale and `(0, −7.8, 0)` display-only parent transform without changing archive fields or local schematic vectors.
 - Atlas distance is logarithmically compressed. For the 28 rows lacking distance, an atlas-only radial shell is used and `skyPosition` marks it IMAGINED; no parsec value is fabricated. The same rule applies to missing direction fields, although this snapshot has complete RA/Dec.
 - Filters named `Rocky` and `Gas & ice giants` use the DERIVED class thresholds; `180–320 K` is an explicit archive-temperature filter, not a habitability label.

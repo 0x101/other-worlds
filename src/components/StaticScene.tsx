@@ -1,5 +1,5 @@
 import type { Catalogue, PlanetRow, ViewName } from '../types';
-import { generateWorld, displayOrbit } from '../lib/world';
+import { generateWorld, displayOrbit, systemArchitecture } from '../lib/world';
 import { hashString, skyPosition } from '../lib/catalogue';
 import { hostColor, lookBackGeometry, nearbyHosts, solarDisplayBodies } from '../lib/goldenPath';
 import { BARNARD_SOURCE_ID, formatGaiaTime, gaiaDisplayColour, gaiaObserverViewAt, gaiaReferencePatternAt, gaiaSunViewAt, gaiaVisibleStars, type GaiaObserver, type GaiaStar } from '../lib/gaia';
@@ -155,9 +155,19 @@ export default function StaticScene({ catalogue, view, planet, solarEpoch, issEp
 
   if (view === 'system' && planet) {
     const siblings = catalogue.systems.get(planet.hostname) ?? [planet];
+    const architecture = systemArchitecture(planet);
+    const circumbinary = architecture.kind === 'circumbinary';
     return (
-      <div className="static-scene static-system" data-testid="static-scene">
+      <div
+        className="static-scene static-system"
+        data-testid="static-scene"
+        data-system-architecture={architecture.kind}
+        data-system-star-count={architecture.starCount ?? undefined}
+        data-companion-geometry={circumbinary ? 'IMAGINED' : 'NONE'}
+      >
+        {circumbinary && <span className="static-binary-link" aria-hidden="true" />}
         <div className="static-star" style={{ background: generateWorld(planet).starColor }} />
+        {circumbinary && <span className="static-companion-marker" role="img" aria-label="Illustrative companion-star marker; position, separation, and size are not measured" />}
         {siblings.map((item, index) => {
           const orbit = displayOrbit(item, index);
           const angle = (hashString(item.pl_name) % 360) * Math.PI / 180;
@@ -165,7 +175,7 @@ export default function StaticScene({ catalogue, view, planet, solarEpoch, issEp
           const world = generateWorld(item);
           return (
             <div key={item.pl_name}>
-              <span className="static-orbit" style={{ width: scale * 2, height: scale * 1.15 }} />
+              <span className={`static-orbit${item.pl_name === planet.pl_name ? ' is-selected' : ''}`} style={{ width: scale * 2, height: scale * 1.15 }} />
               <button
                 className="static-system-planet"
                 style={{ left: `calc(50% + ${Math.cos(angle) * scale}px)`, top: `calc(50% + ${Math.sin(angle) * scale * 0.55}px)`, background: world.palette[1] }}

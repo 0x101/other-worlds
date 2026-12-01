@@ -169,11 +169,34 @@ for (let rowIndex = 0; rowIndex < traceRaw.length; rowIndex += 1) {
 }
 for (const name of referenceWorlds) assert(baseByName.has(name) && rawByName.has(name), `Reference world missing: ${name}.`);
 
+const architectureContracts = {
+  'TRAPPIST-1 e': { hostname: 'TRAPPIST-1', sy_snum: 1, cb_flag: 0, pl_orbper: 6.101013, pl_orbsmax: 0.02925, st_mass: 0.0898, st_rad: 0.1192, st_teff: 2566 },
+  'Kepler-16 b': { hostname: 'Kepler-16', sy_snum: 2, cb_flag: 1, pl_orbper: 228.776, pl_orbsmax: 0.7048, st_mass: 0.6897, st_rad: 0.6489, st_teff: 4450 },
+};
+let architectureFieldsCompared = 0;
+for (const [name, contract] of Object.entries(architectureContracts)) {
+  const source = baseByName.get(name);
+  for (const [field, expected] of Object.entries(contract)) {
+    assert(source[field] === expected, `Architecture source contract changed for ${name}: ${field}.`);
+    architectureFieldsCompared += 1;
+  }
+}
+const trappistSiblings = base.filter((row) => row.hostname === 'TRAPPIST-1');
+assert(trappistSiblings.length === 7 && trappistSiblings.every((row) => row.sy_snum === 1 && row.cb_flag === 0), 'TRAPPIST-1 must retain seven explicit single-star rows.');
+
 const report = {
   validatedAt: new Date().toISOString(),
   passed: true,
   base: { rows: base.length, planets: baseByName.size, systems: new Set(base.map((row) => row.hostname)).size, sha256: sha256(baseText), preserved: true },
   traceability: { rawRows: traceRaw.length, normalizedRows: normalized.rows.length, references: normalized.references.length, rawSha256: sha256(traceText), normalizedSha256: sha256(normalizedText), comparedValues, comparedNormalizedCells },
+  systemArchitecture: {
+    documentation: 'https://exoplanetarchive.ipac.caltech.edu/docs/API_PS_columns.html',
+    semantics: 'sy_snum counts bound stars; cb_flag reports a planet orbiting a binary; st_mass is one stellar mass, never total binary mass.',
+    oneMassKeplerFallback: 'explicit single-star rows only',
+    trappistSingleStarRows: trappistSiblings.length,
+    architectureFieldsCompared,
+    contracts: architectureContracts,
+  },
   solar: {
     referenceEpoch: solar.epoch,
     selectedEpochWindowUtc: ['2000-01-01T00:00:00.000Z', '2100-01-01T00:00:00.000Z'],

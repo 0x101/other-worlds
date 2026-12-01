@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { CameraViewState, Catalogue, PlanetRow, ViewName } from '../types';
-import { displayOrbit, generateWorld, seededRandom } from '../lib/world';
+import { displayOrbit, generateWorld, seededRandom, systemArchitecture } from '../lib/world';
 import { hashString, skyPosition } from '../lib/catalogue';
 import { hostColor, lookBackGeometry, nearbyHosts, solarDisplayBodies } from '../lib/goldenPath';
 import { BARNARD_SOURCE_ID, GAIA_BY_ID, GAIA_NEIGHBOURHOOD, gaiaDisplayColour, gaiaObserverViewAt, gaiaReferencePatternAt, gaiaStateAt, gaiaSunViewAt, gaiaVisibleStars, type GaiaObserver, type GaiaStar } from '../lib/gaia';
@@ -801,6 +801,9 @@ class WorldEngine {
     this.currentIssEpoch = view === 'earth' ? issEpoch : null;
     this.currentMoonEpoch = view === 'earth' ? moonEpoch : null;
     this.currentGaiaObserver = view === 'neighbourhood' ? gaiaObserver : 'sun';
+    for (const key of ['systemArchitecture', 'systemStarCount', 'systemCircumbinary', 'systemCompanionGeometry', 'systemHostDisplay', 'systemCompanionDisplay', 'systemSelectedOrbitBasis', 'systemSelectedOrbitAu', 'systemDisplayScale', 'systemDisplayOffsetY']) {
+      delete this.container.dataset[key];
+    }
     this.setGaiaYearOffset(gaiaYearOffset);
     if (this.currentIssEpoch) this.container.dataset.issEpoch = this.currentIssEpoch;
     else {
@@ -893,20 +896,79 @@ class WorldEngine {
     this.content.add(home);
   }
 
+  private updateSystemDisplay(): void {
+    let system = this.content.getObjectByName('archive-system');
+    if (!(system instanceof THREE.Group)) {
+      system = new THREE.Group();
+      system.name = 'archive-system';
+      for (const child of [...this.content.children]) system.add(child);
+      this.content.add(system);
+    }
+    // Small screens need a lower, bounded orrery. This transforms display geometry only, never archive vectors.
+    const mobile = this.container.clientWidth < 700;
+    const scale = mobile ? 0.8 : 1;
+    const offsetY = mobile ? -7.8 : 0;
+    system.scale.setScalar(scale);
+    system.position.set(0, offsetY, 0);
+    this.container.dataset.systemDisplayScale = String(scale);
+    this.container.dataset.systemDisplayOffsetY = String(offsetY);
+    const circumbinary = this.container.dataset.systemArchitecture === 'circumbinary';
+    this.container.dataset.systemHostDisplay = [circumbinary ? -1.2 * scale : 0, offsetY, 0].join(',');
+    if (circumbinary) this.container.dataset.systemCompanionDisplay = [1.2 * scale, offsetY, 0].join(',');
+    else delete this.container.dataset.systemCompanionDisplay;
+  }
+
   private buildSystem(selected: PlanetRow): void {
     const siblings = this.catalogue.systems.get(selected.hostname) ?? [selected];
+    const architecture = systemArchitecture(selected);
+    const circumbinary = architecture.kind === 'circumbinary';
+    const orbits = siblings.map((planet, index) => displayOrbit(planet, index));
+    const selectedIndex = Math.max(0, siblings.findIndex((planet) => planet.pl_name === selected.pl_name));
+    const selectedOrbit = orbits[selectedIndex];
     const starColor = generateWorld(selected).starColor;
     const starRadius = Math.min(1.7, Math.max(0.72, 0.75 + (selected.st_rad ?? 1) * 0.42));
+    const starPosition = new THREE.Vector3(circumbinary ? -1.2 : 0, 0, 0);
     const star = new THREE.Mesh(new THREE.SphereGeometry(starRadius, 48, 32), new THREE.MeshBasicMaterial({ color: starColor }));
+    star.name = 'archive-host-star';
+    star.position.copy(starPosition);
     this.content.add(star);
     const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.spriteTexture, color: starColor, transparent: true, opacity: 0.56, depthWrite: false, blending: THREE.AdditiveBlending }));
+    glow.position.copy(starPosition);
     glow.scale.setScalar(starRadius * 7.5);
     this.content.add(glow);
+    if (circumbinary) {
+      // Only the archive flags establish the second star. Marker geometry and separation are explicitly illustrative.
+      const companionPosition = new THREE.Vector3(1.2, 0, 0);
+      const companion = new THREE.Mesh(
+        new THREE.TorusGeometry(0.48, 0.035, 8, 64),
+        new THREE.MeshBasicMaterial({ color: 0x9eaaa2, transparent: true, opacity: 0.72, depthWrite: false }),
+      );
+      companion.name = 'circumbinary-companion-marker';
+      companion.position.copy(companionPosition);
+      companion.userData.status = 'IMAGINED';
+      this.content.add(companion);
+      const separation = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([starPosition, companionPosition]),
+        new THREE.LineDashedMaterial({ color: 0x75847c, transparent: true, opacity: 0.34, dashSize: 0.16, gapSize: 0.12, depthWrite: false }),
+      );
+      separation.name = 'circumbinary-schematic-separation';
+      separation.computeLineDistances();
+      this.content.add(separation);
+      this.container.dataset.systemCompanionDisplay = companionPosition.toArray().join(',');
+    }
     this.content.add(new THREE.AmbientLight(0x91a49c, 0.24));
     const light = new THREE.PointLight(starColor, 85, 100, 1.5);
+    light.position.copy(starPosition);
     this.content.add(light);
+    this.container.dataset.systemArchitecture = architecture.kind;
+    if (architecture.starCount !== null) this.container.dataset.systemStarCount = String(architecture.starCount);
+    this.container.dataset.systemCircumbinary = String(architecture.circumbinary);
+    this.container.dataset.systemCompanionGeometry = circumbinary ? 'IMAGINED' : 'NONE';
+    this.container.dataset.systemHostDisplay = starPosition.toArray().join(',');
+    this.container.dataset.systemSelectedOrbitBasis = selectedOrbit.basis;
+    this.container.dataset.systemSelectedOrbitAu = selectedOrbit.au === null ? 'null' : String(selectedOrbit.au);
     siblings.forEach((planet, index) => {
-      const orbit = displayOrbit(planet, index);
+      const orbit = orbits[index];
       const seed = hashString(planet.pl_name);
       const random = seededRandom(seed);
       const eccentricity = Math.min(0.82, Math.max(0, planet.pl_orbeccen ?? 0));
@@ -934,6 +996,7 @@ class WorldEngine {
         this.content.add(ring);
       }
     });
+    this.updateSystemDisplay();
   }
 
   private buildPlanet(planet: PlanetRow): void {
@@ -1055,6 +1118,7 @@ class WorldEngine {
       if (moon) moon.position.x = centerX;
       this.updateEarthDisplayScale();
     }
+    if (this.currentView === 'system') this.updateSystemDisplay();
     if (this.currentView === 'neighbourhood') this.updateGaiaVisibility();
   }
 

@@ -516,6 +516,7 @@ try {
   check('search selects the real planetary system', await page.evaluate(() => window.__OTHER_WORLDS__?.planet === 'TRAPPIST-1 e'));
   check('system URL is shareable', page.url().includes('planet=TRAPPIST-1+e') && page.url().includes('view=system'), page.url());
   check('all seven TRAPPIST-1 worlds have DOM alternatives', await page.locator('.sibling-rail button').count() === 7);
+  check('TRAPPIST-1 keeps its measured single-star context and archive orbit', await page.locator('.scene-canvas').evaluate((element) => element.dataset.systemArchitecture === 'single-star' && element.dataset.systemStarCount === '1' && element.dataset.systemCircumbinary === 'false' && element.dataset.systemCompanionGeometry === 'NONE' && element.dataset.systemSelectedOrbitBasis === 'MEASURED' && element.dataset.systemSelectedOrbitAu === '0.02925') && await page.getByText('One star. 7 catalogued worlds.', { exact: true }).isVisible());
   await shot(page, 'desktop-system');
 
   await page.getByRole('button', { name: 'Approach TRAPPIST-1 e' }).click();
@@ -632,6 +633,29 @@ try {
   check('empty search has a working recovery state', await page.getByText('No worlds match this view.').isVisible());
   await page.getByRole('button', { name: 'Clear search and filters' }).click();
   check('empty-state recovery clears search', await page.getByLabel('Search planets or host stars').inputValue() === '');
+
+  await page.getByLabel('Search planets or host stars').fill('Kepler-16 b');
+  await page.locator('.search-results button').filter({ hasText: 'Kepler-16 b' }).first().click();
+  await ready(page, 'system');
+  check('atlas arrival selects the real Kepler-16 b circumbinary system', await page.evaluate(() => window.__OTHER_WORLDS__?.planet === 'Kepler-16 b') && page.url().includes('planet=Kepler-16+b') && page.url().includes('from=atlas'));
+  const binaryArchitecture = await page.locator('.scene-canvas').evaluate((element) => ({ ...element.dataset }));
+  check('Kepler-16 separates measured architecture and planet orbit from imagined companion geometry', binaryArchitecture.systemArchitecture === 'circumbinary' && binaryArchitecture.systemStarCount === '2' && binaryArchitecture.systemCircumbinary === 'true' && binaryArchitecture.systemCompanionGeometry === 'IMAGINED' && binaryArchitecture.systemSelectedOrbitBasis === 'MEASURED' && binaryArchitecture.systemSelectedOrbitAu === '0.7048' && binaryArchitecture.systemDisplayScale === '1' && binaryArchitecture.systemDisplayOffsetY === '0' && binaryArchitecture.systemHostDisplay === '-1.2,0,0' && binaryArchitecture.systemCompanionDisplay === '1.2,0,0' && await page.getByText('Two stars. Kepler-16 b orbits the binary.', { exact: true }).isVisible() && await page.getByText('Archive planet orbit · compressed radii · companion marker, separation & phases imagined', { exact: true }).isVisible(), binaryArchitecture);
+  await noOverflow(page, 'desktop circumbinary system');
+  await shot(page, 'desktop-system-circumbinary');
+  await page.evaluate(() => { window.__systemArchitectureCanvas = document.querySelector('.scene-canvas canvas'); });
+  performance.circumbinarySystem = await page.evaluate(() => ({ ...window.__OTHER_WORLDS__ }));
+  await page.getByRole('button', { name: 'Approach Kepler-16 b' }).click();
+  await ready(page, 'planet');
+  const keplerApproach = await page.evaluate(() => ({ planet: window.__OTHER_WORLDS__?.planet, sameCanvas: window.__systemArchitectureCanvas === document.querySelector('.scene-canvas canvas'), dataset: { ...document.querySelector('.scene-canvas')?.dataset } }));
+  check('Kepler-16 approach retains the selected world, clears system-only diagnostics, and preserves the canvas', keplerApproach.planet === 'Kepler-16 b' && keplerApproach.sameCanvas && keplerApproach.dataset.systemArchitecture === undefined && keplerApproach.dataset.systemCompanionDisplay === undefined && keplerApproach.dataset.systemDisplayScale === undefined, keplerApproach);
+  await page.getByRole('button', { name: 'Back to the system' }).click();
+  await ready(page, 'system');
+  const keplerReturn = await page.evaluate(() => ({ sameCanvas: window.__systemArchitectureCanvas === document.querySelector('.scene-canvas canvas'), dataset: { ...document.querySelector('.scene-canvas')?.dataset } }));
+  check('return from the portrait restores the same circumbinary context, exact orbit, and canvas', keplerReturn.sameCanvas && keplerReturn.dataset.systemArchitecture === 'circumbinary' && keplerReturn.dataset.systemCompanionGeometry === 'IMAGINED' && keplerReturn.dataset.systemSelectedOrbitAu === '0.7048' && keplerReturn.dataset.systemHostDisplay === '-1.2,0,0' && keplerReturn.dataset.systemCompanionDisplay === '1.2,0,0', keplerReturn);
+  await page.goto(`${base}/?planet=PH1+b&view=system&from=atlas`, { waitUntil: 'networkidle' });
+  await ready(page, 'system');
+  const genericMultiStar = await page.locator('.scene-canvas').evaluate((element) => ({ ...element.dataset }));
+  check('generic multi-star circumbinary rows never expose an unbuilt companion', genericMultiStar.systemArchitecture === 'multi-star' && genericMultiStar.systemStarCount === '4' && genericMultiStar.systemCircumbinary === 'true' && genericMultiStar.systemCompanionGeometry === 'NONE' && genericMultiStar.systemHostDisplay === '0,0,0' && genericMultiStar.systemCompanionDisplay === undefined && await page.getByText('Archive reports 4 bound stars. Companion geometry is not reconstructed.', { exact: true }).isVisible(), genericMultiStar);
   await desktop.close();
 
   const mobile = await browser.newContext({ viewport: { width: 375, height: 812 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
@@ -846,6 +870,51 @@ try {
   await phone.getByRole('dialog').waitFor();
   await noOverflow(phone, 'mobile evidence');
   await shot(phone, 'mobile-evidence');
+  await phone.keyboard.press('Escape');
+
+  await phone.goto(`${base}/?planet=Kepler-16+b&view=system&from=atlas`, { waitUntil: 'networkidle' });
+  await ready(phone, 'system');
+  await noOverflow(phone, 'mobile circumbinary system');
+  check('mobile circumbinary arrival retains source truth, disclosure, and a tappable approach', await phone.locator('.scene-canvas').evaluate((element) => element.dataset.systemArchitecture === 'circumbinary' && element.dataset.systemStarCount === '2' && element.dataset.systemCompanionGeometry === 'IMAGINED' && element.dataset.systemSelectedOrbitBasis === 'MEASURED' && element.dataset.systemSelectedOrbitAu === '0.7048') && await phone.getByText('Two stars. Kepler-16 b orbits the binary.', { exact: true }).isVisible() && await phone.getByRole('button', { name: 'Approach Kepler-16 b' }).evaluate((element) => element.getBoundingClientRect().height >= 44));
+  const mobileSystemGeometry = await phone.evaluate(() => {
+    const box = (selector) => {
+      const rect = document.querySelector(selector).getBoundingClientRect();
+      return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right, width: rect.width, height: rect.height };
+    };
+    const scene = document.querySelector('.scene-canvas');
+    return {
+      facts: box('.world-facts'),
+      rail: box('.sibling-rail'),
+      approach: box('.system-actions .primary-button'),
+      fingerprint: box('.system-fingerprint'),
+      scale: Number(scene.dataset.systemDisplayScale),
+      offsetY: Number(scene.dataset.systemDisplayOffsetY),
+      host: scene.dataset.systemHostDisplay,
+      companion: scene.dataset.systemCompanionDisplay,
+      camera: { ...window.__OTHER_WORLDS__.camera },
+    };
+  });
+  const mobileProjectionCamera = new THREE.PerspectiveCamera(54, 375 / 812, 0.1, 500);
+  mobileProjectionCamera.position.set(0, 18, 33);
+  mobileProjectionCamera.lookAt(0, 0, 0);
+  mobileProjectionCamera.updateMatrixWorld();
+  const mobileOrbitRadius = (3.8 + Math.log1p(0.7048) * 5) * mobileSystemGeometry.scale;
+  const mobileOrbitPoints = Array.from({ length: 361 }, (_, index) => {
+    const angle = index * Math.PI / 180;
+    const point = new THREE.Vector3(Math.cos(angle) * mobileOrbitRadius, mobileSystemGeometry.offsetY, Math.sin(angle) * mobileOrbitRadius).project(mobileProjectionCamera);
+    return { x: (point.x + 1) * 375 / 2, y: (1 - point.y) * 812 / 2 };
+  });
+  const mobileOrbitBounds = {
+    left: Math.min(...mobileOrbitPoints.map((point) => point.x)),
+    right: Math.max(...mobileOrbitPoints.map((point) => point.x)),
+    top: Math.min(...mobileOrbitPoints.map((point) => point.y)),
+    bottom: Math.max(...mobileOrbitPoints.map((point) => point.y)),
+  };
+  const mobileProjectionDetails = { ...mobileSystemGeometry, orbit: mobileOrbitBounds };
+  check('mobile system display clears the facts, planet selector, and supplemental fingerprint using measured projection bounds', mobileSystemGeometry.scale === 0.8 && mobileSystemGeometry.offsetY === -7.8 && mobileSystemGeometry.host === '-0.96,-7.8,0' && mobileSystemGeometry.companion === '0.96,-7.8,0' && Math.abs(mobileSystemGeometry.camera.y - 18) < 0.000001 && Math.abs(mobileSystemGeometry.camera.z - 33) < 0.000001 && mobileOrbitBounds.top >= mobileSystemGeometry.facts.bottom + 16 && mobileOrbitBounds.bottom <= mobileSystemGeometry.rail.top - 16 && mobileSystemGeometry.fingerprint.left >= mobileOrbitBounds.right + 4, mobileProjectionDetails);
+  check('mobile planet selector and approach action retain an intentional gap and 44px targets', mobileSystemGeometry.rail.bottom + 8 <= mobileSystemGeometry.approach.top && mobileSystemGeometry.rail.height >= 44 && mobileSystemGeometry.approach.height >= 44, mobileProjectionDetails);
+  await shot(phone, 'mobile-system-circumbinary');
+  performance.mobileCircumbinarySystem = await phone.evaluate(() => ({ ...window.__OTHER_WORLDS__ }));
   await mobile.close();
 
   for (const width of [768, 1024]) {
@@ -910,6 +979,11 @@ try {
   check('reduced-motion shifted manual time preserves the observer and updates derived geometry', quiet.url().includes('gaiaTime=2000&gaiaObserver=barnard') && await quiet.evaluate((expected) => Math.abs(Number(document.querySelector('.scene-canvas')?.dataset.gaiaPatternRaDeg) - expected.ra) < 1e-10 && Math.abs(Number(document.querySelector('.scene-canvas')?.dataset.gaiaPatternDecDeg) - expected.dec) < 1e-10, patternBarnardAt2000[0]));
   await quiet.getByRole('button', { name: 'Return to the Sun observer' }).click();
   await quiet.waitForFunction(() => document.querySelector('.scene-canvas')?.dataset.gaiaObserver === 'sun');
+  await quiet.goto(`${base}/?planet=Kepler-16+b&view=system&from=atlas`, { waitUntil: 'networkidle' });
+  await ready(quiet, 'system');
+  await noOverflow(quiet, 'reduced-motion circumbinary system');
+  check('reduced-motion circumbinary system preserves the honest architecture without CSS animation', await quiet.locator('.scene-canvas').evaluate((element) => element.dataset.systemArchitecture === 'circumbinary' && element.dataset.systemCompanionGeometry === 'IMAGINED' && element.dataset.systemSelectedOrbitAu === '0.7048') && await quiet.locator('.world-intro').evaluate((element) => getComputedStyle(element).animationName === 'none') && await quiet.locator('.journey-wipe').evaluate((element) => getComputedStyle(element).animationName === 'none'));
+  await shot(quiet, 'desktop-system-circumbinary-reduced-motion');
   await quiet.goto(`${base}/?planet=HD+189733+b&view=planet&az=0&el=0.08`, { waitUntil: 'networkidle' });
   await ready(quiet, 'planet');
   check('gas giant receives bands, never solid terrain', await quiet.getByText(/Illustrative atmosphere · seed/).isVisible());
@@ -1018,6 +1092,11 @@ try {
   await fallbackPage.getByRole('button', { name: 'Return to the Sun observer' }).click();
   await fallbackPage.waitForFunction(() => document.querySelector('.static-neighbourhood svg')?.getAttribute('data-gaia-observer') === 'sun');
   check('no-WebGL return restores 384 sources, 96 unchanged NASA hosts, and the observer-free exact URL', !fallbackPage.url().includes('gaiaObserver=') && fallbackPage.url().includes('gaiaTime=1000') && await fallbackPage.locator('.static-neighbourhood .gaia-star').count() === 384 && await fallbackPage.locator('.static-neighbourhood .nasa-exoplanet-host').count() === 96 && await fallbackPage.locator('.static-neighbourhood .nasa-exoplanet-host').evaluateAll((elements) => elements.map((element) => `${element.getAttribute('cx')},${element.getAttribute('cy')}`).join('|')) === staticNasaBefore);
+  await fallbackPage.goto(`${base}/?planet=Kepler-16+b&view=system&from=atlas`, { waitUntil: 'networkidle' });
+  await fallbackPage.locator('.static-system').waitFor();
+  await noOverflow(fallbackPage, 'no-WebGL circumbinary system');
+  check('no-WebGL circumbinary system retains exact architecture, an imagined marker, and a DOM planet alternative', await fallbackPage.locator('.static-system').evaluate((element) => element.getAttribute('data-system-architecture') === 'circumbinary' && element.getAttribute('data-system-star-count') === '2' && element.getAttribute('data-companion-geometry') === 'IMAGINED') && await fallbackPage.getByRole('img', { name: 'Illustrative companion-star marker; position, separation, and size are not measured' }).isVisible() && await fallbackPage.getByRole('button', { name: 'Select Kepler-16 b' }).count() === 1 && await fallbackPage.getByText('Two stars. Kepler-16 b orbits the binary.', { exact: true }).isVisible());
+  await shot(fallbackPage, 'desktop-static-system-circumbinary');
   await fallbackPage.goto(`${base}/?planet=TRAPPIST-1+e&view=planet&az=0&el=0.08`, { waitUntil: 'networkidle' });
   await fallbackPage.locator('.static-planet').waitFor();
   check('no-WebGL fallback renders a still reconstruction', await fallbackPage.getByTestId('static-scene').isVisible());

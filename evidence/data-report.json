@@ -1,5 +1,5 @@
 {
-  "validatedAt": "2026-11-30T19:21:29.053Z",
+  "validatedAt": "2026-12-01T01:02:53.287Z",
   "passed": true,
   "base": {
     "rows": 6473,
@@ -16,6 +16,35 @@
     "normalizedSha256": "7fc79edab2eb43dd2d8fe040f7c898377ebc9ed036b9b0495917a3455167efb1",
     "comparedValues": 84149,
     "comparedNormalizedCells": 440164
+  },
+  "systemArchitecture": {
+    "documentation": "https://exoplanetarchive.ipac.caltech.edu/docs/API_PS_columns.html",
+    "semantics": "sy_snum counts bound stars; cb_flag reports a planet orbiting a binary; st_mass is one stellar mass, never total binary mass.",
+    "oneMassKeplerFallback": "explicit single-star rows only",
+    "trappistSingleStarRows": 7,
+    "architectureFieldsCompared": 16,
+    "contracts": {
+      "TRAPPIST-1 e": {
+        "hostname": "TRAPPIST-1",
+        "sy_snum": 1,
+        "cb_flag": 0,
+        "pl_orbper": 6.101013,
+        "pl_orbsmax": 0.02925,
+        "st_mass": 0.0898,
+        "st_rad": 0.1192,
+        "st_teff": 2566
+      },
+      "Kepler-16 b": {
+        "hostname": "Kepler-16",
+        "sy_snum": 2,
+        "cb_flag": 1,
+        "pl_orbper": 228.776,
+        "pl_orbsmax": 0.7048,
+        "st_mass": 0.6897,
+        "st_rad": 0.6489,
+        "st_teff": 4450
+      }
+    }
   },
   "solar": {
     "referenceEpoch": "2026-11-26T00:00:00.000Z",
