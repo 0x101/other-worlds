@@ -21,6 +21,7 @@ interface ExpeditionProps {
   gaiaYearOffset: number;
   gaiaObserver: GaiaObserver;
   solarPlaying: boolean;
+  solarPlaybackRate: number;
   reducedMotion: boolean;
   staticMode: boolean;
   onView: (view: ViewName) => void;
@@ -32,6 +33,7 @@ interface ExpeditionProps {
   onGaiaYearOffset: (offset: number) => void;
   onGaiaObserver: (observer: GaiaObserver) => void;
   onSolarPlayingChange: (playing: boolean) => void;
+  onSolarPlaybackRateChange: (rate: number) => void;
 }
 
 function Context({ view, gaiaObserver = 'sun' }: { view: ViewName; gaiaObserver?: GaiaObserver }) {
@@ -44,7 +46,7 @@ function Context({ view, gaiaObserver = 'sun' }: { view: ViewName; gaiaObserver?
   );
 }
 
-export default function Expedition({ catalogue, view, planet, gaiaStar, solarEpoch, issEpoch, moonEpoch, gaiaYearOffset, gaiaObserver, solarPlaying, reducedMotion, staticMode, onView, onSelect, onGaiaSelect, onSolarEpoch, onIssEpoch, onMoonEpoch, onGaiaYearOffset, onGaiaObserver, onSolarPlayingChange }: ExpeditionProps) {
+export default function Expedition({ catalogue, view, planet, gaiaStar, solarEpoch, issEpoch, moonEpoch, gaiaYearOffset, gaiaObserver, solarPlaying, solarPlaybackRate, reducedMotion, staticMode, onView, onSelect, onGaiaSelect, onSolarEpoch, onIssEpoch, onMoonEpoch, onGaiaYearOffset, onGaiaObserver, onSolarPlayingChange, onSolarPlaybackRateChange }: ExpeditionProps) {
   const [gaiaMethodOpen, setGaiaMethodOpen] = useState(false);
   useEffect(() => setGaiaMethodOpen(false), [view]);
   if (view === 'earth') {
@@ -83,10 +85,10 @@ export default function Expedition({ catalogue, view, planet, gaiaStar, solarEpo
           <h1>A family<br />of <em>worlds.</em></h1>
           <p>Eight planets at your chosen instant.<br />{staticMode ? 'Still view · choose an instant below.' : 'Drag to change your viewpoint.'}</p>
           <div className="expedition-actions">
-            <button className="primary-button" onClick={() => onView('neighbourhood')}>Travel to nearby suns <ArrowRight size={18} /></button>
+            <button className="primary-button" aria-label="Travel to nearby suns" onClick={() => onView('neighbourhood')}><span className="solar-course-full">Travel to nearby suns</span><span className="solar-course-compact">Nearby suns</span><ArrowRight size={18} /></button>
           </div>
         </section>
-        <SolarTimeControls epoch={solarEpoch} playing={solarPlaying} reducedMotion={reducedMotion} onEpoch={onSolarEpoch} onPlayingChange={onSolarPlayingChange} />
+        <SolarTimeControls epoch={solarEpoch} playing={solarPlaying} rate={solarPlaybackRate} reducedMotion={reducedMotion} staticMode={staticMode} onEpoch={onSolarEpoch} onPlayingChange={onSolarPlayingChange} onRateChange={onSolarPlaybackRateChange} />
         <ol className="solar-worlds" aria-label="Planets in the selected-epoch Solar System model">
           {bodies.map((body) => <li key={body.name} className={body.name === 'Earth' ? 'is-earth' : ''}><i style={{ background: body.color }} />{body.name}{body.name === 'Earth' && <span>You are here</span>}</li>)}
         </ol>

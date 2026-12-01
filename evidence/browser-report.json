@@ -1,5 +1,5 @@
 {
-  "validatedAt": "2026-12-01T01:20:43.892Z",
+  "validatedAt": "2026-12-01T05:05:08.648Z",
   "mode": "preview",
   "baseUrl": "http://127.0.0.1:7103",
   "checks": [
@@ -12,6 +12,86 @@
       "name": "cold start opens Earth with a You Are Here frame",
       "pass": true,
       "details": null
+    },
+    {
+      "name": "desktop Earth fits the actual globe inside its unobscured safe frame",
+      "pass": true,
+      "details": {
+        "width": 1440,
+        "height": 960,
+        "fov": 46,
+        "frame": {
+          "left": 537.7967376708984,
+          "top": 108,
+          "right": 1412,
+          "bottom": 872.5
+        },
+        "fitRadius": 2.2,
+        "fitDistance": 8.236158359437118,
+        "position": [
+          0,
+          0.4932823909448169,
+          8.22137318241361
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "transitioning": "false",
+        "centerHit": "CANVAS",
+        "globe": {
+          "left": 684.4766948706452,
+          "right": 1265.3200428002533,
+          "top": 198.93573912955242,
+          "bottom": 781.3985074046416
+        }
+      }
+    },
+    {
+      "name": "Earth wheel zoom leaves the fixed-distance lock without rebuilding the canvas",
+      "pass": true,
+      "details": {
+        "before": [
+          0,
+          0.4932823909448169,
+          8.22137318241361
+        ],
+        "after": [
+          0,
+          0.5561889752390479,
+          9.269816253984125
+        ]
+      }
+    },
+    {
+      "name": "Fit Earth restores the fitted whole-place pose after zoom",
+      "pass": true,
+      "details": {
+        "width": 1440,
+        "height": 960,
+        "fov": 46,
+        "frame": {
+          "left": 540.078125,
+          "top": 108,
+          "right": 1412,
+          "bottom": 872.5
+        },
+        "fitRadius": 2.2,
+        "fitDistance": 8.236158359437118,
+        "position": [
+          0,
+          0.4932823909448169,
+          8.22137318241361
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "transitioning": "false",
+        "centerHit": "CANVAS"
+      }
     },
     {
       "name": "desktop Earth: no page overflow",
@@ -119,6 +199,97 @@
       "details": null
     },
     {
+      "name": "wheel input interrupts camera travel from the live pose on the same canvas",
+      "pass": true,
+      "details": {
+        "live": {
+          "width": 1440,
+          "height": 960,
+          "fov": 46,
+          "frame": {
+            "left": 540.078125,
+            "top": 108,
+            "right": 1412,
+            "bottom": 635.71875
+          },
+          "fitRadius": 26.2661319875334,
+          "fitDistance": 130.58643324428115,
+          "position": [
+            0,
+            34.91354831157328,
+            56.700413676134616
+          ],
+          "target": [
+            0,
+            0,
+            0
+          ],
+          "transitioning": "true",
+          "centerHit": "CANVAS"
+        },
+        "interrupted": {
+          "width": 1440,
+          "height": 960,
+          "fov": 46,
+          "frame": {
+            "left": 540.078125,
+            "top": 108,
+            "right": 1412,
+            "bottom": 635.71875
+          },
+          "fitRadius": 26.2661319875334,
+          "fitDistance": 130.58643324428115,
+          "position": [
+            0,
+            68.04047776386251,
+            109.21925482505092
+          ],
+          "target": [
+            0,
+            0,
+            0
+          ],
+          "transitioning": "false",
+          "centerHit": "CANVAS"
+        }
+      }
+    },
+    {
+      "name": "Solar Fit contains the complete outer display orbit inside the usable frame",
+      "pass": true,
+      "details": {
+        "width": 1440,
+        "height": 960,
+        "fov": 46,
+        "frame": {
+          "left": 540.078125,
+          "top": 108,
+          "right": 1412,
+          "bottom": 635.71875
+        },
+        "fitRadius": 26.2661319875334,
+        "fitDistance": 130.58643324428115,
+        "position": [
+          0,
+          68.81117189156876,
+          110.98576111543352
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "transitioning": "false",
+        "centerHit": "CANVAS",
+        "orbit": {
+          "left": 756.0374643961487,
+          "right": 1196.0406606038512,
+          "top": 273.5244586224846,
+          "bottom": 508.53348878217474
+        }
+      }
+    },
+    {
       "name": "Solar System opens eight modelled planets at the preserved explicit epoch",
       "pass": true,
       "details": null
@@ -144,12 +315,133 @@
       "details": null
     },
     {
-      "name": "playback advances explicit model time at the declared rate",
+      "name": "elapsed-time Solar playback tracks 0.25 days/second without URL churn",
+      "pass": true,
+      "details": {
+        "rate": 0.25,
+        "elapsedSeconds": 1.2125,
+        "expectedDays": 0.303125,
+        "actualDays": 0.3031,
+        "toleranceDays": 0.08,
+        "readoutLagMs": 1950480,
+        "replacements": 0
+      }
+    },
+    {
+      "name": "elapsed-time Solar playback tracks 1 days/second without URL churn",
+      "pass": true,
+      "details": {
+        "rate": 1,
+        "elapsedSeconds": 1.2139000000953675,
+        "expectedDays": 1.2139000000953675,
+        "actualDays": 1.214,
+        "toleranceDays": 0.3056680000114441,
+        "readoutLagMs": 4579200,
+        "replacements": 0
+      }
+    },
+    {
+      "name": "elapsed-time Solar playback tracks 7 days/second without URL churn",
+      "pass": true,
+      "details": {
+        "rate": 7,
+        "elapsedSeconds": 1.2106000001430512,
+        "expectedDays": 8.474200001001359,
+        "actualDays": 8.4525,
+        "toleranceDays": 2.136904000120163,
+        "readoutLagMs": 55702080,
+        "replacements": 0
+      }
+    },
+    {
+      "name": "elapsed-time Solar playback tracks 30 days/second without URL churn",
+      "pass": true,
+      "details": {
+        "rate": 30,
+        "elapsedSeconds": 1.2065,
+        "expectedDays": 36.195,
+        "actualDays": 36.192,
+        "toleranceDays": 9.1434,
+        "readoutLagMs": 93830400,
+        "replacements": 0
+      }
+    },
+    {
+      "name": "elapsed-time Solar playback tracks 365 days/second without URL churn",
+      "pass": true,
+      "details": {
+        "rate": 365,
+        "elapsedSeconds": 1.2059000000953675,
+        "expectedDays": 440.1535000348091,
+        "actualDays": 440.08050002314815,
+        "toleranceDays": 111.21842000417709,
+        "readoutLagMs": 2343124799,
+        "replacements": 0
+      }
+    },
+    {
+      "name": "pause commits exactly one stable precise epoch and matching exact link",
+      "pass": true,
+      "details": {
+        "pausedEpoch": "2029-03-22T02:36:16.559Z",
+        "historyBeforePlayback": 2,
+        "historyAfterPause": 3,
+        "playbackMeasurements": [
+          {
+            "rate": 0.25,
+            "elapsedSeconds": 1.2125,
+            "expectedDays": 0.303125,
+            "actualDays": 0.3031,
+            "toleranceDays": 0.08,
+            "readoutLagMs": 1950480,
+            "replacements": 0
+          },
+          {
+            "rate": 1,
+            "elapsedSeconds": 1.2139000000953675,
+            "expectedDays": 1.2139000000953675,
+            "actualDays": 1.214,
+            "toleranceDays": 0.3056680000114441,
+            "readoutLagMs": 4579200,
+            "replacements": 0
+          },
+          {
+            "rate": 7,
+            "elapsedSeconds": 1.2106000001430512,
+            "expectedDays": 8.474200001001359,
+            "actualDays": 8.4525,
+            "toleranceDays": 2.136904000120163,
+            "readoutLagMs": 55702080,
+            "replacements": 0
+          },
+          {
+            "rate": 30,
+            "elapsedSeconds": 1.2065,
+            "expectedDays": 36.195,
+            "actualDays": 36.192,
+            "toleranceDays": 9.1434,
+            "readoutLagMs": 93830400,
+            "replacements": 0
+          },
+          {
+            "rate": 365,
+            "elapsedSeconds": 1.2059000000953675,
+            "expectedDays": 440.1535000348091,
+            "actualDays": 440.08050002314815,
+            "toleranceDays": 111.21842000417709,
+            "readoutLagMs": 2343124799,
+            "replacements": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "paused playback exact link reload restores the precise epoch without autoplay",
       "pass": true,
       "details": null
     },
     {
-      "name": "pause holds the selected epoch",
+      "name": "manual date selection cancels playback without recommitting a stale render-clock instant",
       "pass": true,
       "details": null
     },
@@ -163,17 +455,17 @@
       "pass": true,
       "details": {
         "before": {
-          "x": -8.650450142935828,
-          "y": 38.55296224660445,
-          "z": 41.362287344106875,
+          "x": -21.149608915310775,
+          "y": 79.86591505136319,
+          "z": 101.12724617922167,
           "targetX": 0,
           "targetY": 0,
           "targetZ": 0
         },
         "after": {
-          "x": -8.650450142976968,
-          "y": 38.552962246627644,
-          "z": 41.362287344076655,
+          "x": -21.149608915311468,
+          "y": 79.86591505136339,
+          "z": 101.12724617922137,
           "targetX": 0,
           "targetY": 0,
           "targetZ": 0
@@ -284,7 +576,7 @@
         "nodes": 224,
         "leaves": 185,
         "visited": 224,
-        "updateMs": 0.7000000476837158,
+        "updateMs": 0.2999999523162842,
         "idCount": 373,
         "uniqueIds": 373,
         "camera": {
@@ -328,7 +620,7 @@
         "nodes": 224,
         "leaves": 185,
         "visited": 224,
-        "updateMs": 0.2999999523162842,
+        "updateMs": 0.10000014305114746,
         "idCount": 384,
         "uniqueIds": 384,
         "camera": {
@@ -353,7 +645,7 @@
         "nodes": 224,
         "leaves": 185,
         "visited": 224,
-        "updateMs": 0.2999999523162842,
+        "updateMs": 0.09999990463256836,
         "idCount": 373,
         "uniqueIds": 373,
         "camera": {
@@ -605,7 +897,7 @@
     {
       "name": "direct camera manipulation remains on the world canvas and updates URL state",
       "pass": true,
-      "details": "http://127.0.0.1:7103/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.116&el=0.121"
+      "details": "http://127.0.0.1:7103/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.145"
     },
     {
       "name": "deep link reopens the same world and camera",
@@ -636,15 +928,15 @@
       "name": "portrait: copy exact link preserves world, camera, and template",
       "pass": true,
       "details": {
-        "clipboard": "http://127.0.0.1:7103/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.116&el=0.121&share=portrait",
-        "current": "http://127.0.0.1:7103/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.116&el=0.121&share=portrait"
+        "clipboard": "http://127.0.0.1:7103/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.145&share=portrait",
+        "current": "http://127.0.0.1:7103/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.145&share=portrait"
       }
     },
     {
       "name": "portrait: actual high-resolution PNG download has correct dimensions and content",
       "pass": true,
       "details": {
-        "bytes": 2748525,
+        "bytes": 2749290,
         "filename": "trappist-1-e-portrait.png",
         "width": 1800,
         "height": 2250
@@ -654,15 +946,15 @@
       "name": "field-note: copy exact link preserves world, camera, and template",
       "pass": true,
       "details": {
-        "clipboard": "http://127.0.0.1:7103/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.116&el=0.121&share=field-note",
-        "current": "http://127.0.0.1:7103/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.116&el=0.121&share=field-note"
+        "clipboard": "http://127.0.0.1:7103/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.145&share=field-note",
+        "current": "http://127.0.0.1:7103/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.145&share=field-note"
       }
     },
     {
       "name": "field-note: actual high-resolution PNG download has correct dimensions and content",
       "pass": true,
       "details": {
-        "bytes": 1123271,
+        "bytes": 1123912,
         "filename": "trappist-1-e-field-note.png",
         "width": 2400,
         "height": 1800
@@ -672,15 +964,15 @@
       "name": "orbital-study: copy exact link preserves world, camera, and template",
       "pass": true,
       "details": {
-        "clipboard": "http://127.0.0.1:7103/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.116&el=0.121&share=orbital-study",
-        "current": "http://127.0.0.1:7103/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.116&el=0.121&share=orbital-study"
+        "clipboard": "http://127.0.0.1:7103/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.145&share=orbital-study",
+        "current": "http://127.0.0.1:7103/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.145&share=orbital-study"
       }
     },
     {
       "name": "orbital-study: actual high-resolution PNG download has correct dimensions and content",
       "pass": true,
       "details": {
-        "bytes": 544536,
+        "bytes": 545244,
         "filename": "trappist-1-e-orbital-study.png",
         "width": 2200,
         "height": 2200
@@ -690,8 +982,8 @@
       "name": "Share closes with Escape back to the same world and camera",
       "pass": true,
       "details": {
-        "before": "http://127.0.0.1:7103/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.116&el=0.121",
-        "after": "http://127.0.0.1:7103/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.116&el=0.121"
+        "before": "http://127.0.0.1:7103/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.145",
+        "after": "http://127.0.0.1:7103/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.145"
       }
     },
     {
@@ -749,8 +1041,12 @@
       "pass": true,
       "details": {
         "testid": "scene",
+        "solarPlaying": "false",
         "gaiaYearOffset": "0",
         "solarEpoch": "2026-11-26T00:00:00.000Z",
+        "cameraTransitioning": "false",
+        "solarPlaybackRate": "1",
+        "cameraPose": "0,16.220611584503217,26.162276749198742,0,0,0",
         "ready": "true",
         "systemCompanionDisplay": "1.2,0,0",
         "systemArchitecture": "circumbinary",
@@ -761,7 +1057,45 @@
         "systemSelectedOrbitBasis": "MEASURED",
         "systemSelectedOrbitAu": "0.7048",
         "systemDisplayScale": "1",
-        "systemDisplayOffsetY": "0"
+        "systemDisplayOffsetY": "0",
+        "safeFrame": "495.7781524658203,108,1138.40625,817.21875",
+        "fitRadius": "7.467239009011352",
+        "fitDistance": "30.782673127540196"
+      }
+    },
+    {
+      "name": "desktop exoplanet Fit contains the whole archive-derived display orbit in the safe frame",
+      "pass": true,
+      "details": {
+        "width": 1440,
+        "height": 960,
+        "fov": 46,
+        "frame": {
+          "left": 495.7781524658203,
+          "top": 108,
+          "right": 1138.40625,
+          "bottom": 817.21875
+        },
+        "fitRadius": 7.467239009011352,
+        "fitDistance": 30.782673127540196,
+        "position": [
+          0,
+          16.220611584503217,
+          26.162276749198742
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "transitioning": "false",
+        "centerHit": "CANVAS",
+        "orbit": {
+          "left": 575.639281782534,
+          "right": 1058.5451206832865,
+          "top": 356.38811505087364,
+          "bottom": 615.0098836126239
+        }
       }
     },
     {
@@ -782,8 +1116,12 @@
         "sameCanvas": true,
         "dataset": {
           "testid": "scene",
+          "solarPlaying": "false",
           "gaiaYearOffset": "0",
           "solarEpoch": "2026-11-26T00:00:00.000Z",
+          "cameraTransitioning": "false",
+          "solarPlaybackRate": "1",
+          "cameraPose": "0,0.4500000000000001,8.597951870321108,0,0,0",
           "ready": "true"
         }
       }
@@ -795,8 +1133,12 @@
         "sameCanvas": true,
         "dataset": {
           "testid": "scene",
+          "solarPlaying": "false",
           "gaiaYearOffset": "0",
           "solarEpoch": "2026-11-26T00:00:00.000Z",
+          "cameraTransitioning": "false",
+          "solarPlaybackRate": "1",
+          "cameraPose": "0,16.323469031017176,26.32817585647932,0,0,0",
           "ready": "true",
           "systemCompanionDisplay": "1.2,0,0",
           "systemArchitecture": "circumbinary",
@@ -807,7 +1149,10 @@
           "systemSelectedOrbitBasis": "MEASURED",
           "systemSelectedOrbitAu": "0.7048",
           "systemDisplayScale": "1",
-          "systemDisplayOffsetY": "0"
+          "systemDisplayOffsetY": "0",
+          "safeFrame": "500.078125,108,1138.40625,817.21875",
+          "fitRadius": "7.467239009011352",
+          "fitDistance": "30.97787089417666"
         }
       }
     },
@@ -816,8 +1161,10 @@
       "pass": true,
       "details": {
         "testid": "scene",
+        "solarPlaying": "false",
         "gaiaYearOffset": "0",
         "solarEpoch": "2026-11-26T00:00:00.000Z",
+        "cameraTransitioning": "false",
         "systemArchitecture": "multi-star",
         "systemStarCount": "4",
         "systemCircumbinary": "true",
@@ -827,7 +1174,283 @@
         "systemSelectedOrbitAu": "0.652",
         "systemDisplayScale": "1",
         "systemDisplayOffsetY": "0",
+        "safeFrame": "496.07447814941406,108,1138.40625,831.609375",
+        "fitRadius": "7.309933375493932",
+        "fitDistance": "30.14728602065929",
+        "solarPlaybackRate": "1",
+        "cameraPose": "0,15.88580091280442,25.622259536781314,0,0,0",
         "ready": "true"
+      }
+    },
+    {
+      "name": "owner tall-frame cold start keeps the actual Earth globe inside the usable viewport",
+      "pass": true,
+      "details": {
+        "width": 1160,
+        "height": 1348,
+        "fov": 46,
+        "frame": {
+          "left": 508.9761047363281,
+          "top": 108,
+          "right": 1132,
+          "bottom": 1260.5
+        },
+        "fitRadius": 2.2,
+        "fitDistance": 13.851293460209392,
+        "position": [
+          0,
+          0.8295856948769685,
+          13.826428247949467
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "transitioning": "false",
+        "centerHit": "CANVAS",
+        "globe": {
+          "left": 582.3682231382983,
+          "right": 1058.60788159803,
+          "top": 446.94088818792767,
+          "bottom": 922.3187995782001
+        }
+      }
+    },
+    {
+      "name": "owner tall-frame Earth: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1160,
+        "scrollWidth": 1160,
+        "height": 1348,
+        "scrollHeight": 1348
+      }
+    },
+    {
+      "name": "resize preserves an explored camera pose and canvas while updating only its safe projection",
+      "pass": true,
+      "details": {
+        "before": {
+          "width": 1160,
+          "height": 1348,
+          "fov": 46,
+          "frame": {
+            "left": 508.9761047363281,
+            "top": 108,
+            "right": 1132,
+            "bottom": 1260.5
+          },
+          "fitRadius": 2.2,
+          "fitDistance": 13.851293460209392,
+          "position": [
+            0,
+            0.9353798675497665,
+            15.589664459162767
+          ],
+          "target": [
+            0,
+            0,
+            0
+          ],
+          "transitioning": "false",
+          "centerHit": "CANVAS"
+        },
+        "after": {
+          "width": 1440,
+          "height": 960,
+          "fov": 46,
+          "frame": {
+            "left": 540.078125,
+            "top": 108,
+            "right": 1412,
+            "bottom": 872.5
+          },
+          "fitRadius": 2.2,
+          "fitDistance": 13.851293460209392,
+          "position": [
+            0,
+            0.9353798675497665,
+            15.589664459162767
+          ],
+          "target": [
+            0,
+            0,
+            0
+          ],
+          "transitioning": "false",
+          "centerHit": "CANVAS"
+        }
+      }
+    },
+    {
+      "name": "owner tall-frame Solar Fit contains the complete outer display orbit",
+      "pass": true,
+      "details": {
+        "width": 1160,
+        "height": 1348,
+        "fov": 46,
+        "frame": {
+          "left": 508.9761047363281,
+          "top": 108,
+          "right": 1132,
+          "bottom": 1023.71875
+        },
+        "fitRadius": 26.2661319875334,
+        "fitDistance": 154.39184176355315,
+        "position": [
+          0,
+          81.35518597383087,
+          131.21804189327554
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "transitioning": "false",
+        "centerHit": "CANVAS",
+        "orbit": {
+          "left": 560.2055648463979,
+          "right": 1080.7705398899302,
+          "top": 446.4893563160165,
+          "bottom": 723.4451678129013
+        }
+      }
+    },
+    {
+      "name": "owner tall-frame Solar System: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1160,
+        "scrollWidth": 1160,
+        "height": 1348,
+        "scrollHeight": 1348
+      }
+    },
+    {
+      "name": "owner tall-frame exoplanet Fit contains the complete archive-derived display orbit",
+      "pass": true,
+      "details": {
+        "width": 1160,
+        "height": 1348,
+        "fov": 46,
+        "frame": {
+          "left": 486.8094024658203,
+          "top": 540.90625,
+          "right": 1132,
+          "bottom": 1205.21875
+        },
+        "fitRadius": 7.467239009011352,
+        "fitDistance": 42.428693102146255,
+        "position": [
+          0,
+          22.357361493478585,
+          36.060260473352564
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "transitioning": "false",
+        "centerHit": "CANVAS",
+        "orbit": {
+          "left": 565.3263780269956,
+          "right": 1053.483024438825,
+          "top": 760.1547674894699,
+          "bottom": 1019.5777923200135
+        }
+      }
+    },
+    {
+      "name": "owner tall-frame circumbinary system: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1160,
+        "scrollWidth": 1160,
+        "height": 1348,
+        "scrollHeight": 1348
+      }
+    },
+    {
+      "name": "mobile Earth fits its actual globe inside the usable stage",
+      "pass": true,
+      "details": {
+        "width": 375,
+        "height": 812,
+        "fov": 54,
+        "frame": {
+          "left": 16,
+          "top": 483.7243347167969,
+          "right": 359,
+          "bottom": 691.609375
+        },
+        "fitRadius": 2.2,
+        "fitDistance": 20.68455514756994,
+        "position": [
+          0,
+          1.2388453904765067,
+          20.64742317460843
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "transitioning": "false",
+        "centerHit": "CANVAS",
+        "globe": {
+          "left": 108.17294428006036,
+          "right": 266.8270557199396,
+          "top": 508.1723048711219,
+          "bottom": 667.2149401689584
+        }
+      }
+    },
+    {
+      "name": "mobile two-finger pinch changes Earth zoom continuously on the same canvas",
+      "pass": true,
+      "details": {
+        "before": [
+          0,
+          1.2388453904765067,
+          20.64742317460843
+        ],
+        "after": [
+          0,
+          0.7420657149532095,
+          12.367761915886817
+        ]
+      }
+    },
+    {
+      "name": "mobile Fit Earth restores the whole globe with a 44px touch target",
+      "pass": true,
+      "details": {
+        "width": 375,
+        "height": 812,
+        "fov": 54,
+        "frame": {
+          "left": 16,
+          "top": 478.015625,
+          "right": 359,
+          "bottom": 691.609375
+        },
+        "fitRadius": 2.2,
+        "fitDistance": 20.13805878992927,
+        "position": [
+          0,
+          1.2061144717429277,
+          20.101907862382113
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "transitioning": "false",
+        "centerHit": "CANVAS"
       }
     },
     {
@@ -1042,6 +1665,41 @@
       "details": null
     },
     {
+      "name": "mobile Solar Fit contains the complete outer display orbit in its safe stage",
+      "pass": true,
+      "details": {
+        "width": 375,
+        "height": 812,
+        "fov": 54,
+        "frame": {
+          "left": 16,
+          "top": 307.78125,
+          "right": 359,
+          "bottom": 464.203125
+        },
+        "fitRadius": 26.2661319875334,
+        "fitDistance": 305.2250473036068,
+        "position": [
+          0,
+          160.8351853544517,
+          259.4115892813738
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "transitioning": "false",
+        "centerHit": "CANVAS",
+        "orbit": {
+          "left": 121.90243067691306,
+          "right": 253.09756932308693,
+          "top": 353.76021752852404,
+          "bottom": 423.0611502253915
+        }
+      }
+    },
+    {
       "name": "mobile Solar System: no page overflow",
       "pass": true,
       "details": {
@@ -1056,18 +1714,18 @@
       "pass": true,
       "details": {
         "panel": {
-          "top": 495.5,
+          "top": 476.203125,
           "bottom": 648,
           "left": 16,
           "right": 359,
-          "height": 152.5
+          "height": 171.796875
         },
         "course": {
-          "top": 318.90625,
-          "bottom": 370.90625,
-          "left": 22,
+          "top": 89.3125,
+          "bottom": 133.3125,
+          "left": 236.375,
           "right": 353,
-          "height": 52
+          "height": 44
         },
         "worlds": {
           "top": 658,
@@ -1077,8 +1735,8 @@
           "height": 52
         },
         "next": {
-          "top": 530.5,
-          "bottom": 574.5,
+          "top": 511.203125,
+          "bottom": 555.203125,
           "left": 252,
           "right": 296,
           "height": 44
@@ -1461,12 +2119,12 @@
       "details": null
     },
     {
-      "name": "mobile system display clears the facts, planet selector, and supplemental fingerprint using measured projection bounds",
+      "name": "mobile camera fitting clears facts, planet selector, and fingerprint without transforming archive display geometry",
       "pass": true,
       "details": {
         "facts": {
-          "top": 401.125,
-          "bottom": 455.5,
+          "top": 339.125,
+          "bottom": 393.5,
           "left": 22,
           "right": 353,
           "width": 331,
@@ -1496,23 +2154,40 @@
           "width": 68,
           "height": 68
         },
-        "scale": 0.8,
-        "offsetY": -7.8,
-        "host": "-0.96,-7.8,0",
-        "companion": "0.96,-7.8,0",
-        "camera": {
-          "x": 0,
-          "y": 17.999999999999996,
-          "z": 33,
-          "targetX": 0,
-          "targetY": 0,
-          "targetZ": 0
+        "scale": 1,
+        "offsetY": 0,
+        "host": "-1.2,0,0",
+        "companion": "1.2,0,0",
+        "framing": {
+          "width": 375,
+          "height": 812,
+          "fov": 54,
+          "frame": {
+            "left": 16,
+            "top": 414.5393524169922,
+            "right": 287,
+            "bottom": 636
+          },
+          "fitRadius": 7.467239009011352,
+          "fitDistance": 61.51687931931578,
+          "position": [
+            0,
+            32.4156840179239,
+            52.283361319232064
+          ],
+          "target": [
+            0,
+            0,
+            0
+          ],
+          "transitioning": "false",
+          "centerHit": "CANVAS"
         },
         "orbit": {
-          "left": 87.133315166924,
-          "right": 287.86668483307596,
-          "top": 481.9192243925291,
-          "bottom": 608.006913116495
+          "left": 67.39453127577347,
+          "right": 235.60546872422648,
+          "top": 484.7488506462236,
+          "bottom": 573.7420287430549
         }
       }
     },
@@ -1521,8 +2196,8 @@
       "pass": true,
       "details": {
         "facts": {
-          "top": 401.125,
-          "bottom": 455.5,
+          "top": 339.125,
+          "bottom": 393.5,
           "left": 22,
           "right": 353,
           "width": 331,
@@ -1552,23 +2227,40 @@
           "width": 68,
           "height": 68
         },
-        "scale": 0.8,
-        "offsetY": -7.8,
-        "host": "-0.96,-7.8,0",
-        "companion": "0.96,-7.8,0",
-        "camera": {
-          "x": 0,
-          "y": 17.999999999999996,
-          "z": 33,
-          "targetX": 0,
-          "targetY": 0,
-          "targetZ": 0
+        "scale": 1,
+        "offsetY": 0,
+        "host": "-1.2,0,0",
+        "companion": "1.2,0,0",
+        "framing": {
+          "width": 375,
+          "height": 812,
+          "fov": 54,
+          "frame": {
+            "left": 16,
+            "top": 414.5393524169922,
+            "right": 287,
+            "bottom": 636
+          },
+          "fitRadius": 7.467239009011352,
+          "fitDistance": 61.51687931931578,
+          "position": [
+            0,
+            32.4156840179239,
+            52.283361319232064
+          ],
+          "target": [
+            0,
+            0,
+            0
+          ],
+          "transitioning": "false",
+          "centerHit": "CANVAS"
         },
         "orbit": {
-          "left": 87.133315166924,
-          "right": 287.86668483307596,
-          "top": 481.9192243925291,
-          "bottom": 608.006913116495
+          "left": 67.39453127577347,
+          "right": 235.60546872422648,
+          "top": 484.7488506462236,
+          "bottom": 573.7420287430549
         }
       }
     },
@@ -1631,6 +2323,35 @@
       "name": "reduced-motion replaces automatic playback with an explicit explanation",
       "pass": true,
       "details": null
+    },
+    {
+      "name": "reduced-motion Fit is immediate and retains the complete outer orbit",
+      "pass": true,
+      "details": {
+        "width": 1280,
+        "height": 800,
+        "fov": 46,
+        "frame": {
+          "left": 534.953125,
+          "top": 108,
+          "right": 1252,
+          "bottom": 475.71875
+        },
+        "fitRadius": 26.2661319875334,
+        "fitDistance": 155.21889737104223,
+        "position": [
+          0,
+          81.79099438177136,
+          131.92095868027633
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "transitioning": "false",
+        "centerHit": "CANVAS"
+      }
     },
     {
       "name": "reduced-motion retains deterministic manual epoch stepping",
@@ -1900,7 +2621,7 @@
       "ready": true,
       "view": "earth",
       "planet": null,
-      "fps": 24,
+      "fps": 40,
       "drawCalls": 2,
       "triangles": 20896,
       "systems": 4865,
@@ -1912,21 +2633,21 @@
       "gaiaObserver": "sun",
       "camera": {
         "x": 0,
-        "y": 0.4492529737540238,
-        "z": 7.787051545069749,
+        "y": 0.4932823909448169,
+        "z": 8.22137318241361,
         "targetX": 0,
         "targetY": 0,
         "targetZ": 0
       },
       "transitioning": false,
       "resources": 12,
-      "transferBytes": 2328973
+      "transferBytes": 2331964
     },
     "iss": {
       "ready": true,
       "view": "earth",
       "planet": null,
-      "fps": 29,
+      "fps": 39,
       "drawCalls": 5,
       "triangles": 22056,
       "systems": 4865,
@@ -1938,8 +2659,8 @@
       "gaiaObserver": "sun",
       "camera": {
         "x": 0,
-        "y": 0.4492529737540238,
-        "z": 7.787051545069749,
+        "y": 0.4932823909448169,
+        "z": 8.22137318241361,
         "targetX": 0,
         "targetY": 0,
         "targetZ": 0
@@ -1950,7 +2671,7 @@
       "ready": true,
       "view": "earth",
       "planet": null,
-      "fps": 34,
+      "fps": 41,
       "drawCalls": 5,
       "triangles": 22728,
       "systems": 4865,
@@ -1962,8 +2683,8 @@
       "gaiaObserver": "sun",
       "camera": {
         "x": 0,
-        "y": 0.4492529737540238,
-        "z": 7.787051545069749,
+        "y": 0.4932823909448169,
+        "z": 8.22137318241361,
         "targetX": 0,
         "targetY": 0,
         "targetZ": 0
@@ -1974,20 +2695,20 @@
       "ready": true,
       "view": "solar",
       "planet": null,
-      "fps": 42,
+      "fps": 55,
       "drawCalls": 19,
       "triangles": 14754,
       "systems": 4865,
       "planets": 6473,
-      "solarEpoch": "2026-11-26T00:00:00.000Z",
+      "solarEpoch": "2027-01-03T00:00:00.000Z",
       "issEpoch": null,
       "moonEpoch": null,
       "gaiaYearOffset": 0,
       "gaiaObserver": "sun",
       "camera": {
-        "x": -8.650450142977336,
-        "y": 38.55296224662774,
-        "z": 41.3622873440765,
+        "x": -21.149608915311468,
+        "y": 79.86591505136339,
+        "z": 101.12724617922137,
         "targetX": 0,
         "targetY": 0,
         "targetZ": 0
@@ -1998,7 +2719,7 @@
       "ready": true,
       "view": "neighbourhood",
       "planet": null,
-      "fps": 50,
+      "fps": 60,
       "drawCalls": 5,
       "triangles": 2,
       "systems": 4865,
@@ -2006,7 +2727,7 @@
       "solarEpoch": "2026-11-26T00:00:00.000Z",
       "issEpoch": null,
       "moonEpoch": null,
-      "gaiaYearOffset": 1000,
+      "gaiaYearOffset": 0,
       "gaiaObserver": "sun",
       "camera": {
         "x": 0,
@@ -2024,7 +2745,7 @@
         "full": 213,
         "reduced": 160,
         "nodes": 224,
-        "updateMs": 0.5
+        "updateMs": 0.40000009536743164
       }
     },
     "neighbourhoodBarnard": {
@@ -2057,7 +2778,7 @@
         "full": 226,
         "reduced": 150,
         "nodes": 226,
-        "updateMs": 0.39999985694885254
+        "updateMs": 0.40000009536743164
       }
     },
     "lookback": {
@@ -2088,7 +2809,7 @@
       "ready": true,
       "view": "atlas",
       "planet": null,
-      "fps": 50,
+      "fps": 60,
       "drawCalls": 6,
       "triangles": 2,
       "systems": 4865,
@@ -2099,9 +2820,9 @@
       "gaiaYearOffset": 0,
       "gaiaObserver": "sun",
       "camera": {
-        "x": -0.3504371703487929,
-        "y": 1.036737631740055,
-        "z": 17.966701669270627,
+        "x": -0.1891559372809115,
+        "y": 0.4500000000000045,
+        "z": 7.797706074955163,
         "targetX": 0,
         "targetY": 0,
         "targetZ": 0
@@ -2114,7 +2835,7 @@
       "ready": true,
       "view": "planet",
       "planet": "TRAPPIST-1 e",
-      "fps": 18,
+      "fps": 24,
       "drawCalls": 4,
       "triangles": 26498,
       "systems": 4865,
@@ -2125,9 +2846,9 @@
       "gaiaYearOffset": 0,
       "gaiaObserver": "sun",
       "camera": {
-        "x": -8.178194713115885e-7,
-        "y": 0.4499999999999994,
-        "z": 7.123008113139298,
+        "x": 0,
+        "y": 0.44999999999999996,
+        "z": 7.123008113139354,
         "targetX": 0,
         "targetY": 0,
         "targetZ": 0
@@ -2138,7 +2859,7 @@
       "ready": true,
       "view": "system",
       "planet": "Kepler-16 b",
-      "fps": 45,
+      "fps": 60,
       "drawCalls": 7,
       "triangles": 7186,
       "systems": 4865,
@@ -2149,9 +2870,9 @@
       "gaiaYearOffset": 0,
       "gaiaObserver": "sun",
       "camera": {
-        "x": -0.016980421276366373,
-        "y": 17.99999999999995,
-        "z": 32.999995631291945,
+        "x": 0,
+        "y": 16.220611584503217,
+        "z": 26.162276749198742,
         "targetX": 0,
         "targetY": 0,
         "targetZ": 0
@@ -2162,7 +2883,7 @@
       "ready": true,
       "view": "system",
       "planet": "Kepler-16 b",
-      "fps": 43,
+      "fps": 51,
       "drawCalls": 7,
       "triangles": 5746,
       "systems": 4865,
@@ -2174,8 +2895,8 @@
       "gaiaObserver": "sun",
       "camera": {
         "x": 0,
-        "y": 17.999999999999996,
-        "z": 33,
+        "y": 32.4156840179239,
+        "z": 52.283361319232064,
         "targetX": 0,
         "targetY": 0,
         "targetZ": 0
@@ -2247,7 +2968,10 @@
     "responsive-768-atlas.png",
     "share-trappist-1-e-field-note.png",
     "share-trappist-1-e-orbital-study.png",
-    "share-trappist-1-e-portrait.png"
+    "share-trappist-1-e-portrait.png",
+    "tall-earth.png",
+    "tall-solar.png",
+    "tall-system-circumbinary.png"
   ],
   "passed": true
 }

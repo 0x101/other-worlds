@@ -10,7 +10,7 @@ afterEach(cleanup);
 describe('Solar System date control', () => {
   it('keeps an invalid draft visible and recovers when the unchanged epoch is reselected', () => {
     const onEpoch = vi.fn();
-    render(<SolarTimeControls epoch={DEFAULT_SOLAR_EPOCH} playing={false} reducedMotion={false} onEpoch={onEpoch} onPlayingChange={vi.fn()} />);
+    render(<SolarTimeControls epoch={DEFAULT_SOLAR_EPOCH} playing={false} rate={1} reducedMotion={false} staticMode={false} onEpoch={onEpoch} onPlayingChange={vi.fn()} onRateChange={vi.fn()} />);
     const input = screen.getByLabelText('Choose UTC date');
 
     fireEvent.change(input, { target: { value: '1999-12-31' } });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SOLAR_EPOCH, SOLAR_MAX_EPOCH, SOLAR_MIN_EPOCH, formatSolarEpoch, normalizeSolarEpoch, shiftSolarEpoch, solarEpochFromDate, solarEpochMs } from './solarTime';
+import { DEFAULT_SOLAR_EPOCH, SOLAR_MAX_EPOCH, SOLAR_MIN_EPOCH, SOLAR_PLAYBACK_RATES, advanceSolarEpochMs, formatSolarEpoch, formatSolarPlaybackRate, normalizeSolarEpoch, shiftSolarEpoch, solarEpochAtMs, solarEpochFromDate, solarEpochMs } from './solarTime';
 
 describe('explicit Solar System model time', () => {
   it('uses the preserved epoch for absent, malformed, normalized, or out-of-window URL input', () => {
@@ -18,6 +18,26 @@ describe('explicit Solar System model time', () => {
     expect(shiftSolarEpoch(SOLAR_MIN_EPOCH, -1)).toBe(SOLAR_MIN_EPOCH);
     expect(shiftSolarEpoch(SOLAR_MAX_EPOCH, 1)).toBe(SOLAR_MAX_EPOCH);
     expect(() => shiftSolarEpoch(DEFAULT_SOLAR_EPOCH, Number.NaN)).toThrow();
+  });
+
+  it('advances fractional render-clock time continuously and clamps exactly at the upper bound', () => {
+    const start = solarEpochMs(DEFAULT_SOLAR_EPOCH);
+    const quarter = advanceSolarEpochMs(start, 0.5, 0.25);
+    expect(solarEpochAtMs(quarter)).toBe('2026-11-26T03:00:00.000Z');
+    const resumed = advanceSolarEpochMs(quarter, 0.5, 1);
+    expect(solarEpochAtMs(resumed)).toBe('2026-11-26T15:00:00.000Z');
+    expect(solarEpochAtMs(advanceSolarEpochMs(start, 2, 365))).toBe('2028-11-25T00:00:00.000Z');
+    expect(advanceSolarEpochMs(solarEpochMs(SOLAR_MAX_EPOCH) - 1000, 1, 365)).toBe(solarEpochMs(SOLAR_MAX_EPOCH));
+    expect(solarEpochAtMs(solarEpochMs(SOLAR_MAX_EPOCH) + 1)).toBe(SOLAR_MAX_EPOCH);
+    expect(() => advanceSolarEpochMs(start, -0.1, 1)).toThrow('nonnegative');
+    expect(() => advanceSolarEpochMs(start, 0.1, 0)).toThrow('positive');
+  });
+
+  it('offers bounded human-readable playback rates without implying a live clock', () => {
+    expect(SOLAR_PLAYBACK_RATES).toEqual([0.25, 1, 7, 30, 365]);
+    expect(formatSolarPlaybackRate(1)).toBe('1 day / second');
+    expect(formatSolarPlaybackRate(0.25)).toBe('0.25 days / second');
+    expect(formatSolarPlaybackRate(365)).toBe('365 days / second');
   });
 
   it('formats and selects explicit UTC values without using local timezone or the current clock', () => {

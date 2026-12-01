@@ -9,6 +9,8 @@ import { BARNARD_SOURCE_ID, GAIA_BY_ID, GAIA_NEIGHBOURHOOD, gaiaDisplayColour, g
 import { GaiaSpatialIndex, type GaiaSpatialSelection } from '../lib/gaiaSpatial';
 import { issStateAt, issTraceAt } from '../lib/iss';
 import { moonStateAt, moonTraceAt } from '../lib/moon';
+import { SOLAR_MAX_EPOCH, advanceSolarEpochMs, solarEpochAtMs, solarEpochMs } from '../lib/solarTime';
+import { dampingFactorForDelta, fitPerspectiveDistance, perspectiveViewOffset, type FrameRect } from '../lib/framing';
 
 interface SceneProps {
   catalogue: Catalogue;
@@ -16,6 +18,9 @@ interface SceneProps {
   planet: PlanetRow | null;
   cameraState: CameraViewState;
   solarEpoch: string;
+  solarPlaying: boolean;
+  solarPlaybackRate: number;
+  fitRequest: number;
   issEpoch: string | null;
   moonEpoch: string | null;
   gaiaYearOffset: number;
@@ -25,6 +30,9 @@ interface SceneProps {
   onSelect: (planet: PlanetRow) => void;
   onGaiaSelect: (star: GaiaStar) => void;
   onCameraChange: (camera: CameraViewState) => void;
+  onSolarPlaybackFrame: (epoch: string) => void;
+  onSolarPlaybackReadout: (epoch: string) => void;
+  onSolarPlaybackCommit: (epoch: string) => void;
   onReady: () => void;
   onFailure: () => void;
 }
@@ -33,6 +41,9 @@ interface EngineCallbacks {
   onSelect: (planet: PlanetRow) => void;
   onGaiaSelect: (star: GaiaStar) => void;
   onCameraChange: (camera: CameraViewState) => void;
+  onSolarPlaybackFrame: (epoch: string) => void;
+  onSolarPlaybackReadout: (epoch: string) => void;
+  onSolarPlaybackCommit: (epoch: string) => void;
   onFailure: () => void;
 }
 
@@ -254,11 +265,20 @@ class WorldEngine {
   private pointer = new THREE.Vector2();
   private pointerStart = new THREE.Vector2();
   private resizeObserver: ResizeObserver;
+  private frameObserver: ResizeObserver;
   private planetDistance = 7.4;
+  private systemFitRadius = 25;
   private transition: { started: number; from: THREE.Vector3; to: THREE.Vector3; targetFrom: THREE.Vector3; targetTo: THREE.Vector3 } | null = null;
+  private framingPristine = true;
   private ready = false;
   private frameCount = 0;
   private frameWindowStart = performance.now();
+  private lastFrameAt = performance.now();
+  private lastDiagnosticAt = 0;
+  private playbackEpochMs = 0;
+  private solarPlaying = false;
+  private solarPlaybackRate = 1;
+  private lastSolarReadoutAt = 0;
 
   constructor(private container: HTMLDivElement, catalogue: Catalogue, callbacks: EngineCallbacks, reducedMotion: boolean, lowPower: boolean) {
     this.catalogue = catalogue;
@@ -284,7 +304,9 @@ class WorldEngine {
     this.controls.maxDistance = 80;
     this.controls.rotateSpeed = 0.45;
     this.controls.zoomSpeed = 0.65;
-    this.controls.addEventListener('start', () => { this.transition = null; });
+    this.renderer.domElement.addEventListener('pointerdown', this.beginInteraction, { capture: true });
+    this.renderer.domElement.addEventListener('wheel', this.beginInteraction, { capture: true, passive: true });
+    this.controls.addEventListener('start', this.beginInteraction);
     this.controls.addEventListener('end', () => this.emitCamera());
     // OrbitControls can apply wheel input before the next animation frame.
     this.controls.addEventListener('change', () => { if (this.currentView === 'neighbourhood') this.gaiaVisibilityDirty = true; });
@@ -293,9 +315,152 @@ class WorldEngine {
     this.bindPointer();
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(container);
+    this.frameObserver = new ResizeObserver(() => {
+      if (this.currentView === 'earth' || this.currentView === 'solar' || this.currentView === 'system') this.applySafeFrame(this.safeFrame());
+    });
     this.resize();
+    document.fonts.ready.then(() => {
+      // Font arrival changes the real overlay bounds; refit only an untouched cold-start composition.
+      if (this.container.isConnected && this.framingPristine && !this.transition) this.fitCurrentView(true);
+    }).catch(() => {});
+    document.addEventListener('visibilitychange', this.resetFrameClock);
     this.renderer.domElement.addEventListener('webglcontextlost', this.contextLost);
     this.renderer.setAnimationLoop(() => this.animate());
+  }
+
+  private resetFrameClock = () => {
+    this.lastFrameAt = performance.now();
+  };
+
+  private interruptCamera = () => {
+    if (!this.transition) return;
+    this.transition = null;
+    this.controls.enabled = true;
+    this.container.dataset.cameraTransitioning = 'false';
+  };
+
+  private beginInteraction = () => {
+    this.framingPristine = false;
+    this.interruptCamera();
+  };
+
+  private moveCamera(destination: THREE.Vector3, target: THREE.Vector3, instant: boolean): void {
+    this.controls.enabled = true;
+    this.transition = null;
+    // Clear OrbitControls' private residual deltas without presenting their flushed pose as a jump.
+    const livePosition = this.camera.position.clone();
+    const liveTarget = this.controls.target.clone();
+    if (this.controls.enableDamping) {
+      this.controls.enableDamping = false;
+      this.controls.update(0);
+      this.controls.enableDamping = true;
+      this.camera.position.copy(livePosition);
+      this.controls.target.copy(liveTarget);
+      this.camera.lookAt(liveTarget);
+    }
+    if (instant) {
+      this.camera.position.copy(destination);
+      this.controls.target.copy(target);
+      this.controls.update(0);
+      this.container.dataset.cameraTransitioning = 'false';
+      return;
+    }
+    this.transition = {
+      started: performance.now(),
+      from: livePosition,
+      to: destination,
+      targetFrom: liveTarget,
+      targetTo: target,
+    };
+    this.controls.enabled = false;
+    this.container.dataset.cameraTransitioning = 'true';
+  }
+
+  private safeFrame(): FrameRect {
+    const width = this.container.clientWidth;
+    const height = this.container.clientHeight;
+    const compact = width <= 640;
+    const margin = compact ? 16 : 28;
+    const containerBounds = this.container.getBoundingClientRect();
+    const box = (selector: string): DOMRect | null => {
+      const element = this.container.parentElement?.querySelector(selector);
+      if (!(element instanceof HTMLElement)) return null;
+      const rect = element.getBoundingClientRect();
+      if (!rect.width || !rect.height) return null;
+      return new DOMRect(rect.left - containerBounds.left, rect.top - containerBounds.top, rect.width, rect.height);
+    };
+    const header = box('.app-header');
+    const narrative = box(this.currentView === 'system' ? '.world-intro' : `.${this.currentView}-copy`);
+    let left = margin;
+    let right = width - margin;
+    let top = Math.max(margin, (header?.bottom ?? 0) + 12);
+    let bottom = height - margin;
+    if (!compact && narrative) left = Math.max(left, narrative.right + 24);
+
+    const bottomSelectors = this.currentView === 'earth'
+      ? ['.earth-credit', '.scene-context']
+      : this.currentView === 'solar'
+        ? ['.solar-time', '.solar-worlds', '.scene-context']
+        : ['.system-actions', '.sibling-rail'];
+    for (const selector of bottomSelectors) {
+      const rect = box(selector);
+      if (rect) bottom = Math.min(bottom, rect.top - 12);
+    }
+    // Compact layouts reserve a real stage below the narrative; never fall back to rendering behind it.
+    if (compact && narrative) top = Math.max(top, narrative.bottom + 12);
+    if (this.currentView === 'system') {
+      const fingerprint = box('.system-fingerprint');
+      if (fingerprint && fingerprint.top < bottom && fingerprint.bottom > top) {
+        const gap = compact ? 8 : 24;
+        const rightCapacity = Math.min(fingerprint.left - gap - left, bottom - top);
+        const belowCapacity = Math.min(right - left, bottom - fingerprint.bottom - gap);
+        // Choose the larger honest rectangle: beside the fingerprint on wide screens, below it on tall ones.
+        if (belowCapacity > rightCapacity) top = Math.max(top, fingerprint.bottom + gap);
+        else right = Math.min(right, fingerprint.left - gap);
+      }
+    }
+    return { left, top, right, bottom };
+  }
+
+  private syncFrameObservers(): void {
+    this.frameObserver.disconnect();
+    const selectors = ['.app-header', '.earth-copy', '.solar-copy', '.world-intro', '.earth-credit', '.scene-context', '.solar-time', '.solar-worlds', '.system-actions', '.sibling-rail', '.system-fingerprint'];
+    this.container.parentElement?.querySelectorAll(selectors.join(',')).forEach((element) => {
+      if (element instanceof HTMLElement) this.frameObserver.observe(element);
+    });
+  }
+
+  private applySafeFrame(frame: FrameRect): void {
+    const width = this.container.clientWidth;
+    const height = this.container.clientHeight;
+    const offset = perspectiveViewOffset(frame, width, height);
+    this.camera.setViewOffset(offset.fullWidth, offset.fullHeight, offset.x, offset.y, offset.width, offset.height);
+    this.container.dataset.safeFrame = [frame.left, frame.top, frame.right, frame.bottom].join(',');
+  }
+
+  fitCurrentView(instant = this.reducedMotion): void {
+    if (this.currentView !== 'earth' && this.currentView !== 'solar' && this.currentView !== 'system') return;
+    if (this.currentView === 'system' && !this.currentPlanet) return;
+    this.framingPristine = true;
+    const width = this.container.clientWidth;
+    const height = this.container.clientHeight;
+    const radius = this.currentView === 'earth'
+      ? 2.2
+      : this.currentView === 'solar'
+        ? Math.max(...solarDisplayBodies(this.currentSolarEpoch).map((body) => body.displayRadius)) + 1.2
+        : this.systemFitRadius;
+    const frame = this.safeFrame();
+    this.applySafeFrame(frame);
+    const distance = fitPerspectiveDistance(radius, frame, width, height, this.camera.fov, this.currentView === 'earth' ? 0.82 : 0.88);
+    const direction = new THREE.Vector3(0, this.currentView === 'earth' ? 0.06 : 0.62, 1).normalize();
+    const destination = direction.multiplyScalar(distance);
+    this.controls.minDistance = this.currentView === 'earth' ? 3.1 : this.currentView === 'solar' ? 8 : 5;
+    this.controls.maxDistance = Math.max(42, distance * 2.4);
+    this.camera.far = Math.max(500, distance * 3.5);
+    this.camera.updateProjectionMatrix();
+    this.container.dataset.fitRadius = String(radius);
+    this.container.dataset.fitDistance = String(distance);
+    this.moveCamera(destination, new THREE.Vector3(0, 0, 0), instant);
   }
 
   private contextLost = (event: Event) => {
@@ -333,7 +498,7 @@ class WorldEngine {
   }
 
   private buildEarth(): void {
-    const centerX = this.container.clientWidth < 700 ? 0 : 1.05;
+    const centerX = 0;
     const material = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92, metalness: 0 });
     const texture = new THREE.TextureLoader().load(
       `${import.meta.env.BASE_URL}textures/earth-blue-marble.jpg`,
@@ -390,7 +555,7 @@ class WorldEngine {
     if (!this.currentIssEpoch || this.content.getObjectByName('iss-expedition')) return;
     const group = new THREE.Group();
     group.name = 'iss-expedition';
-    group.position.x = this.container.clientWidth < 700 ? 0 : 1.05;
+    group.position.x = 0;
     const trace = new THREE.Line(
       new THREE.BufferGeometry(),
       new THREE.LineBasicMaterial({ color: 0xc3b18e, transparent: true, opacity: 0.34, depthWrite: false }),
@@ -445,7 +610,7 @@ class WorldEngine {
     if (!this.currentMoonEpoch || this.content.getObjectByName('moon-expedition')) return;
     const group = new THREE.Group();
     group.name = 'moon-expedition';
-    group.position.x = this.container.clientWidth < 700 ? 0 : 1.05;
+    group.position.x = 0;
     const trace = new THREE.Line(
       new THREE.BufferGeometry(),
       new THREE.LineBasicMaterial({ color: 0xb9b8ae, transparent: true, opacity: 0.38, depthWrite: false }),
@@ -533,6 +698,17 @@ class WorldEngine {
   }
 
   setSolarEpoch(epoch: string): void {
+    if (epoch === this.currentSolarEpoch) {
+      this.container.dataset.solarEpoch = epoch;
+      return;
+    }
+    // A manual/external epoch is authoritative and cancels playback without recommitting the old instant.
+    this.stopSolarPlayback(false);
+    this.playbackEpochMs = solarEpochMs(epoch);
+    this.applySolarEpoch(epoch);
+  }
+
+  private applySolarEpoch(epoch: string): void {
     this.currentSolarEpoch = epoch;
     this.container.dataset.solarEpoch = epoch;
     if (this.currentView !== 'solar') return;
@@ -543,6 +719,50 @@ class WorldEngine {
       if (ring) ring.scale.setScalar(body.displayRadius / (ring.userData.displayRadius as number));
       if (body.name === 'Earth') this.content.getObjectByName('solar-earth-marker')?.position.set(body.position.x, body.position.y, body.position.z);
     }
+  }
+
+  setSolarPlaying(playing: boolean, rate: number): void {
+    this.solarPlaybackRate = rate;
+    this.container.dataset.solarPlaybackRate = String(rate);
+    const requested = playing && this.currentView === 'solar' && !this.reducedMotion;
+    if (requested === this.solarPlaying) return;
+    if (requested) {
+      this.playbackEpochMs = solarEpochMs(this.currentSolarEpoch);
+      this.lastFrameAt = performance.now();
+      this.lastSolarReadoutAt = 0;
+      this.solarPlaying = true;
+      this.container.dataset.solarPlaying = 'true';
+    } else {
+      this.stopSolarPlayback(true);
+    }
+  }
+
+  private stopSolarPlayback(commit: boolean): void {
+    if (!this.solarPlaying) {
+      this.container.dataset.solarPlaying = 'false';
+      return;
+    }
+    this.solarPlaying = false;
+    this.container.dataset.solarPlaying = 'false';
+    if (!commit) return;
+    const epoch = solarEpochAtMs(this.playbackEpochMs);
+    this.applySolarEpoch(epoch);
+    this.callbacks.onSolarPlaybackFrame(epoch);
+    this.callbacks.onSolarPlaybackReadout(epoch);
+    this.callbacks.onSolarPlaybackCommit(epoch);
+  }
+
+  private advanceSolarPlayback(elapsedSeconds: number, now: number): void {
+    if (!this.solarPlaying || this.currentView !== 'solar') return;
+    this.playbackEpochMs = advanceSolarEpochMs(this.playbackEpochMs, elapsedSeconds, this.solarPlaybackRate);
+    const epoch = solarEpochAtMs(this.playbackEpochMs);
+    this.applySolarEpoch(epoch);
+    this.callbacks.onSolarPlaybackFrame(epoch);
+    if (now - this.lastSolarReadoutAt >= 100) {
+      this.callbacks.onSolarPlaybackReadout(epoch);
+      this.lastSolarReadoutAt = now;
+    }
+    if (this.playbackEpochMs >= solarEpochMs(SOLAR_MAX_EPOCH)) this.stopSolarPlayback(true);
   }
 
   private buildNeighbourhood(): void {
@@ -778,6 +998,12 @@ class WorldEngine {
 
   setView(view: ViewName, planet: PlanetRow | null, solarEpoch: string, issEpoch: string | null, moonEpoch: string | null, gaiaYearOffset: number, gaiaObserver: GaiaObserver): void {
     const instant = this.reducedMotion || !this.ready;
+    this.framingPristine = true;
+    this.stopSolarPlayback(false);
+    this.camera.clearViewOffset();
+    this.camera.far = 500;
+    this.camera.updateProjectionMatrix();
+    for (const key of ['safeFrame', 'fitRadius', 'fitDistance']) delete this.container.dataset[key];
     const previous = this.content;
     this.scene.remove(previous);
     if (instant || !previous.children.length) disposeGroup(previous);
@@ -819,24 +1045,20 @@ class WorldEngine {
     this.setSolarEpoch(solarEpoch);
     this.controls.autoRotate = view === 'atlas' && !this.reducedMotion;
     this.controls.autoRotateSpeed = 0.12;
-    this.controls.enableZoom = view !== 'planet' && view !== 'earth' && view !== 'lookback';
+    this.controls.enableZoom = view !== 'planet' && view !== 'lookback';
     this.controls.enableRotate = view !== 'lookback';
-    this.controls.minDistance = view === 'planet' ? 4.8 : view === 'earth' ? 7.8 : view === 'lookback' ? 42 : view === 'system' ? 12 : view === 'solar' ? 20 : 18;
-    this.controls.maxDistance = view === 'planet' ? 20 : view === 'earth' ? 7.8 : view === 'lookback' ? 42 : view === 'system' ? 58 : view === 'solar' ? 110 : 80;
+    this.controls.minDistance = view === 'planet' ? 4.8 : view === 'lookback' ? 42 : 5;
+    this.controls.maxDistance = view === 'planet' ? 20 : view === 'lookback' ? 42 : 80;
     let destination = new THREE.Vector3(0, 0.45, 7.8);
     const target = new THREE.Vector3(0, 0, 0);
     if (view === 'earth') this.buildEarth();
-    else if (view === 'solar') {
-      this.buildSolar();
-      destination = new THREE.Vector3(0, 34, 46);
-    } else if (view === 'neighbourhood') {
+    else if (view === 'solar') this.buildSolar();
+    else if (view === 'neighbourhood') {
       this.buildNeighbourhood();
       destination = new THREE.Vector3(0, 7, 44);
     } else if (view === 'atlas') this.buildAtlas();
-    else if (view === 'system' && planet) {
-      this.buildSystem(planet);
-      destination = new THREE.Vector3(0, 18, 33);
-    } else if (view === 'planet' && planet) {
+    else if (view === 'system' && planet) this.buildSystem(planet);
+    else if (view === 'planet' && planet) {
       this.buildPlanet(planet);
       destination = new THREE.Vector3(0, 0.45, this.planetDistance);
     } else if (view === 'lookback' && planet) {
@@ -844,14 +1066,17 @@ class WorldEngine {
       const geometry = lookBackGeometry(planet);
       if (geometry) destination = new THREE.Vector3(geometry.camera.x, geometry.camera.y, geometry.camera.z);
     }
-    if (instant) {
-      this.camera.position.copy(destination);
-      this.controls.target.copy(target);
-      this.transition = null;
-    } else {
-      this.transition = { started: performance.now(), from: this.camera.position.clone(), to: destination, targetFrom: this.controls.target.clone(), targetTo: target };
+    if (view !== 'neighbourhood' && view !== 'atlas') {
+      // Camera fitting is not physical atmospheric depth: never let legacy sky fog erase a fitted local place.
+      this.content.traverse((object) => {
+        if (!(object instanceof THREE.Mesh || object instanceof THREE.Points || object instanceof THREE.Line || object instanceof THREE.Sprite)) return;
+        const materials = Array.isArray(object.material) ? object.material : [object.material];
+        materials.forEach((material) => { material.fog = false; });
+      });
     }
-    this.controls.update();
+    this.syncFrameObservers();
+    if (view === 'earth' || view === 'solar' || (view === 'system' && planet)) this.fitCurrentView(instant);
+    else this.moveCamera(destination, target, instant);
     if (this.currentView === 'neighbourhood') this.updateGaiaVisibility();
   }
 
@@ -904,17 +1129,16 @@ class WorldEngine {
       for (const child of [...this.content.children]) system.add(child);
       this.content.add(system);
     }
-    // Small screens need a lower, bounded orrery. This transforms display geometry only, never archive vectors.
-    const mobile = this.container.clientWidth < 700;
-    const scale = mobile ? 0.8 : 1;
-    const offsetY = mobile ? -7.8 : 0;
+    // Responsive framing belongs to the camera; archive-derived display vectors remain unmodified.
+    const scale = 1;
+    const offsetY = 0;
     system.scale.setScalar(scale);
     system.position.set(0, offsetY, 0);
     this.container.dataset.systemDisplayScale = String(scale);
     this.container.dataset.systemDisplayOffsetY = String(offsetY);
     const circumbinary = this.container.dataset.systemArchitecture === 'circumbinary';
-    this.container.dataset.systemHostDisplay = [circumbinary ? -1.2 * scale : 0, offsetY, 0].join(',');
-    if (circumbinary) this.container.dataset.systemCompanionDisplay = [1.2 * scale, offsetY, 0].join(',');
+    this.container.dataset.systemHostDisplay = [circumbinary ? -1.2 : 0, 0, 0].join(',');
+    if (circumbinary) this.container.dataset.systemCompanionDisplay = '1.2,0,0';
     else delete this.container.dataset.systemCompanionDisplay;
   }
 
@@ -923,6 +1147,7 @@ class WorldEngine {
     const architecture = systemArchitecture(selected);
     const circumbinary = architecture.kind === 'circumbinary';
     const orbits = siblings.map((planet, index) => displayOrbit(planet, index));
+    this.systemFitRadius = Math.max(...orbits.map((orbit) => orbit.radius)) + 1;
     const selectedIndex = Math.max(0, siblings.findIndex((planet) => planet.pl_name === selected.pl_name));
     const selectedOrbit = orbits[selectedIndex];
     const starColor = generateWorld(selected).starColor;
@@ -1107,7 +1332,7 @@ class WorldEngine {
       if (atmosphere) atmosphere.position.x = centerX;
     }
     if (this.currentView === 'earth') {
-      const centerX = width < 700 ? 0 : 1.05;
+      const centerX = 0;
       const globe = this.content.getObjectByName('earth-globe');
       const atmosphere = this.content.getObjectByName('earth-atmosphere');
       const iss = this.content.getObjectByName('iss-expedition');
@@ -1119,19 +1344,29 @@ class WorldEngine {
       this.updateEarthDisplayScale();
     }
     if (this.currentView === 'system') this.updateSystemDisplay();
+    if (this.currentView === 'earth' || this.currentView === 'solar' || this.currentView === 'system') this.applySafeFrame(this.safeFrame());
     if (this.currentView === 'neighbourhood') this.updateGaiaVisibility();
   }
 
   private animate(): void {
     if (document.hidden) return;
     const now = performance.now();
+    const elapsedSeconds = Math.max(0, (now - this.lastFrameAt) / 1000);
+    this.lastFrameAt = now;
+    this.advanceSolarPlayback(elapsedSeconds, now);
     if (this.transition) {
-      const raw = Math.min(1, (now - this.transition.started) / 1700);
+      const raw = Math.min(1, (now - this.transition.started) / 1500);
       const progress = raw < 0.5 ? 4 * raw ** 3 : 1 - ((-2 * raw + 2) ** 3) / 2;
       this.camera.position.lerpVectors(this.transition.from, this.transition.to, progress);
       this.camera.position.y += Math.sin(progress * Math.PI) * Math.min(2.2, this.transition.from.distanceTo(this.transition.to) * 0.05);
       this.controls.target.lerpVectors(this.transition.targetFrom, this.transition.targetTo, progress);
-      if (raw >= 1) this.transition = null;
+      this.camera.lookAt(this.controls.target);
+      if (raw >= 1) {
+        this.transition = null;
+        this.controls.enabled = true;
+        this.container.dataset.cameraTransitioning = 'false';
+        this.gaiaVisibilityDirty = true;
+      }
     }
     this.departing = this.departing.filter((departing) => {
       const opacity = 1 - Math.min(1, (now - departing.started) / 850);
@@ -1145,8 +1380,17 @@ class WorldEngine {
       disposeGroup(departing.group);
       return false;
     });
-    const controlsChanged = this.controls.update();
+    let controlsChanged = false;
+    if (!this.transition) {
+      if (this.controls.enableDamping) this.controls.dampingFactor = dampingFactorForDelta(0.055, elapsedSeconds);
+      controlsChanged = this.controls.update(elapsedSeconds);
+    }
     if (this.currentView === 'neighbourhood' && (controlsChanged || this.gaiaVisibilityDirty)) this.updateGaiaVisibility();
+    if (now - this.lastDiagnosticAt >= 100) {
+      this.container.dataset.cameraPose = [this.camera.position.x, this.camera.position.y, this.camera.position.z, this.controls.target.x, this.controls.target.y, this.controls.target.z].join(',');
+      this.container.dataset.cameraTransitioning = String(this.transition !== null);
+      this.lastDiagnosticAt = now;
+    }
     this.renderer.render(this.scene, this.camera);
     this.frameCount += 1;
     if (now - this.frameWindowStart >= 2000) {
@@ -1195,8 +1439,13 @@ class WorldEngine {
   }
 
   dispose(): void {
+    this.stopSolarPlayback(false);
     this.renderer.setAnimationLoop(null);
     this.resizeObserver.disconnect();
+    this.frameObserver.disconnect();
+    document.removeEventListener('visibilitychange', this.resetFrameClock);
+    this.renderer.domElement.removeEventListener('pointerdown', this.beginInteraction, { capture: true });
+    this.renderer.domElement.removeEventListener('wheel', this.beginInteraction, { capture: true });
     this.controls.dispose();
     this.renderer.domElement.removeEventListener('webglcontextlost', this.contextLost);
     disposeGroup(this.content);
@@ -1221,6 +1470,9 @@ export default function Scene(props: SceneProps) {
         onSelect: (planet) => latest.current.onSelect(planet),
         onGaiaSelect: (star) => latest.current.onGaiaSelect(star),
         onCameraChange: (camera) => latest.current.onCameraChange(camera),
+        onSolarPlaybackFrame: (epoch) => latest.current.onSolarPlaybackFrame(epoch),
+        onSolarPlaybackReadout: (epoch) => latest.current.onSolarPlaybackReadout(epoch),
+        onSolarPlaybackCommit: (epoch) => latest.current.onSolarPlaybackCommit(epoch),
         onFailure: () => latest.current.onFailure(),
       }, props.reducedMotion, props.lowPower);
       engineRef.current.setView(props.view, props.planet, props.solarEpoch, props.issEpoch, props.moonEpoch, props.gaiaYearOffset, props.gaiaObserver);
@@ -1245,6 +1497,14 @@ export default function Scene(props: SceneProps) {
   useEffect(() => {
     engineRef.current?.setSolarEpoch(props.solarEpoch);
   }, [props.solarEpoch]);
+
+  useEffect(() => {
+    engineRef.current?.setSolarPlaying(props.solarPlaying, props.solarPlaybackRate);
+  }, [props.solarPlaying, props.solarPlaybackRate]);
+
+  useEffect(() => {
+    if (props.fitRequest > 0) engineRef.current?.fitCurrentView();
+  }, [props.fitRequest]);
 
   useEffect(() => {
     engineRef.current?.setIssEpoch(props.issEpoch);

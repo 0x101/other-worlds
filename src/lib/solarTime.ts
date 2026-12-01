@@ -1,8 +1,7 @@
 export const DEFAULT_SOLAR_EPOCH = '2026-11-26T00:00:00.000Z';
 export const SOLAR_MIN_EPOCH = '2000-01-01T00:00:00.000Z';
 export const SOLAR_MAX_EPOCH = '2100-01-01T00:00:00.000Z';
-export const SOLAR_PLAYBACK_STEP_DAYS = 0.25;
-export const SOLAR_PLAYBACK_INTERVAL_MS = 250;
+export const SOLAR_PLAYBACK_RATES = [0.25, 1, 7, 30, 365] as const;
 
 const DAY_MS = 86_400_000;
 const MIN_MS = Date.parse(SOLAR_MIN_EPOCH);
@@ -29,10 +28,27 @@ export function normalizeSolarEpoch(value: string | null | undefined): string {
   }
 }
 
+/** Advance the authoritative render-clock epoch without React, URL, or wall-clock quantisation. */
+export function advanceSolarEpochMs(epochMs: number, elapsedSeconds: number, daysPerSecond: number): number {
+  if (!Number.isFinite(epochMs) || epochMs < MIN_MS || epochMs > MAX_MS) throw new Error('Playback epoch is outside the declared Solar model window.');
+  if (!Number.isFinite(elapsedSeconds) || elapsedSeconds < 0) throw new Error('Playback elapsed time must be nonnegative and finite.');
+  if (!Number.isFinite(daysPerSecond) || daysPerSecond <= 0) throw new Error('Playback rate must be positive and finite.');
+  return Math.max(MIN_MS, Math.min(MAX_MS, epochMs + elapsedSeconds * daysPerSecond * DAY_MS));
+}
+
+export function solarEpochAtMs(epochMs: number): string {
+  if (!Number.isFinite(epochMs)) throw new Error('Solar epoch milliseconds must be finite.');
+  return new Date(Math.max(MIN_MS, Math.min(MAX_MS, Math.round(epochMs)))).toISOString();
+}
+
+export function formatSolarPlaybackRate(daysPerSecond: number): string {
+  if (!Number.isFinite(daysPerSecond) || daysPerSecond <= 0) throw new Error('Playback rate must be positive and finite.');
+  return `${daysPerSecond} ${daysPerSecond === 1 ? 'day' : 'days'} / second`;
+}
+
 export function shiftSolarEpoch(epoch: string, days: number): string {
   if (!Number.isFinite(days)) throw new Error('Solar epoch shift must be finite.');
-  const shifted = solarEpochMs(epoch) + Math.round(days * DAY_MS);
-  return new Date(Math.max(MIN_MS, Math.min(MAX_MS, shifted))).toISOString();
+  return solarEpochAtMs(solarEpochMs(epoch) + Math.round(days * DAY_MS));
 }
 
 export function solarEpochFromDate(date: string): string {

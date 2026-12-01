@@ -91,6 +91,76 @@ async function noOverflow(page, label) {
   check(`${label}: no page overflow`, dimensions.scrollWidth <= dimensions.width && dimensions.scrollHeight <= dimensions.height, dimensions);
 }
 
+async function framingSnapshot(page) {
+  return page.locator('.scene-canvas').evaluate((element) => {
+    const data = element.dataset;
+    const bounds = element.getBoundingClientRect();
+    const [left, top, right, bottom] = data.safeFrame.split(',').map(Number);
+    const pose = data.cameraPose.split(',').map(Number);
+    const x = (left + right) / 2;
+    const y = (top + bottom) / 2;
+    return {
+      width: bounds.width,
+      height: bounds.height,
+      fov: bounds.width < 700 ? 54 : 46,
+      frame: { left, top, right, bottom },
+      fitRadius: Number(data.fitRadius),
+      fitDistance: Number(data.fitDistance),
+      position: pose.slice(0, 3),
+      target: pose.slice(3, 6),
+      transitioning: data.cameraTransitioning,
+      centerHit: document.elementFromPoint(bounds.left + x, bounds.top + y)?.tagName ?? null,
+    };
+  });
+}
+
+function framingCamera(snapshot) {
+  const camera = new THREE.PerspectiveCamera(snapshot.fov, snapshot.width / snapshot.height, 0.1, Math.max(500, snapshot.fitDistance * 3.5));
+  const { left, top, right, bottom } = snapshot.frame;
+  camera.setViewOffset(snapshot.width, snapshot.height, snapshot.width / 2 - (left + right) / 2, snapshot.height / 2 - (top + bottom) / 2, snapshot.width, snapshot.height);
+  camera.position.fromArray(snapshot.position);
+  camera.lookAt(new THREE.Vector3().fromArray(snapshot.target));
+  camera.updateMatrixWorld();
+  return camera;
+}
+
+function projectedBounds(snapshot, points) {
+  const camera = framingCamera(snapshot);
+  const projected = points.map((point) => {
+    const ndc = point.project(camera);
+    return { x: (ndc.x + 1) * snapshot.width / 2, y: (1 - ndc.y) * snapshot.height / 2 };
+  });
+  return {
+    left: Math.min(...projected.map((point) => point.x)),
+    right: Math.max(...projected.map((point) => point.x)),
+    top: Math.min(...projected.map((point) => point.y)),
+    bottom: Math.max(...projected.map((point) => point.y)),
+  };
+}
+
+function projectedSphere(snapshot, radius) {
+  const points = [];
+  for (let latitude = 0; latitude <= 18; latitude += 1) {
+    const phi = latitude * Math.PI / 18;
+    for (let longitude = 0; longitude < 36; longitude += 1) {
+      const theta = longitude * Math.PI * 2 / 36;
+      points.push(new THREE.Vector3(radius * Math.sin(phi) * Math.cos(theta), radius * Math.cos(phi), radius * Math.sin(phi) * Math.sin(theta)));
+    }
+  }
+  return projectedBounds(snapshot, points);
+}
+
+function projectedOrbit(snapshot, radius) {
+  return projectedBounds(snapshot, Array.from({ length: 361 }, (_, index) => {
+    const angle = index * Math.PI / 180;
+    return new THREE.Vector3(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
+  }));
+}
+
+function insideFrame(bounds, frame, tolerance = 1) {
+  return bounds.left >= frame.left - tolerance && bounds.right <= frame.right + tolerance && bounds.top >= frame.top - tolerance && bounds.bottom <= frame.bottom + tolerance;
+}
+
 async function stopServer(child) {
   if (!child?.pid) return;
   const rootPid = child.pid;
@@ -138,9 +208,30 @@ try {
   const desktop = await browser.newContext({ viewport: { width: 1440, height: 960 }, deviceScaleFactor: 1, permissions: ['clipboard-read', 'clipboard-write'] });
   const page = await desktop.newPage();
   watch(page, 'desktop');
+  await page.addInitScript(() => {
+    window.__validationHistory = { replace: 0, push: 0 };
+    const replace = history.replaceState.bind(history);
+    const push = history.pushState.bind(history);
+    history.replaceState = (...args) => { window.__validationHistory.replace += 1; return replace(...args); };
+    history.pushState = (...args) => { window.__validationHistory.push += 1; return push(...args); };
+  });
   await page.goto(base, { waitUntil: 'networkidle' });
   await ready(page, 'earth');
   check('cold start opens Earth with a You Are Here frame', await page.locator('.earth-copy').isVisible() && await page.getByText(/You are here \/ Earth/i).isVisible());
+  const earthFraming = await framingSnapshot(page);
+  const earthBounds = projectedSphere(earthFraming, 2.055);
+  check('desktop Earth fits the actual globe inside its unobscured safe frame', insideFrame(earthBounds, earthFraming.frame) && earthFraming.centerHit === 'CANVAS', { ...earthFraming, globe: earthBounds });
+  const earthBeforeZoom = earthFraming.position;
+  await page.evaluate(() => { window.__earthFramingCanvas = document.querySelector('.scene-canvas canvas'); });
+  await page.mouse.move((earthFraming.frame.left + earthFraming.frame.right) / 2, (earthFraming.frame.top + earthFraming.frame.bottom) / 2);
+  await page.mouse.wheel(0, 360);
+  await page.waitForTimeout(400);
+  const earthZoomed = await framingSnapshot(page);
+  check('Earth wheel zoom leaves the fixed-distance lock without rebuilding the canvas', Math.hypot(...earthZoomed.position) > Math.hypot(...earthBeforeZoom) && await page.evaluate(() => window.__earthFramingCanvas === document.querySelector('.scene-canvas canvas')), { before: earthBeforeZoom, after: earthZoomed.position });
+  await page.getByRole('button', { name: 'Fit Earth' }).click();
+  await page.waitForTimeout(1800);
+  const earthFitted = await framingSnapshot(page);
+  check('Fit Earth restores the fitted whole-place pose after zoom', Math.abs(Math.hypot(...earthFitted.position) - earthFitted.fitDistance) < 0.001 && earthFitted.transitioning === 'false', earthFitted);
   await noOverflow(page, 'desktop Earth');
   await shot(page, 'desktop-earth');
   performance.earth = await page.evaluate(() => ({ ...window.__OTHER_WORLDS__, resources: performance.getEntriesByType('resource').length, transferBytes: performance.getEntriesByType('resource').reduce((sum, entry) => sum + (entry.transferSize || 0), 0) }));
@@ -218,9 +309,23 @@ try {
   check('Moon reset restores the reference epoch and disables redundant reset', await page.getByRole('button', { name: 'Reset to Moon reference epoch' }).isDisabled() && page.url().includes(`moon=${encodeURIComponent(moon.selection.defaultEpoch)}`));
   await page.getByRole('button', { name: 'Close Moon expedition' }).click();
   check('closing the Moon expedition removes its marker and URL state without leaving Earth', await page.locator('.moon-expedition').count() === 0 && !page.url().includes('moon=') && await page.evaluate(() => window.__OTHER_WORLDS__?.view === 'earth' && !document.querySelector('.scene-canvas')?.dataset.moonEpoch));
+  // The exact-link reload intentionally replaced the canvas; capture the current persistent canvas before departure.
+  await page.evaluate(() => { window.__moonValidationCanvas = document.querySelector('.scene-canvas canvas'); });
 
   await page.getByRole('button', { name: 'Leave Earth' }).click();
+  await page.waitForTimeout(300);
+  const liveDeparture = await framingSnapshot(page);
+  await page.mouse.move((liveDeparture.frame.left + liveDeparture.frame.right) / 2, (liveDeparture.frame.top + liveDeparture.frame.bottom) / 2);
+  await page.mouse.wheel(0, 360);
+  await page.waitForTimeout(250);
+  const interruptedDeparture = await framingSnapshot(page);
+  check('wheel input interrupts camera travel from the live pose on the same canvas', liveDeparture.transitioning === 'true' && interruptedDeparture.transitioning === 'false' && Math.hypot(...interruptedDeparture.position) < interruptedDeparture.fitDistance && await page.evaluate(() => window.__moonValidationCanvas === document.querySelector('.scene-canvas canvas')), { live: liveDeparture, interrupted: interruptedDeparture });
+  await page.getByRole('button', { name: 'Fit Solar System' }).click();
+  await page.waitForTimeout(1800);
   await ready(page, 'solar');
+  const solarFraming = await framingSnapshot(page);
+  const solarOuterOrbit = projectedOrbit(solarFraming, solarFraming.fitRadius - 1.2);
+  check('Solar Fit contains the complete outer display orbit inside the usable frame', insideFrame(solarOuterOrbit, solarFraming.frame) && solarFraming.centerHit === 'CANVAS' && Math.abs(Math.hypot(...solarFraming.position) - solarFraming.fitDistance) < 0.001, { ...solarFraming, orbit: solarOuterOrbit });
   check('Solar System opens eight modelled planets at the preserved explicit epoch', await page.locator('.solar-worlds li').count() === 8 && await page.locator('.solar-time time').getAttribute('datetime') === '2026-11-26T00:00:00.000Z');
   check('Solar System credits the pinned ephemeris rather than the exoplanet snapshot', await page.getByRole('link', { name: 'AE / 2.1.19' }).getAttribute('href') === 'https://github.com/cosinekitty/astronomy/tree/master/source/js');
   await noOverflow(page, 'desktop Solar System');
@@ -236,18 +341,55 @@ try {
     return window.__solarValidationCanvas === document.querySelector('.scene-canvas canvas') && Object.keys(before).every((key) => Math.abs(current.camera[key] - before[key]) < 0.000001);
   }, cameraBeforeEpoch));
 
-  const beforePlayback = await page.locator('.solar-time time').getAttribute('datetime');
+  const playbackRates = [0.25, 1, 7, 30, 365];
+  const playbackMeasurements = [];
+  const historyBeforePlayback = await page.evaluate(() => window.__validationHistory.replace);
   await page.getByRole('button', { name: 'Play model time' }).click();
-  await page.waitForFunction((start) => Date.parse(document.querySelector('.solar-time time').dateTime) >= Date.parse(start) + 43_200_000, beforePlayback, { timeout: 8000 });
-  check('playback advances explicit model time at the declared rate', await page.getByRole('button', { name: 'Pause model time' }).getAttribute('aria-pressed') === 'true' && await page.getByText('Model time playing · not a live clock.', { exact: true }).isVisible());
+  await page.waitForFunction(() => document.querySelector('.scene-canvas')?.dataset.solarPlaying === 'true');
+  for (const rate of playbackRates) {
+    await page.getByLabel('Model time speed').selectOption(String(rate));
+    await page.waitForFunction((expected) => {
+      const data = document.querySelector('.scene-canvas')?.dataset;
+      return data?.solarPlaying === 'true' && data.solarPlaybackRate === String(expected);
+    }, rate);
+    const sample = () => page.evaluate(() => ({
+      now: performance.now(),
+      epochMs: Date.parse(document.querySelector('.scene-canvas').dataset.solarEpoch),
+      readoutMs: Date.parse(document.querySelector('.solar-time time').dateTime),
+      replacements: window.__validationHistory.replace,
+    }));
+    const before = await sample();
+    await page.waitForTimeout(1200);
+    const after = await sample();
+    const elapsedSeconds = (after.now - before.now) / 1000;
+    const expectedDays = elapsedSeconds * rate;
+    const actualDays = (after.epochMs - before.epochMs) / 86_400_000;
+    const toleranceDays = Math.max(0.08, expectedDays * 0.12 + rate * 0.16);
+    const status = `Playing at ${rate} ${rate === 1 ? 'day' : 'days'} / second · not a live clock.`;
+    const measurement = { rate, elapsedSeconds, expectedDays, actualDays, toleranceDays, readoutLagMs: after.epochMs - after.readoutMs, replacements: after.replacements - historyBeforePlayback };
+    playbackMeasurements.push(measurement);
+    check(`elapsed-time Solar playback tracks ${rate} days/second without URL churn`, actualDays > 0 && Math.abs(actualDays - expectedDays) <= toleranceDays && after.replacements === historyBeforePlayback && await page.getByText(status, { exact: true }).isVisible() && await page.getByRole('button', { name: 'Pause model time' }).getAttribute('aria-pressed') === 'true', measurement);
+  }
   await shot(page, 'desktop-solar-time');
   await page.getByRole('button', { name: 'Pause model time' }).click();
+  await page.waitForFunction(() => {
+    const epoch = document.querySelector('.solar-time time')?.dateTime;
+    return document.querySelector('.scene-canvas')?.dataset.solarPlaying === 'false' && new URLSearchParams(location.search).get('epoch') === epoch;
+  });
   const pausedEpoch = await page.locator('.solar-time time').getAttribute('datetime');
+  const historyAfterPause = await page.evaluate(() => window.__validationHistory.replace);
   await page.waitForTimeout(650);
-  check('pause holds the selected epoch', await page.locator('.solar-time time').getAttribute('datetime') === pausedEpoch && await page.getByText('Paused · date choices select 00:00 UTC.', { exact: true }).isVisible());
+  check('pause commits exactly one stable precise epoch and matching exact link', historyAfterPause - historyBeforePlayback === 1 && new URL(page.url()).searchParams.get('epoch') === pausedEpoch && await page.locator('.solar-time time').getAttribute('datetime') === pausedEpoch && await page.locator('.scene-canvas').getAttribute('data-solar-epoch') === pausedEpoch && await page.getByText('Paused · date choices select 00:00 UTC.', { exact: true }).isVisible() && await page.evaluate(() => window.__solarValidationCanvas === document.querySelector('.scene-canvas canvas')), { pausedEpoch, historyBeforePlayback, historyAfterPause, playbackMeasurements });
+  const pausedSolarUrl = page.url();
+  await page.reload({ waitUntil: 'networkidle' });
+  await ready(page, 'solar');
+  check('paused playback exact link reload restores the precise epoch without autoplay', page.url() === pausedSolarUrl && await page.locator('.solar-time time').getAttribute('datetime') === pausedEpoch && await page.getByRole('button', { name: 'Play model time' }).getAttribute('aria-pressed') === 'false');
 
+  await page.getByRole('button', { name: 'Play model time' }).click();
+  await page.waitForFunction(() => document.querySelector('.scene-canvas')?.dataset.solarPlaying === 'true');
   await page.getByLabel('Choose UTC date').fill('2027-01-02');
-  await page.waitForFunction(() => document.querySelector('.scene-canvas')?.dataset.solarEpoch === '2027-01-02T00:00:00.000Z');
+  await page.waitForFunction(() => document.querySelector('.scene-canvas')?.dataset.solarEpoch === '2027-01-02T00:00:00.000Z' && document.querySelector('.scene-canvas')?.dataset.solarPlaying === 'false');
+  check('manual date selection cancels playback without recommitting a stale render-clock instant', await page.locator('.solar-time time').getAttribute('datetime') === '2027-01-02T00:00:00.000Z' && new URL(page.url()).searchParams.get('epoch') === '2027-01-02T00:00:00.000Z' && await page.getByRole('button', { name: 'Play model time' }).isVisible());
   const selectedSolarUrl = page.url();
   await page.reload({ waitUntil: 'networkidle' });
   await ready(page, 'solar');
@@ -640,6 +782,9 @@ try {
   check('atlas arrival selects the real Kepler-16 b circumbinary system', await page.evaluate(() => window.__OTHER_WORLDS__?.planet === 'Kepler-16 b') && page.url().includes('planet=Kepler-16+b') && page.url().includes('from=atlas'));
   const binaryArchitecture = await page.locator('.scene-canvas').evaluate((element) => ({ ...element.dataset }));
   check('Kepler-16 separates measured architecture and planet orbit from imagined companion geometry', binaryArchitecture.systemArchitecture === 'circumbinary' && binaryArchitecture.systemStarCount === '2' && binaryArchitecture.systemCircumbinary === 'true' && binaryArchitecture.systemCompanionGeometry === 'IMAGINED' && binaryArchitecture.systemSelectedOrbitBasis === 'MEASURED' && binaryArchitecture.systemSelectedOrbitAu === '0.7048' && binaryArchitecture.systemDisplayScale === '1' && binaryArchitecture.systemDisplayOffsetY === '0' && binaryArchitecture.systemHostDisplay === '-1.2,0,0' && binaryArchitecture.systemCompanionDisplay === '1.2,0,0' && await page.getByText('Two stars. Kepler-16 b orbits the binary.', { exact: true }).isVisible() && await page.getByText('Archive planet orbit · compressed radii · companion marker, separation & phases imagined', { exact: true }).isVisible(), binaryArchitecture);
+  const desktopSystemFraming = await framingSnapshot(page);
+  const desktopSystemOrbit = projectedOrbit(desktopSystemFraming, 3.8 + Math.log1p(0.7048) * 5);
+  check('desktop exoplanet Fit contains the whole archive-derived display orbit in the safe frame', insideFrame(desktopSystemOrbit, desktopSystemFraming.frame) && desktopSystemFraming.centerHit === 'CANVAS' && Math.abs(Math.hypot(...desktopSystemFraming.position) - desktopSystemFraming.fitDistance) < 0.001, { ...desktopSystemFraming, orbit: desktopSystemOrbit });
   await noOverflow(page, 'desktop circumbinary system');
   await shot(page, 'desktop-system-circumbinary');
   await page.evaluate(() => { window.__systemArchitectureCanvas = document.querySelector('.scene-canvas canvas'); });
@@ -658,11 +803,66 @@ try {
   check('generic multi-star circumbinary rows never expose an unbuilt companion', genericMultiStar.systemArchitecture === 'multi-star' && genericMultiStar.systemStarCount === '4' && genericMultiStar.systemCircumbinary === 'true' && genericMultiStar.systemCompanionGeometry === 'NONE' && genericMultiStar.systemHostDisplay === '0,0,0' && genericMultiStar.systemCompanionDisplay === undefined && await page.getByText('Archive reports 4 bound stars. Companion geometry is not reconstructed.', { exact: true }).isVisible(), genericMultiStar);
   await desktop.close();
 
+  const tall = await browser.newContext({ viewport: { width: 1160, height: 1348 }, deviceScaleFactor: 1 });
+  const tallPage = await tall.newPage();
+  watch(tallPage, 'tall-frame');
+  await tallPage.goto(base, { waitUntil: 'networkidle' });
+  await ready(tallPage, 'earth');
+  const tallEarthFraming = await framingSnapshot(tallPage);
+  const tallEarthBounds = projectedSphere(tallEarthFraming, 2.055);
+  check('owner tall-frame cold start keeps the actual Earth globe inside the usable viewport', insideFrame(tallEarthBounds, tallEarthFraming.frame) && tallEarthFraming.centerHit === 'CANVAS', { ...tallEarthFraming, globe: tallEarthBounds });
+  await noOverflow(tallPage, 'owner tall-frame Earth');
+  await shot(tallPage, 'tall-earth');
+  await tallPage.evaluate(() => { window.__tallFramingCanvas = document.querySelector('.scene-canvas canvas'); });
+  await tallPage.mouse.move((tallEarthFraming.frame.left + tallEarthFraming.frame.right) / 2, (tallEarthFraming.frame.top + tallEarthFraming.frame.bottom) / 2);
+  await tallPage.mouse.wheel(0, 360);
+  await tallPage.waitForTimeout(400);
+  const tallBeforeResize = await framingSnapshot(tallPage);
+  await tallPage.setViewportSize({ width: 1440, height: 960 });
+  await tallPage.waitForTimeout(300);
+  const tallAfterResize = await framingSnapshot(tallPage);
+  check('resize preserves an explored camera pose and canvas while updating only its safe projection', tallBeforeResize.position.every((value, index) => Math.abs(value - tallAfterResize.position[index]) < 0.000001) && tallBeforeResize.target.every((value, index) => Math.abs(value - tallAfterResize.target[index]) < 0.000001) && await tallPage.evaluate(() => window.__tallFramingCanvas === document.querySelector('.scene-canvas canvas')), { before: tallBeforeResize, after: tallAfterResize });
+  await tallPage.setViewportSize({ width: 1160, height: 1348 });
+  await tallPage.goto(`${base}/?view=solar`, { waitUntil: 'networkidle' });
+  await ready(tallPage, 'solar');
+  const tallSolarFraming = await framingSnapshot(tallPage);
+  const tallSolarOrbit = projectedOrbit(tallSolarFraming, tallSolarFraming.fitRadius - 1.2);
+  check('owner tall-frame Solar Fit contains the complete outer display orbit', insideFrame(tallSolarOrbit, tallSolarFraming.frame) && tallSolarFraming.centerHit === 'CANVAS', { ...tallSolarFraming, orbit: tallSolarOrbit });
+  await noOverflow(tallPage, 'owner tall-frame Solar System');
+  await shot(tallPage, 'tall-solar');
+  await tallPage.goto(`${base}/?planet=Kepler-16+b&view=system&from=atlas`, { waitUntil: 'networkidle' });
+  await ready(tallPage, 'system');
+  const tallSystemFraming = await framingSnapshot(tallPage);
+  const tallSystemOrbit = projectedOrbit(tallSystemFraming, 3.8 + Math.log1p(0.7048) * 5);
+  check('owner tall-frame exoplanet Fit contains the complete archive-derived display orbit', insideFrame(tallSystemOrbit, tallSystemFraming.frame) && await tallPage.locator('.scene-canvas').evaluate((element) => element.dataset.systemDisplayScale === '1' && element.dataset.systemDisplayOffsetY === '0'), { ...tallSystemFraming, orbit: tallSystemOrbit });
+  await noOverflow(tallPage, 'owner tall-frame circumbinary system');
+  await shot(tallPage, 'tall-system-circumbinary');
+  await tall.close();
+
   const mobile = await browser.newContext({ viewport: { width: 375, height: 812 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
   const phone = await mobile.newPage();
   watch(phone, 'mobile');
   await phone.goto(base, { waitUntil: 'networkidle' });
   await ready(phone, 'earth');
+  const mobileEarthFraming = await framingSnapshot(phone);
+  const mobileEarthBounds = projectedSphere(mobileEarthFraming, 2.055);
+  check('mobile Earth fits its actual globe inside the usable stage', insideFrame(mobileEarthBounds, mobileEarthFraming.frame) && mobileEarthFraming.centerHit === 'CANVAS', { ...mobileEarthFraming, globe: mobileEarthBounds });
+  await phone.evaluate(() => { window.__mobileFramingCanvas = document.querySelector('.scene-canvas canvas'); });
+  const touchX = (mobileEarthFraming.frame.left + mobileEarthFraming.frame.right) / 2;
+  const touchY = (mobileEarthFraming.frame.top + mobileEarthFraming.frame.bottom) / 2;
+  const touch = await mobile.newCDPSession(phone);
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: touchX - 25, y: touchY, id: 1 }, { x: touchX + 25, y: touchY, id: 2 }] });
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: touchX - 55, y: touchY, id: 1 }, { x: touchX + 55, y: touchY, id: 2 }] });
+  await phone.waitForTimeout(250);
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await touch.detach();
+  await phone.waitForTimeout(300);
+  const mobileEarthPinched = await framingSnapshot(phone);
+  check('mobile two-finger pinch changes Earth zoom continuously on the same canvas', Math.abs(Math.hypot(...mobileEarthPinched.position) - Math.hypot(...mobileEarthFraming.position)) > 0.05 && await phone.evaluate(() => window.__mobileFramingCanvas === document.querySelector('.scene-canvas canvas')), { before: mobileEarthFraming.position, after: mobileEarthPinched.position });
+  await phone.getByRole('button', { name: 'Fit Earth' }).click();
+  await phone.waitForTimeout(1800);
+  const mobileEarthFitted = await framingSnapshot(phone);
+  check('mobile Fit Earth restores the whole globe with a 44px touch target', Math.abs(Math.hypot(...mobileEarthFitted.position) - mobileEarthFitted.fitDistance) < 0.001 && mobileEarthFitted.transitioning === 'false' && await phone.getByRole('button', { name: 'Fit Earth' }).evaluate((element) => element.getBoundingClientRect().height >= 44), mobileEarthFitted);
   await noOverflow(phone, 'mobile Earth');
   check('mobile opens on Earth with its primary departure action', await phone.getByRole('button', { name: 'Leave Earth' }).isVisible());
   await shot(phone, 'mobile-earth');
@@ -724,6 +924,9 @@ try {
   check('mobile Moon closes cleanly before leaving Earth', await phone.locator('.moon-expedition').count() === 0 && !phone.url().includes('moon='));
   await phone.getByRole('button', { name: 'Leave Earth' }).click();
   await ready(phone, 'solar');
+  const mobileSolarFraming = await framingSnapshot(phone);
+  const mobileSolarOrbit = projectedOrbit(mobileSolarFraming, mobileSolarFraming.fitRadius - 1.2);
+  check('mobile Solar Fit contains the complete outer display orbit in its safe stage', insideFrame(mobileSolarOrbit, mobileSolarFraming.frame) && mobileSolarFraming.centerHit === 'CANVAS', { ...mobileSolarFraming, orbit: mobileSolarOrbit });
   await noOverflow(phone, 'mobile Solar System');
   await phone.getByRole('button', { name: 'Next day', exact: true }).click();
   await phone.waitForFunction(() => document.querySelector('.scene-canvas')?.dataset.solarEpoch === '2026-11-27T00:00:00.000Z');
@@ -891,27 +1094,13 @@ try {
       offsetY: Number(scene.dataset.systemDisplayOffsetY),
       host: scene.dataset.systemHostDisplay,
       companion: scene.dataset.systemCompanionDisplay,
-      camera: { ...window.__OTHER_WORLDS__.camera },
     };
   });
-  const mobileProjectionCamera = new THREE.PerspectiveCamera(54, 375 / 812, 0.1, 500);
-  mobileProjectionCamera.position.set(0, 18, 33);
-  mobileProjectionCamera.lookAt(0, 0, 0);
-  mobileProjectionCamera.updateMatrixWorld();
-  const mobileOrbitRadius = (3.8 + Math.log1p(0.7048) * 5) * mobileSystemGeometry.scale;
-  const mobileOrbitPoints = Array.from({ length: 361 }, (_, index) => {
-    const angle = index * Math.PI / 180;
-    const point = new THREE.Vector3(Math.cos(angle) * mobileOrbitRadius, mobileSystemGeometry.offsetY, Math.sin(angle) * mobileOrbitRadius).project(mobileProjectionCamera);
-    return { x: (point.x + 1) * 375 / 2, y: (1 - point.y) * 812 / 2 };
-  });
-  const mobileOrbitBounds = {
-    left: Math.min(...mobileOrbitPoints.map((point) => point.x)),
-    right: Math.max(...mobileOrbitPoints.map((point) => point.x)),
-    top: Math.min(...mobileOrbitPoints.map((point) => point.y)),
-    bottom: Math.max(...mobileOrbitPoints.map((point) => point.y)),
-  };
-  const mobileProjectionDetails = { ...mobileSystemGeometry, orbit: mobileOrbitBounds };
-  check('mobile system display clears the facts, planet selector, and supplemental fingerprint using measured projection bounds', mobileSystemGeometry.scale === 0.8 && mobileSystemGeometry.offsetY === -7.8 && mobileSystemGeometry.host === '-0.96,-7.8,0' && mobileSystemGeometry.companion === '0.96,-7.8,0' && Math.abs(mobileSystemGeometry.camera.y - 18) < 0.000001 && Math.abs(mobileSystemGeometry.camera.z - 33) < 0.000001 && mobileOrbitBounds.top >= mobileSystemGeometry.facts.bottom + 16 && mobileOrbitBounds.bottom <= mobileSystemGeometry.rail.top - 16 && mobileSystemGeometry.fingerprint.left >= mobileOrbitBounds.right + 4, mobileProjectionDetails);
+  const mobileSystemFraming = await framingSnapshot(phone);
+  const mobileOrbitRadius = 3.8 + Math.log1p(0.7048) * 5;
+  const mobileOrbitBounds = projectedOrbit(mobileSystemFraming, mobileOrbitRadius);
+  const mobileProjectionDetails = { ...mobileSystemGeometry, framing: mobileSystemFraming, orbit: mobileOrbitBounds };
+  check('mobile camera fitting clears facts, planet selector, and fingerprint without transforming archive display geometry', mobileSystemGeometry.scale === 1 && mobileSystemGeometry.offsetY === 0 && mobileSystemGeometry.host === '-1.2,0,0' && mobileSystemGeometry.companion === '1.2,0,0' && insideFrame(mobileOrbitBounds, mobileSystemFraming.frame) && mobileSystemFraming.centerHit === 'CANVAS' && mobileOrbitBounds.top >= mobileSystemGeometry.facts.bottom + 12 && mobileOrbitBounds.bottom <= mobileSystemGeometry.rail.top - 12 && mobileSystemGeometry.fingerprint.left >= mobileOrbitBounds.right + 4, mobileProjectionDetails);
   check('mobile planet selector and approach action retain an intentional gap and 44px targets', mobileSystemGeometry.rail.bottom + 8 <= mobileSystemGeometry.approach.top && mobileSystemGeometry.rail.height >= 44 && mobileSystemGeometry.approach.height >= 44, mobileProjectionDetails);
   await shot(phone, 'mobile-system-circumbinary');
   performance.mobileCircumbinarySystem = await phone.evaluate(() => ({ ...window.__OTHER_WORLDS__ }));
@@ -954,6 +1143,9 @@ try {
   await ready(quiet, 'solar');
   check('reduced-motion disables the journey transition', await quiet.locator('.journey-wipe').evaluate((element) => getComputedStyle(element).display === 'none'));
   check('reduced-motion replaces automatic playback with an explicit explanation', await quiet.getByRole('button', { name: 'Play model time' }).count() === 0 && await quiet.getByText('Reduced motion · use explicit date steps.', { exact: true }).isVisible());
+  await quiet.getByRole('button', { name: 'Fit Solar System' }).click();
+  const quietFit = await framingSnapshot(quiet);
+  check('reduced-motion Fit is immediate and retains the complete outer orbit', quietFit.transitioning === 'false' && Math.abs(Math.hypot(...quietFit.position) - quietFit.fitDistance) < 0.001 && insideFrame(projectedOrbit(quietFit, quietFit.fitRadius - 1.2), quietFit.frame), quietFit);
   await quiet.getByRole('button', { name: 'Next day', exact: true }).click();
   await quiet.waitForFunction(() => document.querySelector('.scene-canvas')?.dataset.solarEpoch === '2026-11-27T00:00:00.000Z');
   check('reduced-motion retains deterministic manual epoch stepping', await quiet.locator('.solar-time time').getAttribute('datetime') === '2026-11-27T00:00:00.000Z' && await quiet.locator('.solar-time').evaluate((element) => getComputedStyle(element).animationName === 'none'));

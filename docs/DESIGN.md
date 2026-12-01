@@ -48,11 +48,12 @@ The same near-black green, warm paper, Instrument Serif, Manrope, and fine-line 
 
 ## Motion
 
-- View changes use a 1.7 s eased camera interpolation and a brief scene veil.
+- View changes use a 1.5 s elapsed-time eased camera interpolation and a brief scene veil. A new destination starts from the live camera/target pose, and direct manipulation interrupts travel without snapping to a stale endpoint. OrbitControls damping is compensated for actual frame elapsed time.
 - UI hover, focus, panel, and search transitions are short and interruptible; only transform and opacity are animated.
 - Atlas auto-rotation is slow and disabled for reduced motion. The close planet has no time-dependent texture rotation, so identical state reproduces the same world and camera.
+- Solar model time advances in the render loop at 0.25, 1, 7, 30, or 365 days per second. Elapsed time—not frame count—sets the authoritative epoch; readouts are throttled, and pause/end/navigation commits exact-link state rather than flooding history. Reduced motion retains explicit date/day steps without playback.
 - The ISS expedition has no automatic playback. Its previous/source/next controls are explicit historical-time steps in every motion preference; reduced motion removes panel animation without removing those controls.
-- `prefers-reduced-motion` removes CSS animation, scene auto-rotation, damping, and camera tweens. Destinations remain immediately usable.
+- `prefers-reduced-motion` removes CSS animation, scene auto-rotation, damping, and camera tweens. Destinations and **Fit place** remain immediately usable.
 - Mobile removes the planet-intro transform animation because it otherwise creates a containing block for fixed back navigation; a browser regression check covers this.
 
 ## Responsive and accessible behavior
@@ -60,7 +61,7 @@ The same near-black green, warm paper, Instrument Serif, Manrope, and fine-line 
 - Semantic HTML carries all names, values, controls, and evidence independently of WebGL.
 - Search and system sibling buttons are DOM alternatives to 3D picking.
 - The primary mobile action is at least 44 px high; filters remain horizontally scrollable inside their own dock rather than overflowing the page.
-- The phone system display applies one uniform `0.8` scale and a downward display-only translation to keep the orrery below the narrative and facts. A smaller separated orbital fingerprint, an intentional selector-to-approach gap, and 44 px sibling targets keep the composition legible without replacing the canvas or changing archive values. Browser checks independently project the orbit bounds and measure the actual DOM rectangles.
+- Earth, Solar System, and exoplanet systems fit their actual globe or outer display orbit into a safe frame measured from the live narrative/control rectangles. A perspective view offset moves the optical centre into that usable space; **Fit place** restores the whole subject, and Earth wheel/pinch zoom remains reversible. Exoplanet display geometry stays at scale `1` and offset `0`: narrow-screen fitting changes only the camera, never archive or schematic vectors. A separated orbital fingerprint, an intentional selector-to-approach gap, and 44 px sibling targets preserve legibility. Browser checks independently project globe/orbit bounds, exercise a real two-finger pinch, and measure DOM rectangles at desktop, phone, and the owner's 1160 × 1348 aspect ratio.
 - The open phone ISS instrument remains below the Earth narrative and above the composite-image credit. Its close, previous, next, and reset controls retain 44 px targets. A uniform `0.74` display scale on the phone's Earth/atmosphere/ISS objects keeps the marker inside the narrow frustum without changing physical values, object ratios, camera coordinates, or the ordinary closed-Earth composition.
 - Visible focus rings, Escape/backdrop/close-button dismissal, empty results, status announcements, and retryable errors are included.
 - The static fallback preserves selection, evidence, and sharing even when WebGL cannot initialize. Its circumbinary system retains the same architecture narration and accessible imagined companion, with a selected archive-orbit outline that remains legible against the still background.

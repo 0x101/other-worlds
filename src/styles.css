@@ -508,20 +508,26 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .gaia-inspector dl > div { padding: 6px 0; }
 }
 
-/* Selected Solar System epoch: one instrument, no renderer reset. */
+/* Selected Solar System epoch: render-clock playback, throttled readouts, exact commits. */
+.scene-fit { position: absolute; z-index: 18; top: calc(108px + env(safe-area-inset-top)); right: 3.1vw; display: inline-flex; align-items: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 0 13px; border: 1px solid var(--p-line); color: var(--text-muted); background: oklch(0.145 0.014 175 / .68); font-size: 10px; letter-spacing: .04em; backdrop-filter: blur(12px); }
+.scene-fit:hover, .scene-fit:focus-visible { color: var(--text); border-color: var(--p-muted); }
+.solar-course-compact { display: none; }
 .solar-time { position: absolute; z-index: 14; right: 3.1vw; bottom: calc(96px + env(safe-area-inset-bottom)); width: min(360px, 34vw); padding: 16px; border: 1px solid var(--p-line); background: oklch(0.145 0.014 175 / .82); backdrop-filter: blur(18px); }
 .solar-time-readout { display: grid; gap: 5px; }
-.solar-time-readout > span { color: var(--p-faint); font-size: 8px; letter-spacing: .16em; text-transform: uppercase; }
+.solar-time-readout > span { color: var(--text-muted); font-size: 8px; letter-spacing: .16em; text-transform: uppercase; }
 .solar-time-readout > time { color: var(--text); font-size: 12px; font-variant-numeric: tabular-nums; letter-spacing: .08em; }
 .solar-time-actions { display: flex; gap: 6px; margin-top: 12px; }
-.solar-time-actions .icon-button { width: 44px; height: 44px; }
+.solar-time-actions .icon-button { width: 44px; height: 44px; flex: 0 0 44px; }
 .solar-play { display: flex; flex: 1; align-items: center; justify-content: center; gap: 7px; min-width: 0; min-height: 44px; padding: 0 10px; border: 1px solid var(--line); color: var(--text); font-size: 11px; transition: background 160ms ease-out, border-color 160ms ease-out; }
 .solar-play:hover { background: oklch(0.3 0.02 160 / .55); border-color: var(--p-muted); }
 .solar-play[aria-pressed="true"] { border-color: var(--p-accent); color: var(--accent); }
-.solar-play small { margin-left: auto; color: var(--p-faint); font-size: 8px; white-space: nowrap; }
-.solar-date { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; margin-top: 10px; color: var(--text-muted); font-size: 9px; }
-.solar-date input { width: 100%; min-width: 0; min-height: 40px; padding: 0 9px; border: 1px solid var(--p-line); border-radius: 0; background: var(--p-ink); color: var(--text); font-size: 11px; font-variant-numeric: tabular-nums; }
-.solar-time-status { margin: 8px 0 0; color: var(--p-faint); font-size: 8px; line-height: 1.5; }
+.solar-play small { margin-left: auto; color: var(--text-muted); font-size: 8px; white-space: nowrap; }
+.solar-time-fields { display: grid; grid-template-columns: minmax(0, 1fr) 108px; align-items: end; gap: 8px; margin-top: 10px; }
+.solar-time-fields > :only-child { grid-column: 1 / -1; }
+.solar-date, .solar-rate { display: grid; align-items: center; gap: 5px; margin: 0; color: var(--text-muted); font-size: 8px; }
+.solar-date input, .solar-rate select { width: 100%; min-width: 0; min-height: 40px; padding: 0 8px; border: 1px solid var(--p-line); border-radius: 0; background: var(--p-ink); color: var(--text); font-size: 10px; font-variant-numeric: tabular-nums; }
+.solar-rate select { cursor: pointer; }
+.solar-time-status { margin: 8px 0 0; color: var(--text-muted); font-size: 9px; line-height: 1.5; }
 .view-solar .solar-worlds { left: 3.2vw; max-width: calc(100vw - 500px); overflow-x: auto; transform: none; scrollbar-width: none; }
 
 @media (max-width: 900px) {
@@ -532,19 +538,32 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 }
 
 @media (max-width: 640px) {
+  .scene-fit { top: calc(84px + env(safe-area-inset-top)); right: 16px; padding: 0 11px; }
   .view-solar .expedition-copy { top: 11%; }
-  .view-solar .expedition-copy .back-button { margin-bottom: 8px; }
-  .view-solar .expedition-copy h1 { margin: 10px 0 12px; font-size: 50px; }
-  .view-solar .expedition-copy > p { font-size: 12px; }
-  .view-solar .expedition-actions { margin-top: 12px; }
+  .view-solar .expedition-copy .back-button { max-width: 150px; margin-bottom: 6px; }
+  .view-solar .expedition-copy h1 { margin: 8px 0 10px; font-size: 48px; }
+  .view-solar .expedition-copy > p { font-size: 12px; line-height: 1.5; }
+  .view-solar .expedition-copy .expedition-actions { position: absolute; top: 0; right: 0; width: auto; margin: 0; }
+  .view-solar .expedition-copy .primary-button { min-height: 44px; padding: 0 12px; gap: 8px; font-size: 11px; }
+  .solar-course-full { display: none; }
+  .solar-course-compact { display: inline; }
+  .view-solar .scene-fit, .view-system .scene-fit { top: calc(174px + env(safe-area-inset-top)); width: 44px; padding: 0; justify-content: center; }
+  .view-solar .scene-fit span, .view-system .scene-fit span { display: none; }
+  .view-earth .scene-vignette, .view-solar .scene-vignette, .view-system .scene-vignette { background: linear-gradient(180deg, oklch(0.145 0.014 175 / .48) 0%, transparent 15%), linear-gradient(0deg, oklch(0.145 0.014 175 / .82) 0%, transparent 10%); }
+  .earth-copy .expedition-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; margin-top: 16px; }
+  .earth-copy .expedition-actions .primary-button, .earth-copy .expedition-actions > :last-child { grid-column: 1 / -1; }
+  .earth-copy .expedition-actions .text-button { padding: 0 6px; }
+  .view-system .world-intro .experience-nav { position: absolute; top: 0; right: 0; margin: 0; }
+  .view-system .world-intro .experience-nav button { min-height: 40px; padding: 0 10px; font-size: 9px; }
   .solar-time { left: 16px; right: 16px; bottom: calc(164px + env(safe-area-inset-bottom)); width: auto; padding: 10px 12px; }
   .solar-time-readout { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .solar-time-readout > span { font-size: 7px; }
   .solar-time-readout > time { font-size: 10px; text-align: right; }
   .solar-time-actions { margin-top: 8px; }
-  .solar-date { margin-top: 7px; font-size: 8px; }
-  .solar-date input { min-height: 40px; }
-  .solar-time-status { margin-top: 5px; font-size: 7px; }
+  .solar-time-fields { grid-template-columns: minmax(0, 1fr) 98px; margin-top: 7px; }
+  .solar-date, .solar-rate { font-size: 8px; }
+  .solar-date input, .solar-rate select { min-height: 40px; }
+  .solar-time-status { margin-top: 5px; font-size: 8px; }
   .view-solar .solar-worlds { left: 16px; right: 16px; max-width: none; }
 }
 
