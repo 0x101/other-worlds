@@ -7,7 +7,8 @@ describe('object inspection identity and truth labels', () => {
   it('distinguishes Solar model geometry and home without implying physical camera altitude', () => {
     expect(solarInspection('Earth', 0.987654).detail).toBe('You are here · 0.988 au heliocentric · derived selected-epoch model');
     expect(solarInspection('Sun', null).detail).toBe('Our star · Solar model origin');
-    expect(solarInspection('Mars', 1.52).actionable).toBe(false);
+    expect(solarInspection('Sun', null).actionable).toBe(false);
+    expect(solarInspection('Mars', 1.52).actionable).toBe(true);
   });
 
   it('keeps archive planets and independent NASA hosts selectable with concise context', () => {

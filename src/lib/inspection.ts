@@ -27,7 +27,7 @@ export function solarInspection(name: string, heliocentricAu: number | null): Ob
     detail: isSun
       ? 'Our star · Solar model origin'
       : [isEarth ? 'You are here' : 'Planet', distance, 'derived selected-epoch model'].filter(Boolean).join(' · '),
-    actionable: false,
+    actionable: !isSun,
   };
 }
 

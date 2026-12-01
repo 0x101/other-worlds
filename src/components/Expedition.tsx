@@ -16,6 +16,7 @@ interface ExpeditionProps {
   planet: PlanetRow | null;
   gaiaStar: GaiaStar | null;
   solarEpoch: string;
+  solarApproach: string | null;
   issEpoch: string | null;
   moonEpoch: string | null;
   gaiaYearOffset: number;
@@ -27,6 +28,7 @@ interface ExpeditionProps {
   onView: (view: ViewName) => void;
   onSelect: (planet: PlanetRow) => void;
   onGaiaSelect: (star: GaiaStar | null) => void;
+  onSolarApproach: (body: string | null) => void;
   onSolarEpoch: (epoch: string) => void;
   onIssEpoch: (epoch: string | null) => void;
   onMoonEpoch: (epoch: string | null) => void;
@@ -46,7 +48,7 @@ function Context({ view, gaiaObserver = 'sun' }: { view: ViewName; gaiaObserver?
   );
 }
 
-export default function Expedition({ catalogue, view, planet, gaiaStar, solarEpoch, issEpoch, moonEpoch, gaiaYearOffset, gaiaObserver, solarPlaying, solarPlaybackRate, reducedMotion, staticMode, onView, onSelect, onGaiaSelect, onSolarEpoch, onIssEpoch, onMoonEpoch, onGaiaYearOffset, onGaiaObserver, onSolarPlayingChange, onSolarPlaybackRateChange }: ExpeditionProps) {
+export default function Expedition({ catalogue, view, planet, gaiaStar, solarEpoch, solarApproach, issEpoch, moonEpoch, gaiaYearOffset, gaiaObserver, solarPlaying, solarPlaybackRate, reducedMotion, staticMode, onView, onSelect, onGaiaSelect, onSolarApproach, onSolarEpoch, onIssEpoch, onMoonEpoch, onGaiaYearOffset, onGaiaObserver, onSolarPlayingChange, onSolarPlaybackRateChange }: ExpeditionProps) {
   const [gaiaMethodOpen, setGaiaMethodOpen] = useState(false);
   useEffect(() => setGaiaMethodOpen(false), [view]);
   if (view === 'earth') {
@@ -89,10 +91,26 @@ export default function Expedition({ catalogue, view, planet, gaiaStar, solarEpo
           </div>
         </section>
         <SolarTimeControls epoch={solarEpoch} playing={solarPlaying} rate={solarPlaybackRate} reducedMotion={reducedMotion} staticMode={staticMode} onEpoch={onSolarEpoch} onPlayingChange={onSolarPlayingChange} onRateChange={onSolarPlaybackRateChange} />
-        <ol className="solar-worlds" aria-label="Planets in the selected-epoch Solar System model">
-          {bodies.map((body) => <li key={body.name} className={body.name === 'Earth' ? 'is-earth' : ''} tabIndex={0} data-solar-body={body.name} aria-label={`${body.name}. ${body.name === 'Earth' ? 'You are here. ' : ''}${body.heliocentricAu.toFixed(3)} au from the Sun. Derived selected-epoch model.`}><i style={{ background: body.color }} />{body.name}{body.name === 'Earth' && <span>You are here</span>}</li>)}
+        <ol className="solar-worlds" aria-label="Planets in the selected-epoch Solar System model; activate one to approach">
+          {bodies.map((body) => <li
+            key={body.name}
+            className={`${body.name === 'Earth' ? 'is-earth' : ''}${solarApproach === body.name ? ' is-approached' : ''}`}
+            tabIndex={0}
+            role="button"
+            aria-pressed={solarApproach === body.name}
+            data-solar-body={body.name}
+            aria-label={`${body.name}. ${body.name === 'Earth' ? 'You are here. ' : ''}${body.heliocentricAu.toFixed(3)} au from the Sun. Derived selected-epoch model. Activate to approach.`}
+            onClick={() => onSolarApproach(body.name)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                onSolarApproach(body.name);
+              }
+            }}
+          ><i style={{ background: body.color }} />{body.name}{body.name === 'Earth' && <span>You are here</span>}</li>)}
         </ol>
-        <div className="expedition-disclosure">Derived geometric heliocentric EQJ/J2000 au → ECL/J2000 display · no light-time or aberration correction · rings are guides</div>
+        {solarApproach && <button className="scene-return" onClick={() => onSolarApproach(null)}><ArrowLeft size={15} />Return to whole Solar System<span className="sr-only"> from {solarApproach}</span></button>}
+        <div className="expedition-disclosure">Derived geometric heliocentric EQJ/J2000 au → ECL/J2000 display · no light-time or aberration correction · rings are guides · approach preserves this model</div>
         <Context view={view} />
       </>
     );

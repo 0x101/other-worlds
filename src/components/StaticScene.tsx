@@ -6,12 +6,14 @@ import { BARNARD_SOURCE_ID, formatGaiaTime, gaiaDisplayColour, gaiaObserverViewA
 import { formatSolarEpoch } from '../lib/solarTime';
 import { formatIssEpoch, issStateAt, issTraceAt } from '../lib/iss';
 import { formatMoonEpoch, moonStateAt, moonTraceAt } from '../lib/moon';
+import { systemHomeGeometry } from '../lib/wayfinding';
 
 interface StaticSceneProps {
   catalogue: Catalogue;
   view: ViewName;
   planet: PlanetRow | null;
   solarEpoch: string;
+  solarApproach: string | null;
   issEpoch: string | null;
   moonEpoch: string | null;
   gaiaYearOffset: number;
@@ -20,7 +22,7 @@ interface StaticSceneProps {
   onGaiaSelect: (star: GaiaStar) => void;
 }
 
-export default function StaticScene({ catalogue, view, planet, solarEpoch, issEpoch, moonEpoch, gaiaYearOffset, gaiaObserver, onSelect, onGaiaSelect }: StaticSceneProps) {
+export default function StaticScene({ catalogue, view, planet, solarEpoch, solarApproach, issEpoch, moonEpoch, gaiaYearOffset, gaiaObserver, onSelect, onGaiaSelect }: StaticSceneProps) {
   const iss = view === 'earth' && issEpoch ? { state: issStateAt(issEpoch), trace: issTraceAt(issEpoch) } : null;
   const moon = view === 'earth' && moonEpoch ? { state: moonStateAt(moonEpoch), trace: moonTraceAt(moonEpoch) } : null;
   if (view === 'earth') {
@@ -59,11 +61,22 @@ export default function StaticScene({ catalogue, view, planet, solarEpoch, issEp
   }
 
   if (view === 'solar') {
+    const bodies = solarDisplayBodies(solarEpoch);
+    const approached = solarApproach ? bodies.find((body) => body.name === solarApproach) : undefined;
+    if (approached) {
+      return (
+        <div className="static-scene static-solar static-solar-approach" data-testid="static-scene" data-solar-approach={approached.name} data-eqj-au={approached.eqjAu.join(',')} data-ecl-au={approached.eclipticAu.join(',')}>
+          <div className="static-solar-close-orbit" aria-hidden="true" />
+          <span className="static-solar-close-body" style={{ background: approached.color, boxShadow: `0 0 70px ${approached.color}44` }} role="img" aria-label={`Still close-study marker for ${approached.name}; ${approached.heliocentricAu.toFixed(3)} au from the Sun at ${formatSolarEpoch(solarEpoch)}; enlarged schematic body, not an observed surface`} />
+          <span className="static-solar-close-caption">{approached.name} / selected-epoch still<br />{approached.heliocentricAu.toFixed(3)} au heliocentric · enlarged schematic marker</span>
+        </div>
+      );
+    }
     return (
       <div className="static-scene static-solar" data-testid="static-scene">
         <svg viewBox="-32 -32 64 64" role="img" aria-label={`Still heliocentric model of eight planets at ${formatSolarEpoch(solarEpoch)}; distances compressed and bodies enlarged`}>
           <circle cx="0" cy="0" r="1.1" fill="#e7c28d" />
-          {solarDisplayBodies(solarEpoch).map((body) => (
+          {bodies.map((body) => (
             <g key={body.name} data-solar-body={body.name} data-eqj-au={body.eqjAu.join(',')} data-ecl-au={body.eclipticAu.join(',')}>
               <circle cx="0" cy="0" r={body.displayRadius} fill="none" stroke="#789087" strokeOpacity="0.12" strokeWidth="0.06" />
               <circle cx={body.position.x} cy={body.position.z} r={body.radius} fill={body.color}>
@@ -157,6 +170,11 @@ export default function StaticScene({ catalogue, view, planet, solarEpoch, issEp
     const siblings = catalogue.systems.get(planet.hostname) ?? [planet];
     const architecture = systemArchitecture(planet);
     const circumbinary = architecture.kind === 'circumbinary';
+    const home = systemHomeGeometry(planet);
+    const projectedHomeLength = home.status === 'ready' ? Math.hypot(home.direction.x, home.direction.z) : 0;
+    const homePoint = home.status === 'ready' && projectedHomeLength > 1e-9
+      ? { x: home.direction.x / projectedHomeLength * 24, y: home.direction.z / projectedHomeLength * 24 }
+      : null;
     return (
       <div
         className="static-scene static-system"
@@ -164,7 +182,18 @@ export default function StaticScene({ catalogue, view, planet, solarEpoch, issEp
         data-system-architecture={architecture.kind}
         data-system-star-count={architecture.starCount ?? undefined}
         data-companion-geometry={circumbinary ? 'IMAGINED' : 'NONE'}
+        data-system-home-status={home.status}
+        data-system-home-direction={home.status === 'ready' ? [home.direction.x, home.direction.y, home.direction.z].join(',') : undefined}
+        data-system-home-distance-pc={home.status === 'ready' ? home.distancePc : undefined}
       >
+        {homePoint && (
+          <svg className="static-system-home-direction" viewBox="-32 -32 64 64" aria-hidden="true" data-system-home-marker data-display-position={[homePoint.x, homePoint.y].join(',')}>
+            <line x1="0" y1="0" x2={homePoint.x} y2={homePoint.y} stroke="#c3b18e" strokeOpacity="0.25" strokeWidth="0.08" strokeDasharray="0.5 0.7" />
+            <circle cx={homePoint.x} cy={homePoint.y} r="0.75" fill="#e5c49a" />
+            <circle cx={homePoint.x} cy={homePoint.y} r="1.5" fill="none" stroke="#dac39e" strokeOpacity="0.55" strokeWidth="0.08" />
+          </svg>
+        )}
+        <p className="static-system-home-note" role="note" data-system-home-note><strong>{home.label}</strong><span>{home.detail}</span></p>
         {circumbinary && <span className="static-binary-link" aria-hidden="true" />}
         <div className="static-star" style={{ background: generateWorld(planet).starColor }} />
         {circumbinary && <span className="static-companion-marker" role="img" aria-label="Illustrative companion-star marker; position, separation, and size are not measured" />}

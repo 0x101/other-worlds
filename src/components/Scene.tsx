@@ -12,6 +12,7 @@ import { moonStateAt, moonTraceAt } from '../lib/moon';
 import { SOLAR_MAX_EPOCH, advanceSolarEpochMs, solarEpochAtMs, solarEpochMs } from '../lib/solarTime';
 import { dampingFactorForDelta, fitPerspectiveDistance, perspectiveViewOffset, type FrameRect } from '../lib/framing';
 import { gaiaInspection, hostInspection, nearestPointInspection, placeInspectionTooltip, planetInspection, solarInspection, type InspectionRect, type ObjectInspection, type PointInspectionCandidate } from '../lib/inspection';
+import { displayRangeFeedback, placeDirectionCue, systemHomeGeometry } from '../lib/wayfinding';
 
 interface SceneProps {
   catalogue: Catalogue;
@@ -21,6 +22,7 @@ interface SceneProps {
   solarEpoch: string;
   solarPlaying: boolean;
   solarPlaybackRate: number;
+  solarApproach: string | null;
   fitRequest: number;
   issEpoch: string | null;
   moonEpoch: string | null;
@@ -30,6 +32,7 @@ interface SceneProps {
   lowPower: boolean;
   onSelect: (planet: PlanetRow) => void;
   onGaiaSelect: (star: GaiaStar) => void;
+  onSolarApproach: (body: string | null) => void;
   onCameraChange: (camera: CameraViewState) => void;
   onSolarPlaybackFrame: (epoch: string) => void;
   onSolarPlaybackReadout: (epoch: string) => void;
@@ -41,6 +44,7 @@ interface SceneProps {
 interface EngineCallbacks {
   onSelect: (planet: PlanetRow) => void;
   onGaiaSelect: (star: GaiaStar) => void;
+  onSolarApproach: (body: string | null) => void;
   onCameraChange: (camera: CameraViewState) => void;
   onSolarPlaybackFrame: (epoch: string) => void;
   onSolarPlaybackReadout: (epoch: string) => void;
@@ -251,6 +255,19 @@ interface HoverLayout {
   height: number;
 }
 
+interface CameraPose {
+  position: THREE.Vector3;
+  target: THREE.Vector3;
+  minDistance: number;
+  maxDistance: number;
+  far: number;
+}
+
+interface SolarApproachState {
+  body: string;
+  returnPose: CameraPose;
+}
+
 class WorldEngine {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
@@ -289,10 +306,16 @@ class WorldEngine {
   private hoverTarget: PickTarget | null = null;
   private hoverLayout: HoverLayout | null = null;
   private hoverLayoutDirty = true;
+  private homeCueLayout = '';
   private tooltip: HTMLDivElement;
   private tooltipLabel: HTMLElement;
   private tooltipDetail: HTMLElement;
   private hoverRing: THREE.Mesh;
+  private homeCue: HTMLDivElement;
+  private homeCueArrow: HTMLSpanElement;
+  private homeCueText: HTMLSpanElement;
+  private rangeCue: HTMLDivElement;
+  private rangeCueText: HTMLSpanElement;
   private renderFrame = 0;
   private raycastCount = 0;
   private hoverRaycastCount = 0;
@@ -300,6 +323,10 @@ class WorldEngine {
   private frameObserver: ResizeObserver;
   private planetDistance = 7.4;
   private systemFitRadius = 25;
+  private fitReferenceDistance = 7.8;
+  private lastRangeDistance: number | null = null;
+  private solarApproachState: SolarApproachState | null = null;
+  private systemCameraMemory: { hostname: string; pose: CameraPose } | null = null;
   private transition: { started: number; from: THREE.Vector3; to: THREE.Vector3; targetFrom: THREE.Vector3; targetTo: THREE.Vector3 } | null = null;
   private framingPristine = true;
   private ready = false;
@@ -334,7 +361,28 @@ class WorldEngine {
     this.tooltipLabel = document.createElement('strong');
     this.tooltipDetail = document.createElement('span');
     this.tooltip.append(this.tooltipLabel, this.tooltipDetail);
-    (container.parentElement ?? container).appendChild(this.tooltip);
+    const overlayParent = container.parentElement ?? container;
+    overlayParent.appendChild(this.tooltip);
+    this.homeCue = document.createElement('div');
+    this.homeCue.className = 'scene-home-cue';
+    this.homeCue.setAttribute('role', 'note');
+    this.homeCue.hidden = true;
+    this.homeCueArrow = document.createElement('span');
+    this.homeCueArrow.className = 'scene-home-arrow';
+    this.homeCueArrow.setAttribute('aria-hidden', 'true');
+    this.homeCueArrow.textContent = '→';
+    this.homeCueText = document.createElement('span');
+    this.homeCue.append(this.homeCueArrow, this.homeCueText);
+    this.rangeCue = document.createElement('div');
+    this.rangeCue.className = 'scene-range-cue';
+    this.rangeCue.setAttribute('role', 'note');
+    this.rangeCue.setAttribute('aria-label', 'Compressed camera range relative to the whole-place fit, not physical distance');
+    this.rangeCue.hidden = true;
+    const rangeLabel = document.createElement('small');
+    rangeLabel.textContent = 'DISPLAY MOVEMENT · NOT PHYSICAL ALTITUDE';
+    this.rangeCueText = document.createElement('span');
+    this.rangeCue.append(rangeLabel, this.rangeCueText);
+    overlayParent.append(this.homeCue, this.rangeCue);
     this.hoverRing = new THREE.Mesh(
       new THREE.RingGeometry(0.82, 1, 48),
       new THREE.MeshBasicMaterial({ color: 0xe5c49a, transparent: true, opacity: 0.9, depthTest: false, depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false }),
@@ -401,20 +449,28 @@ class WorldEngine {
     this.clearHover();
   };
 
+  private clearControlInertia(): void {
+    const livePosition = this.camera.position.clone();
+    const liveTarget = this.controls.target.clone();
+    const damping = this.controls.enableDamping;
+    const autoRotate = this.controls.autoRotate;
+    this.controls.enableDamping = false;
+    this.controls.autoRotate = false;
+    // OrbitControls converts a zero delta to a zero damping factor, so use one frame to clear its private deltas.
+    this.controls.update(1 / 60);
+    this.controls.enableDamping = damping;
+    this.controls.autoRotate = autoRotate;
+    this.camera.position.copy(livePosition);
+    this.controls.target.copy(liveTarget);
+    this.camera.lookAt(liveTarget);
+  }
+
   private moveCamera(destination: THREE.Vector3, target: THREE.Vector3, instant: boolean): void {
     this.controls.enabled = true;
     this.transition = null;
-    // Clear OrbitControls' private residual deltas without presenting their flushed pose as a jump.
     const livePosition = this.camera.position.clone();
     const liveTarget = this.controls.target.clone();
-    if (this.controls.enableDamping) {
-      this.controls.enableDamping = false;
-      this.controls.update(0);
-      this.controls.enableDamping = true;
-      this.camera.position.copy(livePosition);
-      this.controls.target.copy(liveTarget);
-      this.camera.lookAt(liveTarget);
-    }
+    this.clearControlInertia();
     if (instant) {
       this.camera.position.copy(destination);
       this.controls.target.copy(target);
@@ -439,15 +495,21 @@ class WorldEngine {
     const compact = width <= 640;
     const margin = compact ? 16 : 28;
     const containerBounds = this.container.getBoundingClientRect();
-    const box = (selector: string): DOMRect | null => {
+    const box = (selector: string, untransformed = false): DOMRect | null => {
       const element = this.container.parentElement?.querySelector(selector);
       if (!(element instanceof HTMLElement)) return null;
+      const parent = this.container.parentElement;
+      if (untransformed && parent && element.offsetParent === parent) {
+        // Entrance scale must not alter projection memory; use the narrative's stable layout box.
+        const parentBounds = parent.getBoundingClientRect();
+        return new DOMRect(parentBounds.left + element.offsetLeft - containerBounds.left, parentBounds.top + element.offsetTop - containerBounds.top, element.offsetWidth, element.offsetHeight);
+      }
       const rect = element.getBoundingClientRect();
       if (!rect.width || !rect.height) return null;
       return new DOMRect(rect.left - containerBounds.left, rect.top - containerBounds.top, rect.width, rect.height);
     };
     const header = box('.app-header');
-    const narrative = box(this.currentView === 'system' ? '.world-intro' : `.${this.currentView}-copy`);
+    const narrative = box(this.currentView === 'system' ? '.world-intro' : `.${this.currentView}-copy`, true);
     let left = margin;
     let right = width - margin;
     let top = Math.max(margin, (header?.bottom ?? 0) + 12);
@@ -457,7 +519,7 @@ class WorldEngine {
     const bottomSelectors = this.currentView === 'earth'
       ? ['.earth-credit', '.scene-context']
       : this.currentView === 'solar'
-        ? ['.solar-time', '.solar-worlds', '.scene-context']
+        ? ['.solar-time', '.solar-worlds', '.scene-context', '.scene-return']
         : ['.system-actions', '.sibling-rail'];
     for (const selector of bottomSelectors) {
       const rect = box(selector);
@@ -495,29 +557,106 @@ class WorldEngine {
     this.container.dataset.safeFrame = [frame.left, frame.top, frame.right, frame.bottom].join(',');
   }
 
+  private capturePose(): CameraPose {
+    // Spatial memory starts at the visible pose, with no hidden orbit delta left to contaminate the return.
+    this.clearControlInertia();
+    return {
+      position: this.camera.position.clone(),
+      target: this.controls.target.clone(),
+      minDistance: this.controls.minDistance,
+      maxDistance: this.controls.maxDistance,
+      far: this.camera.far,
+    };
+  }
+
+  private currentFitRadius(): number | null {
+    if (this.currentView === 'earth') return 2.2;
+    if (this.currentView === 'solar') return Math.max(...solarDisplayBodies(this.currentSolarEpoch).map((body) => body.displayRadius)) + 1.2;
+    if (this.currentView === 'system' && this.currentPlanet) return this.systemFitRadius;
+    return null;
+  }
+
+  private updateFitReference(frame: FrameRect): number {
+    const radius = this.currentFitRadius();
+    if (radius === null) throw new Error('The current view has no whole-place fit.');
+    const distance = fitPerspectiveDistance(radius, frame, this.container.clientWidth, this.container.clientHeight, this.camera.fov, this.currentView === 'earth' ? 0.82 : 0.88);
+    this.fitReferenceDistance = distance;
+    this.container.dataset.fitRadius = String(radius);
+    this.container.dataset.fitDistance = String(distance);
+    return distance;
+  }
+
   fitCurrentView(instant = this.reducedMotion): void {
     if (this.currentView !== 'earth' && this.currentView !== 'solar' && this.currentView !== 'system') return;
     if (this.currentView === 'system' && !this.currentPlanet) return;
     this.framingPristine = true;
-    const width = this.container.clientWidth;
-    const height = this.container.clientHeight;
-    const radius = this.currentView === 'earth'
-      ? 2.2
-      : this.currentView === 'solar'
-        ? Math.max(...solarDisplayBodies(this.currentSolarEpoch).map((body) => body.displayRadius)) + 1.2
-        : this.systemFitRadius;
     const frame = this.safeFrame();
     this.applySafeFrame(frame);
-    const distance = fitPerspectiveDistance(radius, frame, width, height, this.camera.fov, this.currentView === 'earth' ? 0.82 : 0.88);
+    const distance = this.updateFitReference(frame);
     const direction = new THREE.Vector3(0, this.currentView === 'earth' ? 0.06 : 0.62, 1).normalize();
     const destination = direction.multiplyScalar(distance);
     this.controls.minDistance = this.currentView === 'earth' ? 3.1 : this.currentView === 'solar' ? 8 : 5;
     this.controls.maxDistance = Math.max(42, distance * 2.4);
     this.camera.far = Math.max(500, distance * 3.5);
     this.camera.updateProjectionMatrix();
-    this.container.dataset.fitRadius = String(radius);
-    this.container.dataset.fitDistance = String(distance);
+    this.lastRangeDistance = null;
     this.moveCamera(destination, new THREE.Vector3(0, 0, 0), instant);
+  }
+
+  private syncSolarEarthLocator(): void {
+    const marker = this.content.getObjectByName('solar-earth-marker');
+    const visible = this.solarApproachState?.body !== 'Earth';
+    if (marker) marker.visible = visible;
+    this.container.dataset.solarEarthLocator = visible ? 'visible' : 'hidden-close-study';
+  }
+
+  setSolarApproach(body: string | null): void {
+    if (this.currentView !== 'solar') return;
+    if (!body) {
+      const approach = this.solarApproachState;
+      if (!approach) return;
+      this.solarApproachState = null;
+      this.syncSolarEarthLocator();
+      delete this.container.dataset.solarApproachBody;
+      const frame = this.safeFrame();
+      this.applySafeFrame(frame);
+      this.updateFitReference(frame);
+      this.controls.minDistance = approach.returnPose.minDistance;
+      this.controls.maxDistance = approach.returnPose.maxDistance;
+      this.camera.far = approach.returnPose.far;
+      this.camera.updateProjectionMatrix();
+      this.lastRangeDistance = null;
+      this.clearHover();
+      this.moveCamera(approach.returnPose.position, approach.returnPose.target, this.reducedMotion);
+      return;
+    }
+    if (body === 'Sun' || this.solarApproachState?.body === body) return;
+    const mesh = this.content.getObjectByName(`solar-${body.toLowerCase()}`);
+    if (!(mesh instanceof THREE.Mesh)) return;
+    this.stopSolarPlayback(true);
+    this.framingPristine = false;
+    const returnPose = this.solarApproachState?.returnPose ?? this.capturePose();
+    this.solarApproachState = { body, returnPose };
+    this.syncSolarEarthLocator();
+    this.container.dataset.solarApproachBody = body;
+    this.clearHover();
+    this.content.updateMatrixWorld(true);
+    const target = mesh.getWorldPosition(new THREE.Vector3());
+    mesh.geometry.computeBoundingSphere();
+    const radius = (mesh.geometry.boundingSphere?.radius ?? 0.4) * mesh.getWorldScale(new THREE.Vector3()).length() / Math.sqrt(3);
+    const frame = this.safeFrame();
+    this.applySafeFrame(frame);
+    this.updateFitReference(frame);
+    const approachDistance = fitPerspectiveDistance(radius, frame, this.container.clientWidth, this.container.clientHeight, this.camera.fov, 0.28);
+    const viewDirection = this.camera.position.clone().sub(this.controls.target);
+    if (viewDirection.lengthSq() < 1e-9) viewDirection.set(0, 0.4, 1);
+    const destination = target.clone().add(viewDirection.normalize().multiplyScalar(approachDistance));
+    this.controls.minDistance = Math.max(0.25, radius * 1.6);
+    this.controls.maxDistance = Math.max(returnPose.maxDistance, approachDistance * 2.4);
+    this.camera.far = Math.max(500, approachDistance * 4, target.length() + approachDistance * 2);
+    this.camera.updateProjectionMatrix();
+    this.lastRangeDistance = null;
+    this.moveCamera(destination, target, this.reducedMotion);
   }
 
   private contextLost = (event: Event) => {
@@ -627,6 +766,7 @@ class WorldEngine {
       this.clearHover();
       if (target?.inspection.planet) this.callbacks.onSelect(target.inspection.planet);
       else if (target?.inspection.gaiaStar) this.callbacks.onGaiaSelect(target.inspection.gaiaStar);
+      else if (target?.inspection.kind === 'solar' && target.inspection.actionable && this.currentView === 'solar') this.callbacks.onSolarApproach(target.inspection.label);
       return;
     }
     if (!this.hoverDirty || this.hoverSuppressed || !this.pointerInside || this.activePointers.size > 0) return;
@@ -705,9 +845,11 @@ class WorldEngine {
     return { left, top, right, bottom };
   }
 
-  private inspectionObstacles(): InspectionRect[] {
+  private inspectionObstacles(includeHome = false): InspectionRect[] {
     const containerBounds = this.container.getBoundingClientRect();
-    const selectors = ['.app-header', '.expedition-copy', '.world-intro', '.atlas-intro', '.search-dock', '.atlas-hint', '.earth-credit', '.scene-context', '.expedition-disclosure', '.solar-time', '.solar-worlds', '.system-actions', '.sibling-rail', '.system-fingerprint', '.gaia-time', '.gaia-inspector', '.scene-fit'];
+    const selectors = ['.app-header', '.expedition-copy', '.world-intro', '.atlas-intro', '.search-dock', '.atlas-hint', '.earth-credit', '.scene-context', '.expedition-disclosure', '.solar-time', '.solar-worlds', '.system-actions', '.sibling-rail', '.system-fingerprint', '.gaia-time', '.gaia-inspector', '.scene-fit', '.scene-return', '.scene-range-cue'];
+    // The home cue must avoid controls, not itself; only another object's tooltip treats it as an obstacle.
+    if (includeHome) selectors.push('.scene-home-cue');
     const obstacles: InspectionRect[] = [];
     this.container.parentElement?.querySelectorAll(selectors.join(',')).forEach((element) => {
       const rect = element.getBoundingClientRect();
@@ -745,7 +887,7 @@ class WorldEngine {
     this.hoverRing.visible = true;
     if (this.hoverLayoutDirty || !this.hoverLayout) {
       const tooltipBounds = this.tooltip.getBoundingClientRect();
-      this.hoverLayout = { frame: this.inspectionFrame(), obstacles: this.inspectionObstacles(), width: tooltipBounds.width, height: tooltipBounds.height };
+      this.hoverLayout = { frame: this.inspectionFrame(), obstacles: this.inspectionObstacles(true), width: tooltipBounds.width, height: tooltipBounds.height };
       this.hoverLayoutDirty = false;
     }
     const placement = placeInspectionTooltip({ x, y }, this.hoverLayout, this.hoverLayout.frame, this.hoverLayout.obstacles);
@@ -955,6 +1097,7 @@ class WorldEngine {
         this.content.add(marker);
       }
     }
+    this.syncSolarEarthLocator();
   }
 
   setSolarEpoch(epoch: string): void {
@@ -976,7 +1119,20 @@ class WorldEngine {
     this.container.dataset.solarBodyPositions = JSON.stringify(Object.fromEntries(bodies.map((body) => [body.name, [body.position.x, body.position.y, body.position.z]])));
     for (const body of bodies) {
       const mesh = this.content.getObjectByName(`solar-${body.name.toLowerCase()}`);
+      const followsApproach = this.solarApproachState?.body === body.name && mesh instanceof THREE.Mesh;
+      const previousPosition = followsApproach ? mesh.position.clone() : null;
       mesh?.position.set(body.position.x, body.position.y, body.position.z);
+      if (previousPosition && mesh) {
+        const delta = mesh.position.clone().sub(previousPosition);
+        this.camera.position.add(delta);
+        this.controls.target.add(delta);
+        if (this.transition) {
+          this.transition.from.add(delta);
+          this.transition.to.add(delta);
+          this.transition.targetFrom.add(delta);
+          this.transition.targetTo.add(delta);
+        }
+      }
       if (mesh?.userData.solarBody) mesh.userData.solarBody.heliocentricAu = body.heliocentricAu;
       const ring = this.content.getObjectByName(`solar-ring-${body.name.toLowerCase()}`);
       if (ring) ring.scale.setScalar(body.displayRadius / (ring.userData.displayRadius as number));
@@ -1269,6 +1425,135 @@ class WorldEngine {
     this.updateNeighbourhood();
   }
 
+  private clearWayfinding(): void {
+    this.homeCue.hidden = true;
+    this.rangeCue.hidden = true;
+    this.lastRangeDistance = null;
+    for (const key of ['homeCueState', 'homeCueTarget', 'homeDistanceAu', 'homeDistancePc', 'displayRangeRatio', 'cameraTravel']) delete this.container.dataset[key];
+  }
+
+  private updateWayfinding(): void {
+    this.updateWayfindingCue();
+    const layout = [this.homeCue.hidden, this.homeCue.dataset.state, this.homeCueArrow.hidden, this.homeCueText.textContent, this.homeCue.style.transform].join('|');
+    if (layout !== this.homeCueLayout) {
+      this.homeCueLayout = layout;
+      this.hoverLayoutDirty = true;
+    }
+  }
+
+  private updateWayfindingCue(): void {
+    if (this.currentView !== 'earth' && this.currentView !== 'solar' && this.currentView !== 'system') {
+      this.clearWayfinding();
+      return;
+    }
+    const frame = this.safeFrame();
+    const usableFrame = [frame.left, frame.top, frame.right, frame.bottom, this.fitReferenceDistance].every(Number.isFinite)
+      && frame.right > frame.left && frame.bottom > frame.top && this.fitReferenceDistance > 0;
+    if (!usableFrame) {
+      this.homeCue.hidden = true;
+      this.rangeCue.hidden = true;
+      delete this.container.dataset.homeCueState;
+      delete this.container.dataset.homeCueTarget;
+      return;
+    }
+    this.rangeCue.hidden = false;
+    this.rangeCue.style.left = `${frame.left}px`;
+    this.rangeCue.style.top = `${frame.top}px`;
+    const range = this.camera.position.distanceTo(this.controls.target);
+    const feedback = displayRangeFeedback(range, this.fitReferenceDistance, this.lastRangeDistance ?? range);
+    if (this.rangeCueText.textContent !== feedback.label) this.rangeCueText.textContent = feedback.label;
+    this.container.dataset.displayRangeRatio = String(feedback.ratio);
+    this.container.dataset.cameraTravel = feedback.travel;
+    this.lastRangeDistance = range;
+
+    let homePosition: THREE.Vector3 | null = null;
+    let label = '';
+    let detail = '';
+    if (this.currentView === 'solar') {
+      const earth = this.content.getObjectByName('solar-earth');
+      const body = earth?.userData.solarBody as { heliocentricAu: number } | undefined;
+      if (earth && body) {
+        this.content.updateMatrixWorld(true);
+        homePosition = earth.getWorldPosition(new THREE.Vector3());
+        label = `Earth / home · ${body.heliocentricAu.toFixed(3)} au from Sun`;
+        detail = 'Derived geometric heliocentric distance at the selected UTC epoch; the direction follows the retained ECL/J2000 display model.';
+        this.container.dataset.homeDistanceAu = String(body.heliocentricAu);
+        delete this.container.dataset.homeDistancePc;
+      }
+    } else if (this.currentView === 'system' && this.currentPlanet) {
+      const home = systemHomeGeometry(this.currentPlanet);
+      label = home.label;
+      detail = home.detail;
+      delete this.container.dataset.homeDistanceAu;
+      if (home.status === 'unknown') {
+        this.homeCue.hidden = false;
+        this.homeCue.dataset.state = 'unknown';
+        this.homeCueArrow.hidden = true;
+        this.homeCueText.textContent = label;
+        this.homeCue.title = detail;
+        this.homeCue.setAttribute('aria-label', `${label}. ${detail}`);
+        this.homeCue.style.transform = `translate3d(${frame.left}px, ${frame.top + this.rangeCue.getBoundingClientRect().height + 10}px, 0)`;
+        this.container.dataset.homeCueState = 'unknown';
+        this.container.dataset.homeCueTarget = 'Sun';
+        delete this.container.dataset.homeDistancePc;
+        return;
+      }
+      const marker = this.content.getObjectByName('system-home-direction');
+      if (marker) {
+        this.content.updateMatrixWorld(true);
+        homePosition = marker.getWorldPosition(new THREE.Vector3());
+        this.container.dataset.homeDistancePc = String(home.distancePc);
+      }
+    }
+    if (!homePosition) {
+      this.homeCue.hidden = true;
+      delete this.container.dataset.homeCueState;
+      delete this.container.dataset.homeCueTarget;
+      return;
+    }
+
+    this.camera.updateMatrixWorld();
+    const viewPosition = homePosition.clone().applyMatrix4(this.camera.matrixWorldInverse);
+    const projected = homePosition.clone().project(this.camera);
+    const width = this.container.clientWidth;
+    const height = this.container.clientHeight;
+    const point = { x: (projected.x + 1) * width / 2, y: (1 - projected.y) * height / 2, z: projected.z, behind: viewPosition.z > 0 };
+    this.homeCue.hidden = false;
+    this.homeCueText.textContent = label;
+    this.homeCue.title = detail;
+    this.homeCue.setAttribute('aria-label', `${label}. ${detail}`);
+    const cueBounds = this.homeCue.getBoundingClientRect();
+    const size = { width: cueBounds.width, height: cueBounds.height };
+    const placement = placeDirectionCue(point, frame, size);
+    let left = placement.left;
+    let top = placement.top;
+    if (!placement.offscreen) {
+      const obstacles = this.inspectionObstacles();
+      const containerBounds = this.container.getBoundingClientRect();
+      const rangeBounds = this.rangeCue.getBoundingClientRect();
+      obstacles.push({ left: rangeBounds.left - containerBounds.left, top: rangeBounds.top - containerBounds.top, right: rangeBounds.right - containerBounds.left, bottom: rangeBounds.bottom - containerBounds.top });
+      let gap = 12;
+      if (this.solarApproachState?.body === 'Earth') {
+        const earth = this.content.getObjectByName('solar-earth');
+        if (earth instanceof THREE.Mesh) {
+          earth.geometry.computeBoundingSphere();
+          const radius = (earth.geometry.boundingSphere?.radius ?? 0) * earth.getWorldScale(new THREE.Vector3()).length() / Math.sqrt(3);
+          const worldPerPixel = 2 * Math.max(0.001, this.camera.position.distanceTo(homePosition)) * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) / height;
+          gap += radius / worldPerPixel;
+        }
+      }
+      const onscreen = placeInspectionTooltip(point, size, frame, obstacles, gap);
+      left = onscreen.left;
+      top = onscreen.top;
+    }
+    this.homeCue.dataset.state = placement.offscreen ? 'offscreen' : 'onscreen';
+    this.homeCueArrow.hidden = !placement.offscreen;
+    this.homeCueArrow.style.transform = `rotate(${placement.angle}rad)`;
+    this.homeCue.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+    this.container.dataset.homeCueState = placement.offscreen ? 'offscreen' : 'onscreen';
+    this.container.dataset.homeCueTarget = this.currentView === 'solar' ? 'Earth' : 'Sun';
+  }
+
   private buildLookback(planet: PlanetRow): void {
     const geometry = lookBackGeometry(planet);
     if (!geometry) return;
@@ -1287,16 +1572,27 @@ class WorldEngine {
 
   setView(view: ViewName, planet: PlanetRow | null, solarEpoch: string, issEpoch: string | null, moonEpoch: string | null, gaiaYearOffset: number, gaiaObserver: GaiaObserver): void {
     const instant = this.reducedMotion || !this.ready;
-    this.framingPristine = true;
+    const previousView = this.currentView;
+    const previousPlanet = this.currentPlanet;
+    if (previousView === 'system' && previousPlanet && this.content.children.length) {
+      this.systemCameraMemory = { hostname: previousPlanet.hostname, pose: this.capturePose() };
+    }
+    const restoreSystemPose = view === 'system' && planet && (previousView === 'planet' || previousView === 'system') && this.systemCameraMemory?.hostname === planet.hostname
+      ? this.systemCameraMemory.pose
+      : null;
+    this.framingPristine = restoreSystemPose === null;
     this.pendingActivation = null;
     this.hoverSuppressed = true;
     this.hoverDirty = false;
     this.clearHover();
+    this.clearWayfinding();
+    this.solarApproachState = null;
+    delete this.container.dataset.solarApproachBody;
     this.stopSolarPlayback(false);
     this.camera.clearViewOffset();
     this.camera.far = 500;
     this.camera.updateProjectionMatrix();
-    for (const key of ['safeFrame', 'fitRadius', 'fitDistance', 'solarBodyPositions', 'systemPlanetPositions']) delete this.container.dataset[key];
+    for (const key of ['safeFrame', 'fitRadius', 'fitDistance', 'solarBodyPositions', 'solarEarthLocator', 'systemPlanetPositions']) delete this.container.dataset[key];
     const previous = this.content;
     this.scene.remove(previous);
     if (instant || !previous.children.length) disposeGroup(previous);
@@ -1320,7 +1616,7 @@ class WorldEngine {
     this.currentIssEpoch = view === 'earth' ? issEpoch : null;
     this.currentMoonEpoch = view === 'earth' ? moonEpoch : null;
     this.currentGaiaObserver = view === 'neighbourhood' ? gaiaObserver : 'sun';
-    for (const key of ['systemArchitecture', 'systemStarCount', 'systemCircumbinary', 'systemCompanionGeometry', 'systemHostDisplay', 'systemCompanionDisplay', 'systemSelectedOrbitBasis', 'systemSelectedOrbitAu', 'systemDisplayScale', 'systemDisplayOffsetY']) {
+    for (const key of ['systemArchitecture', 'systemStarCount', 'systemCircumbinary', 'systemCompanionGeometry', 'systemHostDisplay', 'systemCompanionDisplay', 'systemSelectedOrbitBasis', 'systemSelectedOrbitAu', 'systemDisplayScale', 'systemDisplayOffsetY', 'systemHomeStatus', 'systemHomeDirection', 'systemHomeDistancePc', 'systemHomeDisplay']) {
       delete this.container.dataset[key];
     }
     this.setGaiaYearOffset(gaiaYearOffset);
@@ -1368,8 +1664,21 @@ class WorldEngine {
       });
     }
     this.syncFrameObservers();
-    if (view === 'earth' || view === 'solar' || (view === 'system' && planet)) this.fitCurrentView(instant);
-    else this.moveCamera(destination, target, instant);
+    if (restoreSystemPose) {
+      const frame = this.safeFrame();
+      this.applySafeFrame(frame);
+      this.updateFitReference(frame);
+      this.controls.minDistance = restoreSystemPose.minDistance;
+      this.controls.maxDistance = restoreSystemPose.maxDistance;
+      this.camera.far = restoreSystemPose.far;
+      this.camera.updateProjectionMatrix();
+      this.container.dataset.cameraRestored = 'true';
+      this.moveCamera(restoreSystemPose.position, restoreSystemPose.target, instant);
+    } else {
+      this.container.dataset.cameraRestored = 'false';
+      if (view === 'earth' || view === 'solar' || (view === 'system' && planet)) this.fitCurrentView(instant);
+      else this.moveCamera(destination, target, instant);
+    }
     if (this.currentView === 'neighbourhood') this.updateGaiaVisibility();
   }
 
@@ -1441,6 +1750,22 @@ class WorldEngine {
     const circumbinary = architecture.kind === 'circumbinary';
     const orbits = siblings.map((planet, index) => displayOrbit(planet, index));
     this.systemFitRadius = Math.max(...orbits.map((orbit) => orbit.radius)) + 1;
+    const homeGeometry = systemHomeGeometry(selected);
+    this.container.dataset.systemHomeStatus = homeGeometry.status;
+    if (homeGeometry.status === 'ready') {
+      const homeDisplay = new THREE.Vector3(homeGeometry.direction.x, homeGeometry.direction.y, homeGeometry.direction.z).multiplyScalar(Math.max(10, this.systemFitRadius * 1.35));
+      const home = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.spriteTexture, color: 0xe5c49a, transparent: true, opacity: 0.86, depthWrite: false, depthTest: false }));
+      home.name = 'system-home-direction';
+      home.position.copy(homeDisplay);
+      home.scale.setScalar(1.15);
+      home.renderOrder = 4;
+      this.content.add(home);
+      this.container.dataset.systemHomeDirection = [homeGeometry.direction.x, homeGeometry.direction.y, homeGeometry.direction.z].join(',');
+      this.container.dataset.systemHomeDistancePc = String(homeGeometry.distancePc);
+      this.container.dataset.systemHomeDisplay = homeDisplay.toArray().join(',');
+    } else {
+      for (const key of ['systemHomeDirection', 'systemHomeDistancePc', 'systemHomeDisplay']) delete this.container.dataset[key];
+    }
     const selectedIndex = Math.max(0, siblings.findIndex((planet) => planet.pl_name === selected.pl_name));
     const selectedOrbit = orbits[selectedIndex];
     const starColor = generateWorld(selected).starColor;
@@ -1642,7 +1967,12 @@ class WorldEngine {
       this.updateEarthDisplayScale();
     }
     if (this.currentView === 'system') this.updateSystemDisplay();
-    if (this.currentView === 'earth' || this.currentView === 'solar' || this.currentView === 'system') this.applySafeFrame(this.safeFrame());
+    if (this.currentView === 'earth' || this.currentView === 'solar' || this.currentView === 'system') {
+      const frame = this.safeFrame();
+      this.applySafeFrame(frame);
+      this.updateFitReference(frame);
+      this.lastRangeDistance = null;
+    }
     if (this.currentView === 'neighbourhood') this.updateGaiaVisibility();
   }
 
@@ -1690,6 +2020,7 @@ class WorldEngine {
     if (now - this.lastDiagnosticAt >= 100) {
       this.container.dataset.cameraPose = [this.camera.position.x, this.camera.position.y, this.camera.position.z, this.controls.target.x, this.controls.target.y, this.controls.target.z].join(',');
       this.container.dataset.cameraTransitioning = String(this.transition !== null);
+      this.updateWayfinding();
       this.lastDiagnosticAt = now;
     }
     this.renderer.render(this.scene, this.camera);
@@ -1754,6 +2085,8 @@ class WorldEngine {
     this.hoverRing.geometry.dispose();
     (this.hoverRing.material as THREE.Material).dispose();
     this.tooltip.remove();
+    this.homeCue.remove();
+    this.rangeCue.remove();
     disposeGroup(this.content);
     this.departing.forEach((departing) => disposeGroup(departing.group));
     this.departing = [];
@@ -1775,6 +2108,7 @@ export default function Scene(props: SceneProps) {
       engineRef.current = new WorldEngine(containerRef.current, props.catalogue, {
         onSelect: (planet) => latest.current.onSelect(planet),
         onGaiaSelect: (star) => latest.current.onGaiaSelect(star),
+        onSolarApproach: (body) => latest.current.onSolarApproach(body),
         onCameraChange: (camera) => latest.current.onCameraChange(camera),
         onSolarPlaybackFrame: (epoch) => latest.current.onSolarPlaybackFrame(epoch),
         onSolarPlaybackReadout: (epoch) => latest.current.onSolarPlaybackReadout(epoch),
@@ -1782,6 +2116,7 @@ export default function Scene(props: SceneProps) {
         onFailure: () => latest.current.onFailure(),
       }, props.reducedMotion, props.lowPower);
       engineRef.current.setView(props.view, props.planet, props.solarEpoch, props.issEpoch, props.moonEpoch, props.gaiaYearOffset, props.gaiaObserver);
+      if (props.view === 'solar') engineRef.current.setSolarApproach(props.solarApproach);
       props.onReady();
     } catch (error) {
       console.warn('WebGL scene unavailable; using static reconstruction.', error);
@@ -1797,6 +2132,7 @@ export default function Scene(props: SceneProps) {
 
   useEffect(() => {
     engineRef.current?.setView(props.view, props.planet, props.solarEpoch, props.issEpoch, props.moonEpoch, props.gaiaYearOffset, props.gaiaObserver);
+    if (props.view === 'solar') engineRef.current?.setSolarApproach(props.solarApproach);
     if (props.view === 'planet') engineRef.current?.setCamera(props.cameraState);
   }, [props.view, props.planet, props.catalogue]);
 
@@ -1809,7 +2145,14 @@ export default function Scene(props: SceneProps) {
   }, [props.solarPlaying, props.solarPlaybackRate]);
 
   useEffect(() => {
-    if (props.fitRequest > 0) engineRef.current?.fitCurrentView();
+    if (props.view === 'solar') engineRef.current?.setSolarApproach(props.solarApproach);
+  }, [props.solarApproach, props.view]);
+
+  useEffect(() => {
+    if (props.fitRequest > 0) {
+      engineRef.current?.setSolarApproach(null);
+      engineRef.current?.fitCurrentView();
+    }
   }, [props.fitRequest]);
 
   useEffect(() => {

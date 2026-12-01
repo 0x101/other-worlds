@@ -47,6 +47,7 @@ export default function App() {
   const [sceneFailed, setSceneFailed] = useState(false);
   const [journeysOpen, setJourneysOpen] = useState(false);
   const [selectedGaia, setSelectedGaia] = useState<GaiaStar | null>(null);
+  const [solarApproach, setSolarApproach] = useState<string | null>(null);
   const [solarPlaying, setSolarPlaying] = useState(false);
   const [solarPlaybackRate, setSolarPlaybackRate] = useState(1);
   const [solarReadoutEpoch, setSolarReadoutEpoch] = useState(journey.solarEpoch);
@@ -58,7 +59,10 @@ export default function App() {
 
   const navigate = useCallback((patch: Partial<JourneyState>, mode: 'push' | 'replace' = 'push') => {
     const next = { ...journeyRef.current, ...patch };
-    if (patch.view && patch.view !== journeyRef.current.view) setSelectedGaia(null);
+    if (patch.view && patch.view !== journeyRef.current.view) {
+      setSelectedGaia(null);
+      setSolarApproach(null);
+    }
     journeyRef.current = next;
     setJourney(next);
     updateBrowserUrl(next, mode);
@@ -107,6 +111,7 @@ export default function App() {
       solarEpochRef.current = next.solarEpoch;
       setSolarReadoutEpoch(next.solarEpoch);
       setSolarPlaying(false);
+      setSolarApproach(null);
       setSelectedGaia(null);
       setJourney(next);
     };
@@ -116,6 +121,15 @@ export default function App() {
     motion.addEventListener('change', motionChange);
     return () => { window.removeEventListener('popstate', popstate); motion.removeEventListener('change', motionChange); };
   }, []);
+
+  useEffect(() => {
+    if (!solarApproach) return;
+    const returnFromApproach = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSolarApproach(null);
+    };
+    window.addEventListener('keydown', returnFromApproach);
+    return () => window.removeEventListener('keydown', returnFromApproach);
+  }, [solarApproach]);
 
   useEffect(() => {
     let active = true;
@@ -192,8 +206,12 @@ export default function App() {
 
   function selectPlanet(planet: PlanetRow) {
     const current = journeyRef.current;
-    const origin = current.view === 'atlas' ? 'atlas' : current.planetName ? current.origin : 'neighbourhood';
     setJourneysOpen(false);
+    if (current.view === 'system' && current.planetName === planet.pl_name) {
+      goToView('planet');
+      return;
+    }
+    const origin = current.view === 'atlas' ? 'atlas' : current.planetName ? current.origin : 'neighbourhood';
     navigate({ view: 'system', planetName: planet.pl_name, origin, experience: 'wonder', evidenceOpen: false, shareTemplate: null, camera: DEFAULT_JOURNEY.camera });
   }
 
@@ -240,6 +258,7 @@ export default function App() {
           solarEpoch={journey.solarEpoch}
           solarPlaying={solarPlaying}
           solarPlaybackRate={solarPlaybackRate}
+          solarApproach={solarApproach}
           fitRequest={fitRequest}
           issEpoch={journey.issEpoch}
           moonEpoch={journey.moonEpoch} gaiaYearOffset={journey.gaiaYearOffset} gaiaObserver={journey.gaiaObserver}
@@ -247,6 +266,7 @@ export default function App() {
           lowPower={lowPower}
           onSelect={selectPlanet}
           onGaiaSelect={setSelectedGaia}
+          onSolarApproach={setSolarApproach}
           onCameraChange={(camera) => navigate({ camera }, 'replace')}
           onSolarPlaybackFrame={(epoch) => { solarEpochRef.current = epoch; }}
           onSolarPlaybackReadout={setSolarReadoutEpoch}
@@ -255,7 +275,7 @@ export default function App() {
           onFailure={() => { setSceneFailed(true); setSceneReady(true); }}
         />
       )}
-      {catalogue && sceneFailed && <StaticScene catalogue={catalogue} view={journey.view} planet={selected} solarEpoch={journey.solarEpoch} issEpoch={journey.issEpoch} moonEpoch={journey.moonEpoch} gaiaYearOffset={journey.gaiaYearOffset} gaiaObserver={journey.gaiaObserver} onSelect={selectPlanet} onGaiaSelect={setSelectedGaia} />}
+      {catalogue && sceneFailed && <StaticScene catalogue={catalogue} view={journey.view} planet={selected} solarEpoch={journey.solarEpoch} solarApproach={solarApproach} issEpoch={journey.issEpoch} moonEpoch={journey.moonEpoch} gaiaYearOffset={journey.gaiaYearOffset} gaiaObserver={journey.gaiaObserver} onSelect={selectPlanet} onGaiaSelect={setSelectedGaia} />}
       <div className="scene-vignette" aria-hidden="true" />
 
       <header className="app-header">
@@ -263,7 +283,7 @@ export default function App() {
           <Orbit size={25} strokeWidth={1.25} />
           <span>OTHER<br />WORLDS</span>
         </button>
-        <div className="journey-position" aria-live="polite">{issActive ? 'Earth / ISS selected epoch' : moonActive ? 'Earth / Moon selected epoch' : positionLabel(journey.view, selected, journey.gaiaYearOffset, journey.gaiaObserver)}</div>
+        <div className="journey-position" aria-live="polite">{issActive ? 'Earth / ISS selected epoch' : moonActive ? 'Earth / Moon selected epoch' : journey.view === 'solar' && solarApproach ? `Solar System / close study / ${solarApproach}` : positionLabel(journey.view, selected, journey.gaiaYearOffset, journey.gaiaObserver)}</div>
         <nav className="header-actions" aria-label="View actions">
           {hasWorld && selected && <button className="text-button evidence-open" onClick={() => openExperience('observatory')}>Evidence</button>}
           {hasWorld && selected && <button className="icon-button" onClick={openShare} aria-label="Share this world"><Share2 size={18} /></button>}
@@ -290,9 +310,9 @@ export default function App() {
         </section>
       )}
 
-      {catalogue && <Expedition catalogue={catalogue} view={journey.view} planet={selected} gaiaStar={selectedGaia} solarEpoch={solarReadoutEpoch} issEpoch={journey.issEpoch} moonEpoch={journey.moonEpoch} gaiaYearOffset={journey.gaiaYearOffset} gaiaObserver={journey.gaiaObserver} solarPlaying={solarPlaying} solarPlaybackRate={solarPlaybackRate} reducedMotion={reducedMotion} staticMode={sceneFailed} onView={goToView} onSelect={selectPlanet} onGaiaSelect={setSelectedGaia} onSolarEpoch={selectSolarEpoch} onIssEpoch={changeIssEpoch} onMoonEpoch={changeMoonEpoch} onGaiaYearOffset={selectGaiaYearOffset} onGaiaObserver={selectGaiaObserver} onSolarPlayingChange={setSolarPlaying} onSolarPlaybackRateChange={setSolarPlaybackRate} />}
+      {catalogue && <Expedition catalogue={catalogue} view={journey.view} planet={selected} gaiaStar={selectedGaia} solarEpoch={solarReadoutEpoch} solarApproach={solarApproach} issEpoch={journey.issEpoch} moonEpoch={journey.moonEpoch} gaiaYearOffset={journey.gaiaYearOffset} gaiaObserver={journey.gaiaObserver} solarPlaying={solarPlaying} solarPlaybackRate={solarPlaybackRate} reducedMotion={reducedMotion} staticMode={sceneFailed} onView={goToView} onSelect={selectPlanet} onGaiaSelect={setSelectedGaia} onSolarApproach={setSolarApproach} onSolarEpoch={selectSolarEpoch} onIssEpoch={changeIssEpoch} onMoonEpoch={changeMoonEpoch} onGaiaYearOffset={selectGaiaYearOffset} onGaiaObserver={selectGaiaObserver} onSolarPlayingChange={setSolarPlaying} onSolarPlaybackRateChange={setSolarPlaybackRate} />}
       {catalogue && !sceneFailed && (journey.view === 'earth' || journey.view === 'solar' || journey.view === 'system') && (
-        <button className="scene-fit" onClick={() => setFitRequest((request) => request + 1)} aria-label={journey.view === 'system' ? `Fit ${selected?.hostname ?? 'system'} system` : journey.view === 'earth' ? 'Fit Earth' : 'Fit Solar System'} title="Fit the whole place in the usable view">
+        <button className="scene-fit" onClick={() => { setSolarApproach(null); setFitRequest((request) => request + 1); }} aria-label={journey.view === 'system' ? `Fit ${selected?.hostname ?? 'system'} system` : journey.view === 'earth' ? 'Fit Earth' : 'Fit Solar System'} title="Fit the whole place in the usable view">
           <Maximize2 size={15} /><span>Fit place</span>
         </button>
       )}

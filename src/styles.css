@@ -683,3 +683,44 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .iss-method a { min-height: 44px; }
   .static-earth-orbit { width: 74vmin; height: 74vmin; margin: 18vh 0 0; }
 }
+
+
+/* Gate C: quiet wayfinding, direct close study, and honest compressed range. */
+.scene-home-cue, .scene-range-cue { position: absolute; left: 0; top: 0; z-index: 13; pointer-events: none; }
+.scene-home-cue[hidden], .scene-range-cue[hidden], .scene-home-arrow[hidden] { display: none; }
+.scene-home-cue { display: inline-flex; align-items: center; gap: 8px; max-width: min(320px, calc(100vw - 32px)); padding: 7px 10px; border-left: 1px solid var(--p-accent); color: var(--text); background: oklch(0.145 0.014 175 / .78); font-size: 10px; line-height: 1.4; white-space: nowrap; backdrop-filter: blur(10px); }
+.scene-home-cue[data-state='unknown'] { color: var(--text-muted); border-left-color: var(--p-faint); white-space: normal; }
+.scene-home-arrow { display: inline-grid; place-items: center; flex: 0 0 18px; width: 18px; height: 18px; color: var(--accent); font-size: 18px; line-height: 1; transform-origin: center; }
+.scene-range-cue { display: flex; flex-direction: column; gap: 2px; max-width: min(330px, calc(100vw - 32px)); color: var(--text-muted); font-size: 10px; line-height: 1.45; font-variant-numeric: tabular-nums; }
+.scene-range-cue small { color: var(--p-faint); font-size: 7px; letter-spacing: .11em; }
+.scene-return { position: absolute; z-index: 18; right: 3.1vw; bottom: calc(320px + env(safe-area-inset-bottom)); display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 13px; border: 1px solid var(--p-line); color: var(--text); background: oklch(0.145 0.014 175 / .84); font-size: 10px; backdrop-filter: blur(12px); }
+.scene-return:hover, .scene-return:focus-visible { border-color: var(--p-accent); color: var(--accent); }
+.solar-worlds li { min-height: 36px; padding: 0 3px; cursor: pointer; }
+.solar-worlds li.is-approached { color: var(--accent); }
+.static-solar-approach { display: grid; place-items: center; }
+.static-solar-close-orbit { position: absolute; left: 56%; top: 48%; width: min(54vmin, 520px); height: min(54vmin, 520px); transform: translate(-50%, -50%); border: 1px solid var(--p-line); border-radius: 50%; }
+.static-solar-close-body { position: absolute; left: 56%; top: 48%; width: min(32vmin, 310px); height: min(32vmin, 310px); transform: translate(-50%, -50%); border-radius: 50%; box-shadow: inset -45px -20px 65px oklch(0.08 0.01 175 / .72); }
+.static-solar-close-caption { position: absolute; left: 56%; top: calc(48% + min(20vmin, 190px)); transform: translateX(-50%); color: var(--text-muted); font-size: 10px; line-height: 1.65; text-align: center; }
+.static-system-home-direction { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.static-system-home-note { position: absolute; z-index: 2; left: 54%; bottom: calc(116px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 4px; width: min(330px, 34vw); margin: 0; padding: 9px 12px; border-left: 1px solid var(--p-accent); color: var(--text-muted); background: oklch(0.145 0.014 175 / .76); pointer-events: none; }
+.static-system-home-note strong { color: var(--text); font-size: 10px; font-weight: 500; }
+.static-system-home-note span { font-size: 8px; line-height: 1.55; }
+.static-system[data-system-home-status='unknown'] .static-system-home-note { border-left-color: var(--p-faint); }
+
+@media (max-width: 900px) {
+  .scene-home-cue { max-width: min(280px, calc(100vw - 32px)); }
+  .static-system-home-note { left: 48%; width: min(300px, 42vw); }
+}
+
+@media (max-width: 640px) {
+  .scene-home-cue { max-width: calc(100vw - 32px); padding: 6px 8px; font-size: 9px; }
+  .scene-range-cue { max-width: calc(100vw - 32px); font-size: 9px; }
+  .scene-range-cue small { font-size: 6px; }
+  .scene-return { right: 16px; bottom: calc(338px + env(safe-area-inset-bottom)); min-height: 44px; padding: 0 10px; font-size: 9px; }
+  .solar-worlds li { min-height: 44px; }
+  .static-solar-close-orbit { display: none; }
+  .static-solar-close-body { left: 50%; top: 42.5%; width: 24vmin; height: 24vmin; }
+  .static-solar-close-caption { left: 50%; top: calc(42.5% + 13.5vmin); width: calc(100% - 44px); font-size: 9px; }
+  .static-system-home-note { left: 22px; right: 88px; bottom: calc(184px + env(safe-area-inset-bottom)); width: auto; padding: 7px 9px; }
+  .static-system-home-note span { font-size: 7px; }
+}
