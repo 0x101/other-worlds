@@ -693,6 +693,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .scene-home-arrow { display: inline-grid; place-items: center; flex: 0 0 18px; width: 18px; height: 18px; color: var(--accent); font-size: 18px; line-height: 1; transform-origin: center; }
 .scene-range-cue { display: flex; flex-direction: column; gap: 2px; max-width: min(330px, calc(100vw - 32px)); color: var(--text-muted); font-size: 10px; line-height: 1.45; font-variant-numeric: tabular-nums; }
 .scene-range-cue small { color: var(--p-faint); font-size: 7px; letter-spacing: .11em; }
+.scene-boundary-cue[hidden] { display: none; }
 .scene-boundary-cue { position: absolute; z-index: 17; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 7px; max-width: min(320px, calc(100vw - 32px)); padding: 8px 12px; transform: translateX(-50%); border: 1px solid var(--p-line); color: var(--text-muted); background: oklch(0.145 0.014 175 / .78); font-size: 9px; line-height: 1.5; text-align: center; letter-spacing: .02em; backdrop-filter: blur(12px); pointer-events: none; }
 .scene-boundary-cue i { display: block; width: 132px; height: 2px; overflow: hidden; background: var(--p-faint); }
 .scene-boundary-cue i b { display: block; width: 100%; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left center; }
@@ -728,4 +729,28 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .static-solar-close-caption { left: 50%; top: calc(42.5% + 13.5vmin); width: calc(100% - 44px); font-size: 9px; }
   .static-system-home-note { left: 22px; right: 88px; bottom: calc(184px + env(safe-area-inset-bottom)); width: auto; padding: 7px 9px; }
   .static-system-home-note span { font-size: 7px; }
+}
+
+/* Gate D: the universe stays primary while a direct gesture is in progress. */
+.neighbourhood-label-compact { display: none; }
+.app[data-scene-manipulation='active'] :is(.expedition-copy, .world-intro, .atlas-intro) { pointer-events: none; }
+.app[data-scene-manipulation='active'] :is(.expedition-copy, .world-intro, .atlas-intro) h1 { opacity: .62; transform: scale(.82); transform-origin: left top; transition: opacity 160ms ease-out, transform 160ms ease-out; }
+.app[data-scene-manipulation='active'] :is(.expedition-copy, .world-intro, .atlas-intro) > :is(p, .back-button, .experience-nav, .world-facts, .catalogue-count, .expedition-actions, .gaia-method, .journeys-open, .atlas-return),
+.app[data-scene-manipulation='active'] :is(.system-actions, .planet-actions, .sibling-rail, .solar-worlds, .solar-time, .gaia-time, .gaia-inspector, .wonder-panel, .search-dock, .atlas-hint, .expedition-disclosure, .earth-credit, .scene-context, .system-fingerprint, .iss-expedition) { opacity: 0; visibility: hidden; pointer-events: none; }
+.app[data-scene-manipulation='active'] .scene-vignette { opacity: .28; transition: opacity 160ms ease-out; }
+
+@media (max-width: 640px) {
+  /* Text is not a touch barrier; only actual controls receive contact. */
+  .view-neighbourhood .neighbourhood-copy { top: calc(86px + env(safe-area-inset-top)); pointer-events: none; }
+  .neighbourhood-copy .back-button { margin-bottom: 4px; pointer-events: auto; }
+  .neighbourhood-copy .section-label { font-size: 9px; letter-spacing: .14em; }
+  .view-neighbourhood .expedition-copy h1 { margin: 7px 0 9px; font-size: 44px; line-height: .9; }
+  .neighbourhood-copy > p { max-width: 35ch; font-size: 12px; line-height: 1.45; }
+  .view-neighbourhood .expedition-actions { flex-direction: row; align-items: center; gap: 6px; width: 100%; margin-top: 10px; pointer-events: none; }
+  .neighbourhood-copy .expedition-actions .primary-button { flex: 1; width: auto; min-width: 0; min-height: 44px; padding: 0 10px; gap: 8px; font-size: 10px; pointer-events: auto; }
+  .neighbourhood-copy .expedition-actions .text-button { flex: 0 0 auto; min-height: 44px; padding: 0 8px; font-size: 10px; pointer-events: auto; }
+  .neighbourhood-copy .neighbourhood-label-full { display: none; }
+  .neighbourhood-copy .neighbourhood-label-compact { display: inline; }
+  .view-neighbourhood .neighbourhood-copy .gaia-method { margin-top: 6px; pointer-events: none; }
+  .neighbourhood-copy .gaia-method summary, .neighbourhood-copy .gaia-method > div { pointer-events: auto; }
 }

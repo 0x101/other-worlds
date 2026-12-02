@@ -130,8 +130,8 @@ export default function Expedition({ catalogue, view, planet, gaiaStar, solarEpo
           <h1>{shifted ? <>Same stars.<br /><em>New perspective.</em></> : <>Other suns.<br /><em>Real directions.</em></>}</h1>
           <p>{shifted ? <>{stars.length} sources. Six real stars: an illustrative thread. NASA hosts are hidden; the Sun is home.</> : <>{stars.length} nearby stars with high-confidence Gaia astrometry. Larger lights mark {hosts.length} exoplanet hosts from the preserved NASA snapshot.</>}</p>
           <div className="expedition-actions">
-            {destination && <button className="primary-button" onClick={() => onSelect(destination)}>Plot course for TRAPPIST-1 <ArrowRight size={18} /></button>}
-            <button className="text-button" onClick={() => onView('atlas')}>Open the full exoplanet atlas <ArrowUpRight size={15} /></button>
+            {destination && <button className="primary-button" aria-label="Plot course for TRAPPIST-1" onClick={() => onSelect(destination)}><span className="neighbourhood-label-full">Plot course for TRAPPIST-1</span><span className="neighbourhood-label-compact">Visit TRAPPIST-1</span><ArrowRight size={18} /></button>}
+            <button className="text-button" aria-label="Open the full exoplanet atlas" onClick={() => onView('atlas')}><span className="neighbourhood-label-full">Open the full exoplanet atlas</span><span className="neighbourhood-label-compact">Atlas</span><ArrowUpRight size={15} /></button>
           </div>
           <details className="gaia-method" onToggle={(event) => setGaiaMethodOpen(event.currentTarget.open)}>
             <summary>Catalogue &amp; distance method</summary>

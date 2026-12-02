@@ -92,7 +92,18 @@ async function ready(page, view) {
 }
 
 async function shot(page, name) {
-  await page.waitForTimeout(450);
+  const transientBoundaryCue = name.endsWith('boundary-cue') || name === 'desktop-neighbourhood-return-cue';
+  if (transientBoundaryCue) {
+    // Boundary intent has a deliberate idle decay. Do not use the ordinary
+    // settling delay: capture and assert the live, computed cue while gathering.
+    const visible = await page.locator('.scene-boundary-cue').evaluate((cue) => {
+      const rect = cue.getBoundingClientRect();
+      return !cue.hidden && getComputedStyle(cue).display !== 'none' && rect.width > 0 && rect.height > 0;
+    });
+    if (!visible) throw new Error(`Transient boundary cue is not visibly rendered for ${name}.`);
+  } else {
+    await page.waitForTimeout(450);
+  }
   await page.screenshot({ path: path.join(evidenceDir, `${name}.png`), fullPage: true, animations: 'disabled' });
 }
 
@@ -164,14 +175,14 @@ async function wheelTowardBoundary(page, deltaY, { onGathering = null, untilView
 
 // Deliberately pinch past a place boundary with real CDP touch input. A closing
 // pinch (endSpan < startSpan) dollies the camera out; a spreading pinch dollies
-// in — matching OrbitControls. Returns what the gestures produced.
+// in — matching OrbitControls. Returns the actual contact row and what the
+// gestures produced so mobile access is verified, not assumed.
 async function pinchTowardBoundary(context, page, { startSpan, endSpan, steps = 6, untilView = null, maxGestures = 6, onGathering = null }) {
   const box = await page.locator('.scene-canvas').boundingBox();
   const cx = box.x + box.width / 2;
   const maxSpan = Math.max(startSpan, endSpan);
-  // Both fingertips must land on bare canvas rather than overlay chrome (the
-  // mobile neighbourhood's copy and primary action cover the canvas centre).
-  // Scan downward from the centre for a row that is canvas at every fingertip x.
+  // Both fingertips must land on bare canvas rather than overlay chrome. Scan
+  // outward from the centre for a row that is canvas at every fingertip x.
   const cy = await page.evaluate(({ top, bottom, height, cx: centreX, span }) => {
     const isCanvas = (x, y) => document.elementFromPoint(x, y)?.tagName === 'CANVAS';
     const rows = [];
@@ -220,7 +231,7 @@ async function pinchTowardBoundary(context, page, { startSpan, endSpan, steps = 
           const arrived = untilView
             ? await page.waitForFunction((view) => document.querySelector('.app')?.dataset.view === view, untilView, { timeout: 15_000 }).then(() => true).catch(() => false)
             : false;
-          return { sawGathering, arrived };
+          return { sawGathering, arrived, row: cy };
         }
       }
       await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
@@ -229,7 +240,7 @@ async function pinchTowardBoundary(context, page, { startSpan, endSpan, steps = 
   } finally {
     await session.detach();
   }
-  return { sawGathering, arrived: false };
+  return { sawGathering, arrived: false, row: cy };
 }
 
 async function framingSnapshot(page) {
@@ -850,7 +861,7 @@ try {
   await shot(page, 'desktop-gaia-full-hover');
   await page.mouse.click(gaiaClickTarget.x, gaiaClickTarget.y);
   await page.waitForTimeout(200);
-  check('WebGL picking opens the exact full-detail Gaia source inspector', await page.locator('.gaia-inspector').isVisible() && await page.locator('.gaia-inspector').getByText(`Gaia DR3 ${gaiaClickTarget.sourceId}`, { exact: true }).isVisible(), gaiaClickTarget);
+  check('WebGL picking opens the exact full-detail Gaia source inspector without treating the tap as a drag', await page.locator('.gaia-inspector').isVisible() && await page.locator('.gaia-inspector').getByText(`Gaia DR3 ${gaiaClickTarget.sourceId}`, { exact: true }).isVisible() && await page.locator('.scene-canvas').getAttribute('data-manipulation') === 'rest', gaiaClickTarget);
   if (await page.locator('.gaia-inspector').isVisible()) await page.getByRole('button', { name: 'Close Gaia source inspector' }).click();
   const reducedClickTarget = { sourceId: '2395413147718069504', x: 1176.5588289185025, y: 605.0412271465138 };
   const reducedGaiaHover = await hoverTarget(page, reducedClickTarget, `gaia:${reducedClickTarget.sourceId}`, 'Reduced-detail Gaia source');
@@ -1025,6 +1036,7 @@ try {
   await page.getByRole('button', { name: 'Plot course for TRAPPIST-1' }).click();
   await ready(page, 'system');
   check('golden path arrives at the real TRAPPIST-1 system', await page.evaluate(() => window.__OTHER_WORLDS__?.planet === 'TRAPPIST-1 e'));
+  check('explicit system arrival removes the previous place’s boundary cue and intent state', await page.locator('.scene-boundary-cue').evaluate((element) => element.hidden && getComputedStyle(element).display === 'none') && await page.locator('.scene-canvas').getAttribute('data-boundary-state') === 'idle');
   check('golden-path system back action returns to nearby suns', await page.getByRole('button', { name: 'Back to nearby suns' }).isVisible());
   await page.getByRole('button', { name: 'Approach TRAPPIST-1 e' }).click();
   await ready(page, 'planet');
@@ -1097,7 +1109,26 @@ try {
   await page.mouse.move(1050, 450);
   await page.mouse.down();
   await page.mouse.move(1110, 500, { steps: 8 });
+  await page.waitForFunction(() => document.querySelector('.app')?.dataset.sceneManipulation === 'active');
+  await page.waitForTimeout(650);
+  const manipulatingSystem = await page.evaluate(() => {
+    const style = (selector) => getComputedStyle(document.querySelector(selector));
+    return {
+      rootState: document.querySelector('.app')?.dataset.sceneManipulation,
+      sceneState: document.querySelector('.scene-canvas')?.dataset.manipulation,
+      view: document.querySelector('.app')?.dataset.view,
+      sameCanvas: window.__systemMemoryCanvas === document.querySelector('.scene-canvas canvas'),
+      paragraphVisibility: style('.world-intro > p').visibility,
+      actionsVisibility: style('.system-actions').visibility,
+      railVisibility: style('.sibling-rail').visibility,
+      titleTransform: style('.world-intro h1').transform,
+    };
+  });
+  check('held system drag recedes narrative and secondary chrome without restoring early or replacing the place', manipulatingSystem.rootState === 'active' && manipulatingSystem.sceneState === 'active' && manipulatingSystem.view === 'system' && manipulatingSystem.sameCanvas && manipulatingSystem.paragraphVisibility === 'hidden' && manipulatingSystem.actionsVisibility === 'hidden' && manipulatingSystem.railVisibility === 'hidden' && manipulatingSystem.titleTransform !== 'none', manipulatingSystem);
+  await shot(page, 'desktop-system-manipulating');
   await page.mouse.up();
+  await page.waitForFunction(() => document.querySelector('.app')?.dataset.sceneManipulation === 'rest', null, { timeout: 15_000 });
+  check('system context restores at rest on the same canvas before portrait departure', await page.locator('.world-intro > p').isVisible() && await page.locator('.system-actions').isVisible() && await page.locator('.sibling-rail').isVisible() && await page.evaluate(() => window.__OTHER_WORLDS__?.view === 'system' && window.__systemMemoryCanvas === document.querySelector('.scene-canvas canvas') && document.querySelector('.scene-canvas')?.dataset.manipulation === 'rest'));
   await ready(page, 'system');
   // The 100 ms diagnostic can precede the actual departure click while exponential damping is still moving.
   // Compare the return with a genuinely settled pose; retain the strict 0.0001-unit restoration contract.
@@ -1478,8 +1509,51 @@ try {
   });
   check('mobile closing pinch past the Solar boundary gathers the cue and travels to the nearby suns', mobileOutward.sawGathering && mobileOutward.arrived, mobileOutward);
   await ready(phone, 'neighbourhood');
+  const mobileNarrativeAccess = await phone.evaluate(() => {
+    const contacts = [innerWidth / 6, innerWidth / 2, (innerWidth * 5) / 6];
+    const isCanvas = (x, y) => document.elementFromPoint(x, y)?.tagName === 'CANVAS';
+    const fullCanvasRows = [];
+    for (let y = 88; y <= 776; y += 8) {
+      if (contacts.every((x) => isCanvas(x, y))) fullCanvasRows.push(y);
+    }
+    const narrative = document.querySelector('.neighbourhood-copy');
+    return {
+      narrativeHeight: narrative.getBoundingClientRect().height,
+      narrativePointerEvents: getComputedStyle(narrative).pointerEvents,
+      fullCanvasRows: fullCanvasRows.length,
+      centreContacts: contacts.map((x) => document.elementFromPoint(x, 406)?.tagName ?? null),
+    };
+  });
+  check('mobile neighbourhood leaves the centre and at least 40 full three-contact rows open to direct canvas manipulation', mobileNarrativeAccess.narrativeHeight < 350 && mobileNarrativeAccess.narrativePointerEvents === 'none' && mobileNarrativeAccess.fullCanvasRows >= 40 && mobileNarrativeAccess.centreContacts.every((hit) => hit === 'CANVAS'), mobileNarrativeAccess);
+  await phone.evaluate(() => { window.__mobileNarrativeCanvas = document.querySelector('.scene-canvas canvas'); });
+  const mobileNarrativeTouch = await mobile.newCDPSession(phone);
+  try {
+    await mobileNarrativeTouch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 187.5, y: 406, id: 1 }] });
+    await mobileNarrativeTouch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 225, y: 438, id: 1 }] });
+    await phone.waitForFunction(() => document.querySelector('.app')?.dataset.sceneManipulation === 'active');
+    const mobileManipulating = await phone.evaluate(() => {
+      const style = (selector) => getComputedStyle(document.querySelector(selector));
+      return {
+        rootState: document.querySelector('.app')?.dataset.sceneManipulation,
+        sceneState: document.querySelector('.scene-canvas')?.dataset.manipulation,
+        view: document.querySelector('.app')?.dataset.view,
+        sameCanvas: window.__mobileNarrativeCanvas === document.querySelector('.scene-canvas canvas'),
+        centreHit: document.elementFromPoint(187.5, 406)?.tagName ?? null,
+        paragraphVisibility: style('.neighbourhood-copy > p').visibility,
+        actionsVisibility: style('.neighbourhood-copy .expedition-actions').visibility,
+        timeVisibility: style('.gaia-time').visibility,
+      };
+    });
+    check('mobile one-finger neighbourhood drag recedes context while retaining the same place and canvas', mobileManipulating.rootState === 'active' && mobileManipulating.sceneState === 'active' && mobileManipulating.view === 'neighbourhood' && mobileManipulating.sameCanvas && mobileManipulating.centreHit === 'CANVAS' && mobileManipulating.paragraphVisibility === 'hidden' && mobileManipulating.actionsVisibility === 'hidden' && mobileManipulating.timeVisibility === 'hidden', mobileManipulating);
+    await shot(phone, 'mobile-neighbourhood-manipulating');
+  } finally {
+    await mobileNarrativeTouch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await mobileNarrativeTouch.detach();
+  }
+  await phone.waitForFunction(() => document.querySelector('.app')?.dataset.sceneManipulation === 'rest', null, { timeout: 15_000 });
+  check('mobile neighbourhood restores its narrative, actions, and time instrument at rest without changing place', await phone.locator('.neighbourhood-copy > p').isVisible() && await phone.locator('.neighbourhood-copy .expedition-actions').isVisible() && await phone.locator('.gaia-time').isVisible() && await phone.evaluate(() => window.__OTHER_WORLDS__?.view === 'neighbourhood' && window.__mobileNarrativeCanvas === document.querySelector('.scene-canvas canvas') && document.querySelector('.scene-canvas')?.dataset.manipulation === 'rest'));
   const mobileInward = await pinchTowardBoundary(mobile, phone, { startSpan: 70, endSpan: 250, untilView: 'solar' });
-  check('mobile spreading pinch past the neighbourhood boundary returns to the Solar System', mobileInward.sawGathering && mobileInward.arrived, mobileInward);
+  check('mobile spreading pinch starts in the central canvas and crosses the neighbourhood boundary back to the Solar System', mobileInward.sawGathering && mobileInward.arrived && Math.abs(mobileInward.row - 406) < 0.001, mobileInward);
   await ready(phone, 'solar');
   await phone.getByRole('button', { name: 'Travel to nearby suns' }).click();
   await ready(phone, 'neighbourhood');
@@ -1514,8 +1588,18 @@ try {
     const radius = 5 + Math.log10(star.r_med_geo + 1) * 13;
     return { sourceId: star.source_id, ...projectedWorldPoint(mobileGaiaSnapshot, [radius * Math.cos(dec) * Math.cos(ra), radius * Math.sin(dec), radius * Math.cos(dec) * Math.sin(ra)]) };
   }).filter((point) => point.z > -1 && point.z < 1);
-  const mobileGaiaTarget = await phone.evaluate((candidates) => candidates.find((point) => document.elementFromPoint(point.x, point.y)?.tagName === 'CANVAS'), mobileGaiaCandidates);
-  if (!mobileGaiaTarget) throw new Error('No unobscured mobile Gaia point could be projected for touch picking.');
+  const mobileGaiaCandidatesOnCanvas = await phone.evaluate((candidates) => candidates.filter((point) => document.elementFromPoint(point.x, point.y)?.tagName === 'CANVAS'), mobileGaiaCandidates);
+  // Bare-canvas hit testing does not exclude the intentional NASA-host pick
+  // radius. Ask the real hover picking path for a reachable Gaia source, then
+  // replace hover with a genuine touch so activation—not fixture geometry—is tested.
+  let mobileGaiaTarget = null;
+  for (const candidate of mobileGaiaCandidatesOnCanvas) {
+    await phone.mouse.move(candidate.x, candidate.y);
+    await phone.waitForTimeout(120);
+    const hoverKey = await phone.locator('.scene-canvas').getAttribute('data-hover-key');
+    if (hoverKey === `gaia:${candidate.sourceId}`) { mobileGaiaTarget = candidate; break; }
+  }
+  if (!mobileGaiaTarget) throw new Error('No reachable mobile Gaia point could be projected for touch picking.');
   const gaiaTouch = await mobile.newCDPSession(phone);
   await gaiaTouch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: mobileGaiaTarget.x, y: mobileGaiaTarget.y, id: 1 }] });
   await gaiaTouch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
@@ -1710,9 +1794,28 @@ try {
   const quietHoverTarget = await projectedNamedPoint(quiet, 'solarBodyPositions', 'Earth');
   await hoverTarget(quiet, quietHoverTarget, 'solar:Earth', 'Reduced-motion Solar Earth');
   await shot(quiet, 'desktop-solar-hover-reduced-motion');
+  await quiet.evaluate(() => { window.__reducedManipulationCanvas = document.querySelector('.scene-canvas canvas'); });
   await quiet.mouse.down();
   await quiet.mouse.move(quietHoverTarget.x + 32, quietHoverTarget.y + 24, { steps: 8 });
+  await quiet.waitForFunction(() => document.querySelector('.app')?.dataset.sceneManipulation === 'active');
+  const quietManipulating = await quiet.evaluate(() => {
+    const narrativeStyle = getComputedStyle(document.querySelector('.solar-copy'));
+    return {
+      rootState: document.querySelector('.app')?.dataset.sceneManipulation,
+      sceneState: document.querySelector('.scene-canvas')?.dataset.manipulation,
+      sameCanvas: window.__reducedManipulationCanvas === document.querySelector('.scene-canvas canvas'),
+      paragraphVisibility: getComputedStyle(document.querySelector('.solar-copy > p')).visibility,
+      timeVisibility: getComputedStyle(document.querySelector('.solar-time')).visibility,
+      worldsVisibility: getComputedStyle(document.querySelector('.solar-worlds')).visibility,
+      animationName: narrativeStyle.animationName,
+      transitionDuration: narrativeStyle.transitionDuration,
+    };
+  });
+  check('reduced-motion Solar drag recedes context without CSS animation or transition and preserves the canvas', quietManipulating.rootState === 'active' && quietManipulating.sceneState === 'active' && quietManipulating.sameCanvas && quietManipulating.paragraphVisibility === 'hidden' && quietManipulating.timeVisibility === 'hidden' && quietManipulating.worldsVisibility === 'hidden' && quietManipulating.animationName === 'none' && quietManipulating.transitionDuration === '0s', quietManipulating);
+  await shot(quiet, 'desktop-solar-manipulating-reduced-motion');
   await quiet.mouse.up();
+  await quiet.waitForFunction(() => document.querySelector('.app')?.dataset.sceneManipulation === 'rest', null, { timeout: 15_000 });
+  check('reduced-motion Solar context and time controls restore immediately after input settles', await quiet.locator('.solar-copy > p').isVisible() && await quiet.locator('.solar-time').isVisible() && await quiet.locator('.solar-worlds').isVisible() && await quiet.evaluate(() => window.__reducedManipulationCanvas === document.querySelector('.scene-canvas canvas') && document.querySelector('.scene-canvas')?.dataset.manipulation === 'rest'));
   await quiet.waitForFunction(() => document.querySelector('.scene-canvas')?.dataset.hoverSuppressed === 'true' && document.querySelector('.scene-object-tooltip')?.hidden);
   check('actual drag suppresses and clears hover without accidental activation in reduced motion', await quiet.locator('.scene-canvas').evaluate((element) => !element.dataset.hoverKey && element.dataset.hoverSuppressed === 'true') && await quiet.locator('.scene-object-tooltip').evaluate((element) => element.hidden) && await quiet.evaluate(() => window.__OTHER_WORLDS__?.view === 'solar'));
   const quietBeforeApproach = await framingSnapshot(quiet);
@@ -1730,7 +1833,14 @@ try {
   await wayfindingLayout(quiet, 'reduced-motion Solar Earth close study', 'onscreen');
   await shot(quiet, 'desktop-solar-approach-reduced-motion');
   await quiet.getByRole('button', { name: /Return to whole Solar System/ }).click();
-  await quiet.waitForFunction(() => !document.querySelector('.scene-canvas')?.dataset.solarApproachBody && document.querySelector('.scene-canvas')?.dataset.cameraTransitioning === 'false');
+  // Approach removal and the transition flag are synchronous, but cameraPose is
+  // a 100 ms diagnostic. Wait for the restored values rather than sampling the
+  // approached pose after the return has already happened.
+  await quiet.waitForFunction((expected) => {
+    const data = document.querySelector('.scene-canvas')?.dataset;
+    const pose = data?.cameraPose?.split(',').map(Number) ?? [];
+    return !data?.solarApproachBody && data?.cameraTransitioning === 'false' && [...expected.position, ...expected.target].every((value, index) => Math.abs(pose[index] - value) <= 0.000001);
+  }, { position: quietBeforeApproach.position, target: quietBeforeApproach.target });
   const quietReturned = await framingSnapshot(quiet);
   check('reduced-motion return is immediate and restores the exact pre-approach pose and projection', sameCameraPose(quietBeforeApproach, quietReturned, 0.000001) && quietReturned.transitioning === 'false' && await quiet.evaluate(() => window.__reducedApproachCanvas === document.querySelector('.scene-canvas canvas')), { before: quietBeforeApproach, after: quietReturned });
   await shot(quiet, 'desktop-solar-returned-reduced-motion');
@@ -1860,6 +1970,16 @@ try {
   const staticNasaBefore = await fallbackPage.locator('.static-neighbourhood .nasa-exoplanet-host').evaluateAll((elements) => elements.map((element) => `${element.getAttribute('cx')},${element.getAttribute('cy')}`).join('|'));
   await noOverflow(fallbackPage, 'no-WebGL Gaia neighbourhood');
   await shot(fallbackPage, 'desktop-static-neighbourhood');
+  await fallbackPage.setViewportSize({ width: 375, height: 812 });
+  await noOverflow(fallbackPage, 'mobile no-WebGL Gaia neighbourhood');
+  const mobileStaticNeighbourhood = await fallbackPage.evaluate(() => ({
+    narrativeHeight: document.querySelector('.neighbourhood-copy').getBoundingClientRect().height,
+    manipulationState: document.querySelector('.app')?.dataset.sceneManipulation ?? null,
+    stillVisible: Boolean(document.querySelector('.static-neighbourhood')?.getBoundingClientRect().height),
+  }));
+  check('mobile no-WebGL neighbourhood retains compact narrative, course, method, and time controls without a manipulation state', mobileStaticNeighbourhood.narrativeHeight < 350 && mobileStaticNeighbourhood.manipulationState !== 'active' && mobileStaticNeighbourhood.stillVisible && await fallbackPage.getByRole('button', { name: 'Plot course for TRAPPIST-1' }).isVisible() && await fallbackPage.getByText('Catalogue & distance method', { exact: true }).isVisible() && await fallbackPage.locator('.gaia-time').isVisible(), mobileStaticNeighbourhood);
+  await shot(fallbackPage, 'mobile-static-neighbourhood');
+  await fallbackPage.setViewportSize({ width: 1280, height: 800 });
   await fallbackPage.getByRole('button', { name: 'Next 1,000 years' }).click();
   await fallbackPage.waitForFunction(({ before, sourceId }) => document.querySelector(`[data-gaia-source="${sourceId}"]`)?.getAttribute('data-display-position') !== before, { before: staticBarnardBefore, sourceId: BARNARD_SOURCE_ID });
   check('no-WebGL Gaia step changes actual SVG geometry and exact state with an honest still label', fallbackPage.url().includes('gaiaTime=1000') && await staticBarnard.getAttribute('data-display-position') !== staticBarnardBefore && (await fallbackPage.locator('.static-neighbourhood svg').getAttribute('aria-label'))?.includes('J2016.0 + 1,000 Julian years · TCB') && await fallbackPage.locator('.gaia-time').getByText(/Still reconstruction · same derived directions/).isVisible());

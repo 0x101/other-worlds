@@ -14,6 +14,7 @@ import { dampingFactorForDelta, fitPerspectiveDistance, perspectiveViewOffset, t
 import { gaiaInspection, hostInspection, nearestPointInspection, placeInspectionTooltip, planetInspection, solarInspection, type InspectionRect, type ObjectInspection, type PointInspectionCandidate } from '../lib/inspection';
 import { displayRangeFeedback, placeDirectionCue, systemHomeGeometry } from '../lib/wayfinding';
 import { applyBoundaryInput, boundaryReady, boundaryScore, decayBoundaryIntent, type BoundaryDirection, type BoundaryIntentState } from '../lib/boundary-travel';
+import { narrativeShouldRest } from '../lib/narrative-rest';
 
 interface SceneProps {
   catalogue: Catalogue;
@@ -348,6 +349,8 @@ class WorldEngine {
   private solarPlaying = false;
   private solarPlaybackRate = 1;
   private lastSolarReadoutAt = 0;
+  private narrativeReceded: boolean | null = null;
+  private lastManipulationAt = 0;
 
   constructor(private container: HTMLDivElement, catalogue: Catalogue, callbacks: EngineCallbacks, reducedMotion: boolean, lowPower: boolean) {
     this.catalogue = catalogue;
@@ -372,6 +375,7 @@ class WorldEngine {
     this.tooltipDetail = document.createElement('span');
     this.tooltip.append(this.tooltipLabel, this.tooltipDetail);
     const overlayParent = container.parentElement ?? container;
+    this.setNarrativeReceded(false);
     overlayParent.appendChild(this.tooltip);
     this.homeCue = document.createElement('div');
     this.homeCue.className = 'scene-home-cue';
@@ -462,9 +466,26 @@ class WorldEngine {
     this.container.dataset.cameraTransitioning = 'false';
   };
 
-  private beginInteraction = () => {
+  private setNarrativeReceded(receded: boolean): void {
+    if (this.narrativeReceded === receded) return;
+    this.narrativeReceded = receded;
+    const state = receded ? 'active' : 'rest';
+    this.container.dataset.manipulation = state;
+    const app = this.container.parentElement;
+    if (app) app.dataset.sceneManipulation = state;
+  }
+
+  private noteManipulation(): void {
+    this.lastManipulationAt = performance.now();
+    this.setNarrativeReceded(true);
+  }
+
+  private beginInteraction = (event?: { type: string }) => {
     this.framingPristine = false;
     this.interruptCamera();
+    // A pointer-down may become an inspection tap, not a drag. Wheel input is
+    // unambiguous manipulation; single-pointer recession begins after travel.
+    if (event?.type === 'wheel' && (this.controls.enableRotate || this.controls.enableZoom)) this.noteManipulation();
     this.pendingActivation = null;
     this.hoverSuppressed = true;
     this.hoverDirty = false;
@@ -810,7 +831,10 @@ class WorldEngine {
         this.multiPointerGesture = false;
       }
       this.activePointers.add(event.pointerId);
-      if (this.activePointers.size > 1) this.multiPointerGesture = true;
+      if (this.activePointers.size > 1) {
+        this.multiPointerGesture = true;
+        if (this.controls.enableZoom) this.noteManipulation();
+      }
     });
     canvas.addEventListener('pointermove', (event) => {
       this.pointerClient.set(event.clientX, event.clientY);
@@ -818,7 +842,12 @@ class WorldEngine {
         this.touchPositions.set(event.pointerId, { x: event.clientX, y: event.clientY });
         this.trackPinchBoundary();
       }
-      if (this.activePointers.has(event.pointerId) && this.pointerStart.distanceTo(this.pointerClient) > 6) this.pointerDragged = true;
+      if (this.activePointers.has(event.pointerId)) {
+        const dragged = this.pointerStart.distanceTo(this.pointerClient) > 6;
+        if (dragged) this.pointerDragged = true;
+        if ((dragged && this.controls.enableRotate) || (this.activePointers.size > 1 && this.controls.enableZoom)) this.noteManipulation();
+        else if (this.narrativeReceded) this.lastManipulationAt = performance.now();
+      }
       if (this.activePointers.size > 0 || event.pointerType === 'touch') return;
       this.pointerInside = true;
       this.hoverSuppressed = false;
@@ -830,6 +859,7 @@ class WorldEngine {
       const activate = this.activePointers.size === 1 && this.activePointers.has(event.pointerId) && !this.pointerDragged && !this.multiPointerGesture;
       this.activePointers.delete(event.pointerId);
       this.touchPositions.delete(event.pointerId);
+      if (this.narrativeReceded) this.lastManipulationAt = performance.now();
       if (this.touchPositions.size < 2) this.pinchSpan = null;
       this.pendingActivation = activate ? { x: event.clientX, y: event.clientY } : null;
       this.hoverSuppressed = true;
@@ -839,6 +869,7 @@ class WorldEngine {
     canvas.addEventListener('pointercancel', (event) => {
       this.activePointers.delete(event.pointerId);
       this.touchPositions.delete(event.pointerId);
+      if (this.narrativeReceded) this.lastManipulationAt = performance.now();
       if (this.touchPositions.size < 2) this.pinchSpan = null;
       this.pendingActivation = null;
       this.hoverSuppressed = true;
@@ -1724,6 +1755,7 @@ class WorldEngine {
       ? this.systemCameraMemory.pose
       : null;
     this.framingPristine = restoreSystemPose === null;
+    this.setNarrativeReceded(false);
     this.pendingActivation = null;
     this.hoverSuppressed = true;
     this.hoverDirty = false;
@@ -2165,6 +2197,13 @@ class WorldEngine {
       if (this.controls.enableDamping) this.controls.dampingFactor = dampingFactorForDelta(0.055, elapsedSeconds);
       controlsChanged = this.controls.update(elapsedSeconds);
     }
+    if (this.narrativeReceded && narrativeShouldRest({
+      elapsedMs: now - this.lastManipulationAt,
+      activePointers: this.activePointers.size,
+      // Ambient atlas rotation is not unresolved direct-manipulation damping.
+      controlsChanging: controlsChanged && !this.controls.autoRotate,
+      reducedMotion: this.reducedMotion,
+    })) this.setNarrativeReceded(false);
     if (this.currentView === 'neighbourhood' && (controlsChanged || this.gaiaVisibilityDirty)) this.updateGaiaVisibility();
     this.processPointer();
     this.updateHoverPresentation();
@@ -2222,6 +2261,7 @@ class WorldEngine {
   }
 
   dispose(): void {
+    this.setNarrativeReceded(false);
     this.stopSolarPlayback(false);
     this.renderer.setAnimationLoop(null);
     this.resizeObserver.disconnect();
