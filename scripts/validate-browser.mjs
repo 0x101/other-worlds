@@ -121,6 +121,117 @@ async function staticCloseLayout(page, label) {
   check(`${label}: static close-study body and caption stay in-frame and clear of controls`, layout.inside && layout.collisions.length === 0, layout);
 }
 
+// Deliberately scroll past a place boundary, letting the intent cue gather
+// before the confirmed crossing navigates. The fire flips `data-boundary-state`
+// to `ready` synchronously; stopping there matters because every further wheel
+// tick would interrupt the arrival camera transition (direct manipulation
+// intentionally cancels camera travel) and strand the camera off the fit pose.
+// Arrival is witnessed by the React-committed `.app` data-view, not the slow
+// diagnostic mirror. Returns what the gesture produced.
+async function wheelTowardBoundary(page, deltaY, { onGathering = null, untilView = null, maxTicks = 16 } = {}) {
+  const box = await page.locator('.scene-canvas').boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  let sawGathering = false;
+  let peakScore = 0;
+  let gatheringCaptured = false;
+  for (let i = 0; i < maxTicks; i += 1) {
+    await page.mouse.wheel(0, deltaY);
+    await page.waitForTimeout(130);
+    const outcome = await page.evaluate((expectedView) => {
+      const data = document.querySelector('.scene-canvas')?.dataset;
+      if (data?.boundaryState === 'ready') return { stop: true };
+      if (expectedView && document.querySelector('.app')?.dataset.view === expectedView) return { stop: true };
+      return data?.boundaryState === 'gathering' ? { gathering: true, score: Number(data.boundaryScore ?? '0') } : null;
+    }, untilView);
+    if (outcome?.gathering) {
+      sawGathering = true;
+      peakScore = Math.max(peakScore, outcome.score);
+      if (!gatheringCaptured && onGathering) {
+        gatheringCaptured = true;
+        await onGathering();
+      }
+      continue;
+    }
+    if (outcome?.stop) {
+      const arrived = untilView
+        ? await page.waitForFunction((view) => document.querySelector('.app')?.dataset.view === view, untilView, { timeout: 15_000 }).then(() => true).catch(() => false)
+        : false;
+      return { sawGathering, peakScore, arrived };
+    }
+  }
+  return { sawGathering, peakScore, arrived: false };
+}
+
+// Deliberately pinch past a place boundary with real CDP touch input. A closing
+// pinch (endSpan < startSpan) dollies the camera out; a spreading pinch dollies
+// in — matching OrbitControls. Returns what the gestures produced.
+async function pinchTowardBoundary(context, page, { startSpan, endSpan, steps = 6, untilView = null, maxGestures = 6, onGathering = null }) {
+  const box = await page.locator('.scene-canvas').boundingBox();
+  const cx = box.x + box.width / 2;
+  const maxSpan = Math.max(startSpan, endSpan);
+  // Both fingertips must land on bare canvas rather than overlay chrome (the
+  // mobile neighbourhood's copy and primary action cover the canvas centre).
+  // Scan downward from the centre for a row that is canvas at every fingertip x.
+  const cy = await page.evaluate(({ top, bottom, height, cx: centreX, span }) => {
+    const isCanvas = (x, y) => document.elementFromPoint(x, y)?.tagName === 'CANVAS';
+    const rows = [];
+    for (let y = top + height / 2; y < bottom - 40; y += 24) rows.push(y);
+    for (let y = top + height / 2 - 24; y > top + 40; y -= 24) rows.push(y);
+    return rows.find((y) => isCanvas(centreX - span / 2, y) && isCanvas(centreX, y) && isCanvas(centreX + span / 2, y)) ?? null;
+  }, { top: box.y, bottom: box.y + box.height, height: box.height, cx, span: maxSpan });
+  if (cy === null) throw new Error('No bare-canvas pinch row inside the scene.');
+  let sawGathering = false;
+  let gatheringCaptured = false;
+  const session = await context.newCDPSession(page);
+  try {
+    for (let gesture = 0; gesture < maxGestures; gesture += 1) {
+      await session.send('Input.dispatchTouchEvent', {
+        type: 'touchStart',
+        touchPoints: [
+          { x: cx - startSpan / 2, y: cy, id: 1 },
+          { x: cx + startSpan / 2, y: cy, id: 2 },
+        ],
+      });
+      for (let step = 1; step <= steps; step += 1) {
+        const span = startSpan + ((endSpan - startSpan) * step) / steps;
+        await session.send('Input.dispatchTouchEvent', {
+          type: 'touchMove',
+          touchPoints: [
+            { x: cx - span / 2, y: cy, id: 1 },
+            { x: cx + span / 2, y: cy, id: 2 },
+          ],
+        });
+        await page.waitForTimeout(60);
+        const outcome = await page.evaluate((expectedView) => {
+          const data = document.querySelector('.scene-canvas')?.dataset;
+          if (data?.boundaryState === 'ready') return { stop: true };
+          if (expectedView && document.querySelector('.app')?.dataset.view === expectedView) return { stop: true };
+          return data?.boundaryState === 'gathering' ? { gathering: true } : null;
+        }, untilView);
+        if (outcome?.gathering) {
+          sawGathering = true;
+          if (!gatheringCaptured && onGathering) {
+            gatheringCaptured = true;
+            await onGathering();
+          }
+        }
+        if (outcome?.stop) {
+          await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+          const arrived = untilView
+            ? await page.waitForFunction((view) => document.querySelector('.app')?.dataset.view === view, untilView, { timeout: 15_000 }).then(() => true).catch(() => false)
+            : false;
+          return { sawGathering, arrived };
+        }
+      }
+      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await page.waitForTimeout(120);
+    }
+  } finally {
+    await session.detach();
+  }
+  return { sawGathering, arrived: false };
+}
+
 async function framingSnapshot(page) {
   return page.locator('.scene-canvas').evaluate((element) => {
     const data = element.dataset;
@@ -357,6 +468,44 @@ try {
   check('Fit Earth restores the fitted whole-place pose after zoom', Math.abs(Math.hypot(...earthFitted.position) - earthFitted.fitDistance) < 0.001 && earthFitted.transitioning === 'false', earthFitted);
   await noOverflow(page, 'desktop Earth');
   await shot(page, 'desktop-earth');
+  // Gate D: deliberate outward boundary travel from Earth gathers a cue, then crosses.
+  await page.evaluate(() => { window.__boundaryEarthCanvas = document.querySelector('.scene-canvas canvas'); });
+  const earthBoundaryLayout = { collisions: [], inside: false };
+  const earthBoundary = await wheelTowardBoundary(page, 240, {
+    untilView: 'solar',
+    onGathering: async () => {
+      const layout = await page.evaluate(() => {
+        const cue = document.querySelector('.scene-boundary-cue');
+        const rect = cue.getBoundingClientRect();
+        const overlaps = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
+        const obstacles = [...document.querySelectorAll('.journey-position, .scene-range-cue, .scene-home-cue, .earth-copy, .scene-return')].filter((element) => !element.hidden).map((element) => element.getBoundingClientRect());
+        return {
+          inside: rect.left >= 0 && rect.top >= 0 && rect.right <= innerWidth && rect.bottom <= innerHeight,
+          collisions: obstacles.filter((other) => overlaps(rect, other)).map((other) => `${Math.round(other.left)},${Math.round(other.top)}`),
+          visible: !cue.hidden,
+        };
+      });
+      earthBoundaryLayout.inside = layout.inside;
+      earthBoundaryLayout.collisions = layout.collisions;
+      earthBoundaryLayout.visible = layout.visible;
+      await shot(page, 'desktop-earth-boundary-cue');
+    },
+  });
+  check('Earth outward boundary scroll gathers an in-frame travel cue before any navigation', earthBoundary.sawGathering && earthBoundaryLayout.visible && earthBoundaryLayout.inside && earthBoundaryLayout.collisions.length === 0, { ...earthBoundary, ...earthBoundaryLayout });
+  check('deliberate continued outward scroll travels from Earth to the Solar System on the same canvas', earthBoundary.arrived && await page.evaluate(() => window.__boundaryEarthCanvas === document.querySelector('.scene-canvas canvas')), earthBoundary);
+  await ready(page, 'solar');
+  check('boundary state resets after the crossing', await page.locator('.scene-canvas').getAttribute('data-boundary-state') === 'idle');
+  await page.getByRole('button', { name: 'Back to Earth' }).click();
+  await ready(page, 'earth');
+  const incidental = await wheelTowardBoundary(page, 240, { maxTicks: 2 });
+  await page.waitForTimeout(3600);
+  check('incidental outward ticks decay without navigating away from Earth', incidental.sawGathering && (await page.evaluate(() => window.__OTHER_WORLDS__?.view)) === 'earth' && (await page.locator('.scene-canvas').getAttribute('data-boundary-state')) === 'idle', incidental);
+  const gathered = await wheelTowardBoundary(page, 240, { maxTicks: 3 });
+  await page.mouse.wheel(0, -240);
+  await page.waitForTimeout(200);
+  check('an explicit inward retreat cancels a gathered outward crossing', gathered.sawGathering && (await page.locator('.scene-canvas').getAttribute('data-boundary-state')) === 'idle' && (await page.evaluate(() => window.__OTHER_WORLDS__?.view)) === 'earth', gathered);
+  await page.getByRole('button', { name: 'Fit Earth' }).click();
+  await page.waitForTimeout(1800);
   performance.earth = await page.evaluate(() => ({ ...window.__OTHER_WORLDS__, resources: performance.getEntriesByType('resource').length, transferBytes: performance.getEntriesByType('resource').reduce((sum, entry) => sum + (entry.transferSize || 0), 0) }));
   check('Earth opens without an unsolicited live-style satellite tracker', await page.locator('.iss-expedition').count() === 0 && !page.url().includes('iss='));
   // A wheel can precede the next two-second diagnostic sample. Compare only a settled post-Fit camera.
@@ -856,6 +1005,22 @@ try {
   }, { before: shiftedReloadBefore, original: observerBefore.nasa, expected: patternSunAt2000 }));
   await shot(page, 'desktop-gaia-sun-restored');
   await page.getByRole('button', { name: 'Reset to Gaia J2016.0' }).click();
+  await page.waitForFunction(() => document.querySelector('.scene-canvas')?.dataset.gaiaYearOffset === '0');
+  // Gate D: the inward gesture returns from the neighbourhood to the Solar System, and the outward gesture crosses back.
+  await page.evaluate(() => { window.__boundaryGaiaCanvas = document.querySelector('.scene-canvas canvas'); });
+  const gaiaReturn = await wheelTowardBoundary(page, -240, {
+    untilView: 'solar',
+    onGathering: async () => { await shot(page, 'desktop-neighbourhood-return-cue'); },
+  });
+  check('deliberate inward scroll from the neighbourhood gathers the home cue and returns to the Solar System on the same canvas', gaiaReturn.sawGathering && gaiaReturn.arrived && await page.evaluate(() => window.__boundaryGaiaCanvas === document.querySelector('.scene-canvas canvas')), gaiaReturn);
+  await ready(page, 'solar');
+  const solarOutward = await wheelTowardBoundary(page, 240, {
+    untilView: 'neighbourhood',
+    onGathering: async () => { await shot(page, 'desktop-solar-boundary-cue'); },
+  });
+  check('deliberate outward scroll from the Solar System gathers the cue and reaches the Gaia neighbourhood on the same canvas', solarOutward.sawGathering && solarOutward.arrived && await page.evaluate(() => window.__boundaryGaiaCanvas === document.querySelector('.scene-canvas canvas')), solarOutward);
+  await ready(page, 'neighbourhood');
+  check('the boundary detour preserves the exact Gaia observer and selected time', await page.locator('.scene-canvas').evaluate((element) => element.dataset.gaiaObserver === 'sun' && element.dataset.gaiaYearOffset === '0'));
 
   await page.getByRole('button', { name: 'Plot course for TRAPPIST-1' }).click();
   await ready(page, 'system');
@@ -1304,6 +1469,18 @@ try {
   const mobileReturned = await framingSnapshot(phone);
   check('mobile touch return restores the complete pre-approach pose and projection', sameCameraPose(beforeMobileApproach, mobileReturned, 0.00005) && await phone.evaluate(() => window.__mobileFramingCanvas === document.querySelector('.scene-canvas canvas')), { before: beforeMobileApproach, after: mobileReturned });
   await shot(phone, 'mobile-solar-returned');
+  // Gate D: a deliberate closing pinch crosses the Solar boundary outward; a spreading pinch returns home.
+  const mobileOutward = await pinchTowardBoundary(mobile, phone, {
+    startSpan: 250,
+    endSpan: 70,
+    untilView: 'neighbourhood',
+    onGathering: async () => { await shot(phone, 'mobile-solar-boundary-cue'); },
+  });
+  check('mobile closing pinch past the Solar boundary gathers the cue and travels to the nearby suns', mobileOutward.sawGathering && mobileOutward.arrived, mobileOutward);
+  await ready(phone, 'neighbourhood');
+  const mobileInward = await pinchTowardBoundary(mobile, phone, { startSpan: 70, endSpan: 250, untilView: 'solar' });
+  check('mobile spreading pinch past the neighbourhood boundary returns to the Solar System', mobileInward.sawGathering && mobileInward.arrived, mobileInward);
+  await ready(phone, 'solar');
   await phone.getByRole('button', { name: 'Travel to nearby suns' }).click();
   await ready(phone, 'neighbourhood');
   await noOverflow(phone, 'mobile Gaia neighbourhood');
@@ -1557,6 +1734,14 @@ try {
   const quietReturned = await framingSnapshot(quiet);
   check('reduced-motion return is immediate and restores the exact pre-approach pose and projection', sameCameraPose(quietBeforeApproach, quietReturned, 0.000001) && quietReturned.transitioning === 'false' && await quiet.evaluate(() => window.__reducedApproachCanvas === document.querySelector('.scene-canvas canvas')), { before: quietBeforeApproach, after: quietReturned });
   await shot(quiet, 'desktop-solar-returned-reduced-motion');
+  // Gate D: reduced-motion boundary travel stays immediate and keeps the same canvas.
+  await quiet.evaluate(() => { window.__quietBoundaryCanvas = document.querySelector('.scene-canvas canvas'); });
+  const quietOutward = await wheelTowardBoundary(quiet, 240, { untilView: 'neighbourhood' });
+  check('reduced-motion outward boundary scroll reaches the nearby suns without a camera transition or canvas rebuild', quietOutward.sawGathering && quietOutward.arrived && await quiet.evaluate(() => window.__quietBoundaryCanvas === document.querySelector('.scene-canvas canvas')) && await quiet.locator('.scene-canvas').getAttribute('data-camera-transitioning') === 'false', quietOutward);
+  await ready(quiet, 'neighbourhood');
+  const quietInward = await wheelTowardBoundary(quiet, -240, { untilView: 'solar' });
+  check('reduced-motion inward boundary scroll returns to the Solar System on the same canvas', quietInward.sawGathering && quietInward.arrived && await quiet.evaluate(() => window.__quietBoundaryCanvas === document.querySelector('.scene-canvas canvas')) && await quiet.locator('.scene-canvas').getAttribute('data-camera-transitioning') === 'false', quietInward);
+  await ready(quiet, 'solar');
   await quiet.getByRole('button', { name: 'Travel to nearby suns' }).click();
   await ready(quiet, 'neighbourhood');
   await noOverflow(quiet, 'reduced-motion Gaia neighbourhood');
@@ -1612,6 +1797,7 @@ try {
   await fallbackPage.goto(base, { waitUntil: 'networkidle' });
   await fallbackPage.locator('.static-earth').waitFor();
   check('no-WebGL cold start renders a still Earth', await fallbackPage.locator('.app').getAttribute('data-view') === 'earth' && await fallbackPage.locator('.static-earth').isVisible());
+  check('no-WebGL still Earth carries no boundary travel cue', await fallbackPage.locator('.scene-boundary-cue').count() === 0);
   await shot(fallbackPage, 'desktop-static-earth');
   await fallbackPage.getByRole('button', { name: 'Meet the ISS' }).click();
   await fallbackPage.getByTestId('static-iss').waitFor();
@@ -1642,6 +1828,7 @@ try {
   await fallbackPage.locator('.static-solar').waitFor();
   const staticSolarCopy = await fallbackPage.locator('.solar-copy p').textContent();
   check('no-WebGL journey reaches an honest still Solar System', await fallbackPage.locator('.app').getAttribute('data-view') === 'solar' && await fallbackPage.locator('.static-solar').isVisible() && staticSolarCopy?.includes('Still view · choose an instant below.') && !staticSolarCopy.includes('Drag to change your viewpoint.'));
+  check('no-WebGL still Solar System carries no boundary travel cue', await fallbackPage.locator('.scene-boundary-cue').count() === 0);
   const staticMercuryBefore = await fallbackPage.locator('.static-solar [data-solar-body="Mercury"]').getAttribute('data-eqj-au');
   await fallbackPage.getByRole('button', { name: 'Next day', exact: true }).click();
   check('no-WebGL epoch stepping updates retained EQJ vectors and explicit still caption', await fallbackPage.locator('.static-solar [data-solar-body="Mercury"]').getAttribute('data-eqj-au') !== staticMercuryBefore && (await fallbackPage.locator('.static-solar svg').getAttribute('aria-label')).includes('27 NOV 2026 · 00:00 UTC') && await fallbackPage.locator('.static-solar [data-solar-body="Mercury"]').getAttribute('data-ecl-au') !== null);

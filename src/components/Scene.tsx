@@ -13,6 +13,7 @@ import { SOLAR_MAX_EPOCH, advanceSolarEpochMs, solarEpochAtMs, solarEpochMs } fr
 import { dampingFactorForDelta, fitPerspectiveDistance, perspectiveViewOffset, type FrameRect } from '../lib/framing';
 import { gaiaInspection, hostInspection, nearestPointInspection, placeInspectionTooltip, planetInspection, solarInspection, type InspectionRect, type ObjectInspection, type PointInspectionCandidate } from '../lib/inspection';
 import { displayRangeFeedback, placeDirectionCue, systemHomeGeometry } from '../lib/wayfinding';
+import { applyBoundaryInput, boundaryReady, boundaryScore, decayBoundaryIntent, type BoundaryDirection, type BoundaryIntentState } from '../lib/boundary-travel';
 
 interface SceneProps {
   catalogue: Catalogue;
@@ -37,6 +38,7 @@ interface SceneProps {
   onSolarPlaybackFrame: (epoch: string) => void;
   onSolarPlaybackReadout: (epoch: string) => void;
   onSolarPlaybackCommit: (epoch: string) => void;
+  onBoundaryTravel: (direction: BoundaryDirection) => void;
   onReady: () => void;
   onFailure: () => void;
 }
@@ -49,6 +51,7 @@ interface EngineCallbacks {
   onSolarPlaybackFrame: (epoch: string) => void;
   onSolarPlaybackReadout: (epoch: string) => void;
   onSolarPlaybackCommit: (epoch: string) => void;
+  onBoundaryTravel: (direction: BoundaryDirection) => void;
   onFailure: () => void;
 }
 
@@ -316,6 +319,13 @@ class WorldEngine {
   private homeCueText: HTMLSpanElement;
   private rangeCue: HTMLDivElement;
   private rangeCueText: HTMLSpanElement;
+  private boundaryCue: HTMLDivElement;
+  private boundaryCueText: HTMLSpanElement;
+  private boundaryMeterFill: HTMLElement;
+  private boundaryIntent: BoundaryIntentState | null = null;
+  private boundaryFired = false;
+  private pinchSpan: number | null = null;
+  private touchPositions = new Map<number, { x: number; y: number }>();
   private renderFrame = 0;
   private raycastCount = 0;
   private hoverRaycastCount = 0;
@@ -382,7 +392,17 @@ class WorldEngine {
     rangeLabel.textContent = 'DISPLAY MOVEMENT · NOT PHYSICAL ALTITUDE';
     this.rangeCueText = document.createElement('span');
     this.rangeCue.append(rangeLabel, this.rangeCueText);
-    overlayParent.append(this.homeCue, this.rangeCue);
+    this.boundaryCue = document.createElement('div');
+    this.boundaryCue.className = 'scene-boundary-cue';
+    this.boundaryCue.setAttribute('role', 'status');
+    this.boundaryCue.hidden = true;
+    this.boundaryCueText = document.createElement('span');
+    const boundaryMeter = document.createElement('i');
+    boundaryMeter.setAttribute('aria-hidden', 'true');
+    this.boundaryMeterFill = document.createElement('b');
+    boundaryMeter.appendChild(this.boundaryMeterFill);
+    this.boundaryCue.append(this.boundaryCueText, boundaryMeter);
+    overlayParent.append(this.homeCue, this.rangeCue, this.boundaryCue);
     this.hoverRing = new THREE.Mesh(
       new THREE.RingGeometry(0.82, 1, 48),
       new THREE.MeshBasicMaterial({ color: 0xe5c49a, transparent: true, opacity: 0.9, depthTest: false, depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false }),
@@ -403,6 +423,8 @@ class WorldEngine {
     this.controls.zoomSpeed = 0.65;
     this.renderer.domElement.addEventListener('pointerdown', this.beginInteraction, { capture: true });
     this.renderer.domElement.addEventListener('wheel', this.beginInteraction, { capture: true, passive: true });
+    // Registered after OrbitControls so each gesture is measured against the already-clamped camera.
+    this.renderer.domElement.addEventListener('wheel', this.handleBoundaryWheel, { passive: true });
     this.controls.addEventListener('start', this.beginInteraction);
     this.controls.addEventListener('end', () => this.emitCamera());
     // OrbitControls can apply wheel input before the next animation frame.
@@ -487,6 +509,118 @@ class WorldEngine {
     };
     this.controls.enabled = false;
     this.container.dataset.cameraTransitioning = 'true';
+  }
+
+  /**
+   * The declared gesture boundary for the current place: the whole-place fit
+   * distance for outward travel, or a fraction of the neighbourhood reference
+   * distance for the inward return toward the Sun. Display-space only.
+   */
+  private boundarySpec(): { direction: BoundaryDirection; boundary: number } | null {
+    if (this.currentView === 'earth' || (this.currentView === 'solar' && !this.solarApproachState)) return { direction: 'out', boundary: this.fitReferenceDistance * 1.001 };
+    if (this.currentView === 'neighbourhood') return { direction: 'in', boundary: Math.hypot(7, 44) * 0.72 };
+    return null;
+  }
+
+  private setBoundaryIntent(intent: BoundaryIntentState | null): void {
+    this.boundaryIntent = intent;
+    this.syncBoundaryCue();
+  }
+
+  private accumulateBoundary(direction: BoundaryDirection, units: number): void {
+    if (this.boundaryFired) return;
+    const now = performance.now();
+    const intent = applyBoundaryInput(this.boundaryIntent, direction, units, now);
+    this.boundaryIntent = intent;
+    if (boundaryReady(intent)) {
+      this.boundaryFired = true;
+      this.boundaryIntent = null;
+      this.container.dataset.boundaryState = 'ready';
+      this.boundaryCue.hidden = true;
+      this.callbacks.onBoundaryTravel(direction);
+      return;
+    }
+    this.syncBoundaryCue();
+  }
+
+  private advanceBoundaryDecay(): void {
+    if (!this.boundaryIntent) return;
+    const next = decayBoundaryIntent(this.boundaryIntent, performance.now());
+    if (next && next.units === this.boundaryIntent.units && next.lastAt === this.boundaryIntent.lastAt) return;
+    this.boundaryIntent = next;
+    this.syncBoundaryCue();
+  }
+
+  private syncBoundaryCue(): void {
+    const intent = this.boundaryIntent;
+    const spec = this.boundarySpec();
+    if (!intent || !spec || intent.direction !== spec.direction) {
+      this.boundaryCue.hidden = true;
+      this.container.dataset.boundaryState = 'idle';
+      delete this.container.dataset.boundaryDirection;
+      delete this.container.dataset.boundaryScore;
+      return;
+    }
+    const score = boundaryScore(intent);
+    this.container.dataset.boundaryState = 'gathering';
+    this.container.dataset.boundaryDirection = intent.direction;
+    this.container.dataset.boundaryScore = score.toFixed(3);
+    if (score <= 0.02) {
+      this.boundaryCue.hidden = true;
+      return;
+    }
+    this.boundaryCueText.textContent = this.currentView === 'earth'
+      ? 'Whole Earth framed · keep zooming out to travel to the Solar System'
+      : this.currentView === 'solar'
+        ? 'Whole system framed · keep zooming out to travel to the nearby suns'
+        : 'Keep zooming toward the Sun to return to the Solar System';
+    this.boundaryMeterFill.style.transform = `scaleX(${score.toFixed(3)})`;
+    this.boundaryCue.hidden = false;
+  }
+
+  private handleBoundaryWheel = (event: WheelEvent): void => {
+    const spec = this.boundarySpec();
+    if (!spec || !this.controls.enabled || this.transition) {
+      if (this.boundaryIntent) this.setBoundaryIntent(null);
+      return;
+    }
+    const pushing = spec.direction === 'out' ? event.deltaY > 0 : event.deltaY < 0;
+    if (!pushing) {
+      // An explicit retreat cancels a gathered crossing immediately.
+      if (this.boundaryIntent) this.setBoundaryIntent(null);
+      return;
+    }
+    const distance = this.camera.position.distanceTo(this.controls.target);
+    const pastBoundary = spec.direction === 'out' ? distance >= spec.boundary : distance <= spec.boundary;
+    if (!pastBoundary) return;
+    this.accumulateBoundary(spec.direction, 1);
+  };
+
+  private trackPinchBoundary(): void {
+    if (this.touchPositions.size !== 2) {
+      this.pinchSpan = null;
+      return;
+    }
+    const [first, second] = [...this.touchPositions.values()];
+    const span = Math.hypot(first.x - second.x, first.y - second.y);
+    const previous = this.pinchSpan;
+    this.pinchSpan = span;
+    if (previous === null) return;
+    const spec = this.boundarySpec();
+    if (!spec || !this.controls.enabled || this.transition) return;
+    const delta = span - previous;
+    if (Math.abs(delta) < 0.5) return;
+    // OrbitControls pinch: spreading the fingers dollies IN (radius shrinks),
+    // closing them dollies OUT — the same mapping as a map app.
+    const pushing = spec.direction === 'out' ? delta < 0 : delta > 0;
+    if (!pushing) {
+      if (this.boundaryIntent) this.setBoundaryIntent(null);
+      return;
+    }
+    const distance = this.camera.position.distanceTo(this.controls.target);
+    const pastBoundary = spec.direction === 'out' ? distance >= spec.boundary : distance <= spec.boundary;
+    if (!pastBoundary) return;
+    this.accumulateBoundary(spec.direction, Math.abs(delta) / 48);
   }
 
   private safeFrame(): FrameRect {
@@ -669,6 +803,7 @@ class WorldEngine {
     canvas.addEventListener('pointerdown', (event) => {
       this.pointerInside = true;
       this.pointerClient.set(event.clientX, event.clientY);
+      if (event.pointerType === 'touch') this.touchPositions.set(event.pointerId, { x: event.clientX, y: event.clientY });
       if (this.activePointers.size === 0) {
         this.pointerStart.set(event.clientX, event.clientY);
         this.pointerDragged = false;
@@ -679,6 +814,10 @@ class WorldEngine {
     });
     canvas.addEventListener('pointermove', (event) => {
       this.pointerClient.set(event.clientX, event.clientY);
+      if (this.touchPositions.has(event.pointerId)) {
+        this.touchPositions.set(event.pointerId, { x: event.clientX, y: event.clientY });
+        this.trackPinchBoundary();
+      }
       if (this.activePointers.has(event.pointerId) && this.pointerStart.distanceTo(this.pointerClient) > 6) this.pointerDragged = true;
       if (this.activePointers.size > 0 || event.pointerType === 'touch') return;
       this.pointerInside = true;
@@ -690,6 +829,8 @@ class WorldEngine {
       this.pointerClient.set(event.clientX, event.clientY);
       const activate = this.activePointers.size === 1 && this.activePointers.has(event.pointerId) && !this.pointerDragged && !this.multiPointerGesture;
       this.activePointers.delete(event.pointerId);
+      this.touchPositions.delete(event.pointerId);
+      if (this.touchPositions.size < 2) this.pinchSpan = null;
       this.pendingActivation = activate ? { x: event.clientX, y: event.clientY } : null;
       this.hoverSuppressed = true;
       this.container.dataset.hoverSuppressed = 'true';
@@ -697,6 +838,8 @@ class WorldEngine {
     });
     canvas.addEventListener('pointercancel', (event) => {
       this.activePointers.delete(event.pointerId);
+      this.touchPositions.delete(event.pointerId);
+      if (this.touchPositions.size < 2) this.pinchSpan = null;
       this.pendingActivation = null;
       this.hoverSuppressed = true;
       this.container.dataset.hoverSuppressed = 'true';
@@ -1612,6 +1755,13 @@ class WorldEngine {
     this.content = new THREE.Group();
     this.scene.add(this.content);
     this.currentView = view;
+    this.boundaryIntent = null;
+    this.boundaryFired = false;
+    this.pinchSpan = null;
+    this.boundaryCue.hidden = true;
+    this.container.dataset.boundaryState = 'idle';
+    delete this.container.dataset.boundaryDirection;
+    delete this.container.dataset.boundaryScore;
     this.currentPlanet = planet;
     this.currentIssEpoch = view === 'earth' ? issEpoch : null;
     this.currentMoonEpoch = view === 'earth' ? moonEpoch : null;
@@ -1983,6 +2133,7 @@ class WorldEngine {
     const elapsedSeconds = Math.max(0, (now - this.lastFrameAt) / 1000);
     this.lastFrameAt = now;
     this.advanceSolarPlayback(elapsedSeconds, now);
+    this.advanceBoundaryDecay();
     if (this.transition) {
       const raw = Math.min(1, (now - this.transition.started) / 1500);
       const progress = raw < 0.5 ? 4 * raw ** 3 : 1 - ((-2 * raw + 2) ** 3) / 2;
@@ -2078,6 +2229,7 @@ class WorldEngine {
     document.removeEventListener('visibilitychange', this.resetFrameClock);
     this.renderer.domElement.removeEventListener('pointerdown', this.beginInteraction, { capture: true });
     this.renderer.domElement.removeEventListener('wheel', this.beginInteraction, { capture: true });
+    this.renderer.domElement.removeEventListener('wheel', this.handleBoundaryWheel);
     this.controls.dispose();
     this.renderer.domElement.removeEventListener('webglcontextlost', this.contextLost);
     this.clearHover();
@@ -2087,6 +2239,7 @@ class WorldEngine {
     this.tooltip.remove();
     this.homeCue.remove();
     this.rangeCue.remove();
+    this.boundaryCue.remove();
     disposeGroup(this.content);
     this.departing.forEach((departing) => disposeGroup(departing.group));
     this.departing = [];
@@ -2113,6 +2266,7 @@ export default function Scene(props: SceneProps) {
         onSolarPlaybackFrame: (epoch) => latest.current.onSolarPlaybackFrame(epoch),
         onSolarPlaybackReadout: (epoch) => latest.current.onSolarPlaybackReadout(epoch),
         onSolarPlaybackCommit: (epoch) => latest.current.onSolarPlaybackCommit(epoch),
+        onBoundaryTravel: (direction) => latest.current.onBoundaryTravel(direction),
         onFailure: () => latest.current.onFailure(),
       }, props.reducedMotion, props.lowPower);
       engineRef.current.setView(props.view, props.planet, props.solarEpoch, props.issEpoch, props.moonEpoch, props.gaiaYearOffset, props.gaiaObserver);

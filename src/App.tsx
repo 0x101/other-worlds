@@ -204,6 +204,15 @@ export default function App() {
     goToView('atlas');
   }
 
+  function handleBoundaryTravel(direction: 'out' | 'in') {
+    const view = journeyRef.current.view;
+    // Deliberate gesture past a place boundary follows the same journey
+    // transition as the equivalent explicit control.
+    if (direction === 'out' && view === 'earth') goToView('solar');
+    else if (direction === 'out' && view === 'solar') goToView('neighbourhood');
+    else if (direction === 'in' && view === 'neighbourhood') goToView('solar');
+  }
+
   function selectPlanet(planet: PlanetRow) {
     const current = journeyRef.current;
     setJourneysOpen(false);
@@ -271,6 +280,7 @@ export default function App() {
           onSolarPlaybackFrame={(epoch) => { solarEpochRef.current = epoch; }}
           onSolarPlaybackReadout={setSolarReadoutEpoch}
           onSolarPlaybackCommit={(epoch) => { setSolarPlaying(false); commitSolarEpoch(epoch); }}
+          onBoundaryTravel={handleBoundaryTravel}
           onReady={() => setSceneReady(true)}
           onFailure={() => { setSceneFailed(true); setSceneReady(true); }}
         />
