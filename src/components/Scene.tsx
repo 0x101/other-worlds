@@ -6,6 +6,7 @@ import { displayOrbit, generateWorld, seededRandom, systemArchitecture } from '.
 import { hashString, skyPosition } from '../lib/catalogue';
 import { hostColor, lookBackGeometry, nearbyHosts, solarDisplayBodies } from '../lib/goldenPath';
 import { BARNARD_SOURCE_ID, GAIA_BY_ID, GAIA_NEIGHBOURHOOD, gaiaDisplayColour, gaiaObserverViewAt, gaiaReferencePatternAt, gaiaStateAt, gaiaSunViewAt, gaiaVisibleStars, type GaiaObserver, type GaiaStar } from '../lib/gaia';
+import { GALACTIC_CENTRE_DISPLAY, GALACTIC_CENTRE_ICRS, GALACTIC_GUIDE_RADIUS, GALACTIC_PLANE_SEGMENTS, galacticPlaneDisplayCircle } from '../lib/galactic';
 import { GaiaSpatialIndex, type GaiaSpatialSelection } from '../lib/gaiaSpatial';
 import { issStateAt, issTraceAt } from '../lib/iss';
 import { moonStateAt, moonTraceAt } from '../lib/moon';
@@ -30,6 +31,7 @@ interface SceneProps {
   moonEpoch: string | null;
   gaiaYearOffset: number;
   gaiaObserver: GaiaObserver;
+  galacticFrame: boolean;
   reducedMotion: boolean;
   lowPower: boolean;
   onSelect: (planet: PlanetRow) => void;
@@ -286,6 +288,7 @@ class WorldEngine {
   private currentMoonEpoch: string | null = null;
   private currentGaiaYearOffset = 0;
   private currentGaiaObserver: GaiaObserver = 'sun';
+  private currentGalacticFrame = false;
   private gaiaSources: { star: GaiaStar; position: { x: number; y: number; z: number }; color: THREE.Color }[] = [];
   private gaiaSpatialIndex: GaiaSpatialIndex | null = null;
   private gaiaSpatialSelection: GaiaSpatialSelection | null = null;
@@ -1408,6 +1411,25 @@ class WorldEngine {
     observer.name = 'gaia-observer';
     observer.scale.setScalar(1.05);
     this.content.add(observer);
+
+    // Derived Galactic orientation guides (D037): definitional b = 0 direction
+    // circle plus the Sun-defined centre direction. Static geometry — a pure
+    // direction's (l, b) never moves with selected time or observer translation.
+    const planeCircle = galacticPlaneDisplayCircle();
+    const planePositions = new Float32Array(planeCircle.length * 3);
+    planeCircle.forEach((point, index) => planePositions.set([point.x, point.y, point.z], index * 3));
+    const planeGeometry = new THREE.BufferGeometry();
+    planeGeometry.setAttribute('position', new THREE.BufferAttribute(planePositions, 3));
+    const planeGuide = new THREE.LineLoop(planeGeometry, new THREE.LineBasicMaterial({ color: 0x9db8d9, transparent: true, opacity: 0.26, depthWrite: false }));
+    planeGuide.name = 'galactic-plane-guide';
+    planeGuide.visible = false;
+    this.content.add(planeGuide);
+    const centreGuide = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.spriteTexture, color: 0x9db8d9, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending }));
+    centreGuide.name = 'galactic-centre-guide';
+    centreGuide.scale.setScalar(0.9);
+    centreGuide.position.set(GALACTIC_CENTRE_DISPLAY.x, GALACTIC_CENTRE_DISPLAY.y, GALACTIC_CENTRE_DISPLAY.z);
+    centreGuide.visible = false;
+    this.content.add(centreGuide);
     this.updateNeighbourhood();
   }
 
@@ -1418,7 +1440,7 @@ class WorldEngine {
   }
 
   private clearGaiaDiagnostics(): void {
-    for (const key of ['gaiaBarnardRaDeg', 'gaiaBarnardDecDeg', 'gaiaBarnardDisplay', 'gaiaBarnardRendered', 'nasaHostPositions', 'nasaHostNames', 'gaiaObserver', 'gaiaVisibleCount', 'gaiaCatalogueCount', 'gaiaCulledCount', 'gaiaFullDetailCount', 'gaiaReducedDetailCount', 'gaiaDrawnSourceIds', 'gaiaReducedSourceIds', 'gaiaSpatialNodeCount', 'gaiaSpatialLeafCount', 'gaiaSpatialMaxDepth', 'gaiaSpatialVisitedNodes', 'gaiaSpatialCulledNodes', 'gaiaSpatialUpdateMs', 'gaiaPatternSourceId', 'gaiaPatternRaDeg', 'gaiaPatternDecDeg', 'gaiaPatternPositionPc', 'gaiaPatternObserverDistancePc', 'gaiaPatternDisplay', 'gaiaReferenceThread', 'gaiaReferenceThreadSourceIds', 'gaiaObserverSourceId', 'gaiaObserverDisplay', 'gaiaHomeDisplay', 'gaiaHomePositionPc', 'gaiaHomeDistancePc', 'gaiaHomeRaDeg', 'gaiaHomeDecDeg']) delete this.container.dataset[key];
+    for (const key of ['gaiaBarnardRaDeg', 'gaiaBarnardDecDeg', 'gaiaBarnardDisplay', 'gaiaBarnardRendered', 'nasaHostPositions', 'nasaHostNames', 'gaiaObserver', 'gaiaVisibleCount', 'gaiaCatalogueCount', 'gaiaCulledCount', 'gaiaFullDetailCount', 'gaiaReducedDetailCount', 'gaiaDrawnSourceIds', 'gaiaReducedSourceIds', 'gaiaSpatialNodeCount', 'gaiaSpatialLeafCount', 'gaiaSpatialMaxDepth', 'gaiaSpatialVisitedNodes', 'gaiaSpatialCulledNodes', 'gaiaSpatialUpdateMs', 'gaiaPatternSourceId', 'gaiaPatternRaDeg', 'gaiaPatternDecDeg', 'gaiaPatternPositionPc', 'gaiaPatternObserverDistancePc', 'gaiaPatternDisplay', 'gaiaReferenceThread', 'gaiaReferenceThreadSourceIds', 'gaiaObserverSourceId', 'gaiaObserverDisplay', 'gaiaHomeDisplay', 'gaiaHomePositionPc', 'gaiaHomeDistancePc', 'gaiaHomeRaDeg', 'gaiaHomeDecDeg', 'galacticFrame', 'galacticCentreRaDeg', 'galacticCentreDecDeg', 'galacticCentreDisplay', 'galacticCentreRendered', 'galacticPlaneRadius', 'galacticPlaneSegments', 'galacticPlaneCircle']) delete this.container.dataset[key];
     this.gaiaSources = [];
     this.gaiaSpatialIndex = null;
     this.gaiaSpatialSelection = null;
@@ -1477,6 +1499,20 @@ class WorldEngine {
       : pattern.map((view) => [view.displayPosition.x, view.displayPosition.y, view.displayPosition.z].join(',')).join('|');
     const home = this.content.getObjectByName('gaia-home');
     if (home) this.container.dataset.gaiaHomeDisplay = [home.position.x, home.position.y, home.position.z].join(',');
+    if (this.currentGalacticFrame) {
+      const planeGuide = this.content.getObjectByName('galactic-plane-guide');
+      const planeAttribute = planeGuide instanceof THREE.LineLoop ? planeGuide.geometry.getAttribute('position') : undefined;
+      this.container.dataset.galacticFrame = 'on';
+      this.container.dataset.galacticCentreRaDeg = String(GALACTIC_CENTRE_ICRS.ra);
+      this.container.dataset.galacticCentreDecDeg = String(GALACTIC_CENTRE_ICRS.dec);
+      this.container.dataset.galacticCentreDisplay = [GALACTIC_CENTRE_DISPLAY.x, GALACTIC_CENTRE_DISPLAY.y, GALACTIC_CENTRE_DISPLAY.z].join(',');
+      this.container.dataset.galacticCentreRendered = shifted ? 'hidden-observer' : 'visible';
+      this.container.dataset.galacticPlaneRadius = String(GALACTIC_GUIDE_RADIUS);
+      this.container.dataset.galacticPlaneSegments = String(planeAttribute?.count ?? GALACTIC_PLANE_SEGMENTS);
+      if (planeAttribute) this.container.dataset.galacticPlaneCircle = Array.from({ length: planeAttribute.count }, (_, index) => [planeAttribute.getX(index), planeAttribute.getY(index), planeAttribute.getZ(index)].join(',')).join('|');
+    } else {
+      for (const key of ['galacticFrame', 'galacticCentreRaDeg', 'galacticCentreDecDeg', 'galacticCentreDisplay', 'galacticCentreRendered', 'galacticPlaneRadius', 'galacticPlaneSegments', 'galacticPlaneCircle']) delete this.container.dataset[key];
+    }
     if (shifted) {
       delete this.container.dataset.gaiaBarnardRaDeg;
       delete this.container.dataset.gaiaBarnardDecDeg;
@@ -1580,7 +1616,24 @@ class WorldEngine {
     if (home) home.position.set(homeView?.displayPosition.x ?? 0, homeView?.displayPosition.y ?? 0, homeView?.displayPosition.z ?? 0);
     const observer = this.content.getObjectByName('gaia-observer');
     if (observer) { observer.visible = shifted; observer.position.set(0, 0, 0); }
+    this.syncGalacticGuides();
     this.updateGaiaVisibility();
+  }
+
+  private syncGalacticGuides(): void {
+    const on = this.currentView === 'neighbourhood' && this.currentGalacticFrame;
+    const planeGuide = this.content.getObjectByName('galactic-plane-guide');
+    if (planeGuide) planeGuide.visible = on;
+    const centreGuide = this.content.getObjectByName('galactic-centre-guide');
+    // The centre marker is the Sun-defined direction; the b = 0 direction
+    // circle is observer-invariant and remains in the Barnard view.
+    if (centreGuide) centreGuide.visible = on && this.currentGaiaObserver !== 'barnard';
+  }
+
+  setGalacticFrame(on: boolean): void {
+    this.currentGalacticFrame = on === true;
+    this.syncGalacticGuides();
+    if (this.currentView === 'neighbourhood' && this.gaiaSources.length) this.updateGaiaDiagnostics();
   }
 
   setGaiaYearOffset(offset: number): void {
@@ -2364,6 +2417,10 @@ export default function Scene(props: SceneProps) {
   useEffect(() => {
     engineRef.current?.setGaiaObserver(props.gaiaObserver);
   }, [props.gaiaObserver]);
+
+  useEffect(() => {
+    engineRef.current?.setGalacticFrame(props.galacticFrame);
+  }, [props.galacticFrame, props.view]);
 
   useEffect(() => {
     engineRef.current?.setCamera(props.cameraState);

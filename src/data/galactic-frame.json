@@ -1,0 +1,41 @@
+{
+  "schema": "other-worlds/galactic-frame-v1",
+  "title": "IAU Galactic coordinate frame contract for derived neighbourhood orientation guides",
+  "status": "DERIVED",
+  "retrievedAt": "2026-12-03T05:23:14Z",
+  "definition": {
+    "system": "IAU Galactic coordinates, Hipparcos-catalogue formulation as implemented by IAU SOFA iauIcrs2g/iauG2icrs",
+    "northGalacticPoleIcrsRaDeg": 192.85948,
+    "northGalacticPoleIcrsDecDeg": 27.12825,
+    "ascendingNodeGalacticLongitudeDeg": 32.93192,
+    "anglesRegardedAsExact": true,
+    "matrixPolicy": "The rotation matrix is recomputed from the three canonical angles, not copied at 10-decimal precision.",
+    "epochPolicy": "A fixed rotation of ICRS-aligned axes. No precession, frame bias, or epoch adjustment is applied or claimed; it applies unchanged to Gaia J2016.0 directions, derived selected-time directions, and Barnard-observer relative directions because a pure direction's (l, b) is translation-invariant."
+  },
+  "centre": {
+    "galacticLongitudeDeg": 0,
+    "galacticLatitudeDeg": 0,
+    "distancePc": 8178,
+    "distanceStatErrorPc": 13,
+    "distanceSysErrorPc": 22,
+    "distanceStatus": "MEASURED",
+    "distancePolicy": "The published GRAVITY Collaboration 2019 geometric distance is context only; the centre guide is a direction marker and never claims a display-space distance.",
+    "markerPolicy": "The centre marker is the Sun-defined Galactic-centre direction (l = 0, b = 0); it is hidden from the Barnard observer with disclosure because that definition belongs to the home observer."
+  },
+  "planePolicy": "The b = 0 Galactic-equator direction circle is observer-invariant definitional geometry, not an observed structure.",
+  "guideRadiusPolicy": "Display radius encloses the bounded retained catalogue (max logarithmic display radius + 2). It is a display convenience, not a physical quantity.",
+  "expectedCentreIcrs": {
+    "raDeg": 266.4049948010461,
+    "decDeg": -28.936173960138685,
+    "note": "Derived from the canonical angles by this application's own matrix; validated at parse time to 1e-6 degrees as a self-consistency anchor."
+  },
+  "source": {
+    "rotationDocumentation": "https://www.iausofa.org/s/sofa_misc_c.pdf",
+    "rotationImplementation": "IAU SOFA iauIcrs2g / iauG2icrs, Hipparcos-catalogue formulation",
+    "primaryReference": "Perryman M.A.C. & ESA 1997, ESA SP-1200, The Hipparcos and Tycho Catalogues",
+    "anglesQuotedFrom": "https://lists.endsoftwarepatents.org/archive/html/gnuastro-devel/2023-09/msg00011.html",
+    "crossCheck": "kapteyn.celestial precise-angle convention (192.85948121, 27.12825118, 122.93191857) and Murray (1989) eq. 33 matrix, https://www.astro.rug.nl/software/kapteyn/_modules/kapteyn/celestial.html",
+    "centreDistance": "GRAVITY Collaboration (Abuter et al.) 2019, A&A 625, L10, https://arxiv.org/abs/1904.05721",
+    "attribution": "IAU SOFA / Hipparcos catalogue formulation; GRAVITY Collaboration distance context"
+  }
+}

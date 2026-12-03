@@ -193,7 +193,7 @@ export function gaiaDisplayRadius(distancePc: number): number {
   return 5 + Math.log10(distancePc + 1) * 13;
 }
 
-function directionDisplayPosition(ra: number, dec: number, radius: number) {
+export function directionDisplayPosition(ra: number, dec: number, radius: number) {
   return {
     x: radius * Math.cos(dec) * Math.cos(ra),
     y: radius * Math.sin(dec),

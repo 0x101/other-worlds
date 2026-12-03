@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Home, X } from 'lucide-react';
 import type { Catalogue, PlanetRow, ViewName } from '../types';
 import { GOLDEN_PLANET, VIEW_CONTEXT, lookBackGeometry, nearbyHosts, solarDisplayBodies } from '../lib/goldenPath';
 import { GAIA_BY_ID, GAIA_NEIGHBOURHOOD, formatGaiaTime, gaiaObserverViewAt, gaiaVisibleStars, type GaiaObserver, type GaiaStar } from '../lib/gaia';
+import { GALACTIC_FRAME, icrsToGalactic } from '../lib/galactic';
 import { DEFAULT_ISS_EPOCH } from '../lib/iss';
 import { DEFAULT_MOON_EPOCH } from '../lib/moon';
 import SolarTimeControls from './SolarTimeControls';
@@ -21,6 +22,7 @@ interface ExpeditionProps {
   moonEpoch: string | null;
   gaiaYearOffset: number;
   gaiaObserver: GaiaObserver;
+  galacticFrame: boolean;
   solarPlaying: boolean;
   solarPlaybackRate: number;
   reducedMotion: boolean;
@@ -34,21 +36,25 @@ interface ExpeditionProps {
   onMoonEpoch: (epoch: string | null) => void;
   onGaiaYearOffset: (offset: number) => void;
   onGaiaObserver: (observer: GaiaObserver) => void;
+  onGalacticFrame: (on: boolean) => void;
   onSolarPlayingChange: (playing: boolean) => void;
   onSolarPlaybackRateChange: (rate: number) => void;
 }
 
-function Context({ view, gaiaObserver = 'sun' }: { view: ViewName; gaiaObserver?: GaiaObserver }) {
+function Context({ view, gaiaObserver = 'sun', galacticFrame = false }: { view: ViewName; gaiaObserver?: GaiaObserver; galacticFrame?: boolean }) {
   const context = VIEW_CONTEXT[view];
   const shifted = view === 'neighbourhood' && gaiaObserver === 'barnard';
+  const frame = galacticFrame && view === 'neighbourhood'
+    ? shifted ? 'ICRS-aligned axes · geometric only · derived Galactic plane guide · TCB' : 'ICRS-aligned · derived Galactic frame guides · TCB'
+    : shifted ? 'ICRS-aligned axes · geometric only · TCB' : context.frame;
   return (
     <div className="scene-context" aria-label="Current observer, scale, and reference frame">
-      <span>{shifted ? 'Barnard’s Star / derived observer' : context.position}</span><span>{shifted ? 'Observer-relative model distance · compressed display' : context.scale}</span><span>{shifted ? 'ICRS-aligned axes · geometric only · TCB' : context.frame}</span>
+      <span>{shifted ? 'Barnard’s Star / derived observer' : context.position}</span><span>{shifted ? 'Observer-relative model distance · compressed display' : context.scale}</span><span>{frame}</span>
     </div>
   );
 }
 
-export default function Expedition({ catalogue, view, planet, gaiaStar, solarEpoch, solarApproach, issEpoch, moonEpoch, gaiaYearOffset, gaiaObserver, solarPlaying, solarPlaybackRate, reducedMotion, staticMode, onView, onSelect, onGaiaSelect, onSolarApproach, onSolarEpoch, onIssEpoch, onMoonEpoch, onGaiaYearOffset, onGaiaObserver, onSolarPlayingChange, onSolarPlaybackRateChange }: ExpeditionProps) {
+export default function Expedition({ catalogue, view, planet, gaiaStar, solarEpoch, solarApproach, issEpoch, moonEpoch, gaiaYearOffset, gaiaObserver, galacticFrame, solarPlaying, solarPlaybackRate, reducedMotion, staticMode, onView, onSelect, onGaiaSelect, onSolarApproach, onSolarEpoch, onIssEpoch, onMoonEpoch, onGaiaYearOffset, onGaiaObserver, onGalacticFrame, onSolarPlayingChange, onSolarPlaybackRateChange }: ExpeditionProps) {
   const [gaiaMethodOpen, setGaiaMethodOpen] = useState(false);
   useEffect(() => setGaiaMethodOpen(false), [view]);
   if (view === 'earth') {
@@ -122,6 +128,7 @@ export default function Expedition({ catalogue, view, planet, gaiaStar, solarEpo
     const shifted = gaiaObserver === 'barnard';
     const stars = gaiaVisibleStars(gaiaObserver);
     const selectedGaiaState = gaiaStar ? gaiaObserverViewAt(gaiaStar, gaiaYearOffset, gaiaObserver) : null;
+    const selectedGaiaGalactic = galacticFrame && selectedGaiaState ? icrsToGalactic(selectedGaiaState.ra, selectedGaiaState.dec) : null;
     return (
       <>
         <section className={`expedition-copy neighbourhood-copy${shifted ? ' gaia-observer-active' : ''}${gaiaStar ? ' gaia-inspection-active' : ''}`}>
@@ -139,6 +146,7 @@ export default function Expedition({ catalogue, view, planet, gaiaStar, solarEpo
               <button className="icon-button gaia-method-close" onClick={(event) => event.currentTarget.closest('details')?.removeAttribute('open')} aria-label="Close catalogue and distance method"><X size={14} /></button>
               <p>Largest-parallax sources inside a 20 pc gate, with G ≤ 12, parallax S/N ≥ 20, RUWE ≤ 1.4, at least 10 visibility periods, and five-parameter solutions. This is not a complete census. A display-space octree culls offscreen sources; small or distant nodes use smaller, dimmer sprites. Every rendered point remains one exact retained source—no synthetic aggregate stars or binary pages. The selector retains the full bounded set.</p>
               <p>Measured ICRS-aligned directions and proper motions begin at J2016.0 (TCB). Gaia pmra is μα* = μα cos δ. Selected times use constant Cartesian transverse velocity with the Bailer–Jones median distance. Radial velocity is zero only as an explicit model assumption; full covariance is not propagated.</p>
+              <p>The optional Galactic frame overlay applies the IAU rotation in its Hipparcos-catalogue formulation—exact canonical angles: north Galactic pole ICRS α 192.85948°, δ +27.12825°, ascending-node Galactic longitude 32.93192°—to derive Galactic longitude l and latitude b from the displayed directions. The b = 0 equator circle and the Sun-defined centre direction are definitional geometry, not observed structures. The centre-distance context 8,178 ± 13 (stat) ± 22 (sys) pc is the GRAVITY Collaboration 2019 geometric measurement, never a display-space distance. From Barnard’s Star the Sun-defined centre marker is hidden; the b = 0 direction circle is observer-invariant and remains. <a href={GALACTIC_FRAME.source.rotationDocumentation} target="_blank" rel="noreferrer">IAU SOFA frame documentation</a> · <a href="https://arxiv.org/abs/1904.05721" target="_blank" rel="noreferrer">GRAVITY 2019 distance</a></p>
               {shifted ? <><p>Barnard’s selected-time derived Cartesian vector is subtracted from every other retained source. Observer-relative direction and model distance are derived; published medians and intervals remain J2016.0 heliocentric values. Display radius uses model-relative distance without a new interval. This is geometric only: no light-time, aberration, visibility, or observer-surface correction.</p><p>The lines are ours. The stars are real. The six-source thread is an application-only visual guide, not an IAU constellation or a physical association. The observer itself has no sky direction and is omitted. Independent NASA hosts are hidden, not propagated or crossmatched.</p></> : <><p>Published geometric posterior medians and 16th–84th percentile intervals remain J2016.0 distances—not direct parallax inversion or selected-time intervals. Each star’s logarithmic display radius stays fixed at its reference median while its direction moves. The independent NASA hosts remain at archive directions and are not a Gaia crossmatch.</p><p>The faint six-source thread is an application-only visual guide, not an IAU constellation or physical association. Its source identities and positions are measured or derived; only the connecting lines are illustrative.</p></>}
               <label>Inspect by Gaia source ID
                 <select value={gaiaStar?.source_id ?? ''} onChange={(event) => {
@@ -162,7 +170,7 @@ export default function Expedition({ catalogue, view, planet, gaiaStar, solarEpo
             </div>
           </details>
         </section>
-        <GaiaTimeControls offset={gaiaYearOffset} observer={gaiaObserver} staticMode={staticMode} suppressed={gaiaMethodOpen || gaiaStar !== null} onOffset={onGaiaYearOffset} onObserver={onGaiaObserver} />
+        <GaiaTimeControls offset={gaiaYearOffset} observer={gaiaObserver} galacticFrame={galacticFrame} staticMode={staticMode} suppressed={gaiaMethodOpen || gaiaStar !== null} onOffset={onGaiaYearOffset} onObserver={onGaiaObserver} onGalacticFrame={onGalacticFrame} />
         {gaiaStar && selectedGaiaState && (
           <aside className="gaia-inspector" aria-label="Selected Gaia source" aria-live="polite">
             <button className="icon-button" onClick={() => onGaiaSelect(null)} aria-label="Close Gaia source inspector"><X size={15} /></button>
@@ -171,6 +179,7 @@ export default function Expedition({ catalogue, view, planet, gaiaStar, solarEpo
             <dl>
               <div><dt>J2016.0 distance</dt><dd>{gaiaStar.r_med_geo.toFixed(4)} pc <small>{gaiaStar.r_lo_geo.toFixed(4)}–{gaiaStar.r_hi_geo.toFixed(4)} · 16th–84th percentile · heliocentric</small></dd></div>
               <div><dt>{shifted ? 'Barnard-centred RA / Dec' : 'Selected-time RA / Dec'}</dt><dd>{selectedGaiaState.ra.toFixed(6)}° / {selectedGaiaState.dec.toFixed(6)}° <small>Derived · ICRS-aligned{shifted ? ' axes · geometric only' : ''} · TCB</small></dd></div>
+              {selectedGaiaGalactic && <div><dt>Galactic l / b</dt><dd>{selectedGaiaGalactic.l.toFixed(6)}° / {selectedGaiaGalactic.b.toFixed(6)}° <small>Derived from the displayed {shifted ? 'Barnard-centred' : 'selected-time'} direction · IAU frame · definitional, not observed</small></dd></div>}
               {shifted && <div><dt>Model-relative distance</dt><dd>{selectedGaiaState.observerDistancePc.toFixed(4)} pc <small>Derived · no observer-relative interval</small></dd></div>}
               <div><dt>Proper motion μα* / μδ</dt><dd>{gaiaStar.pmra.toFixed(3)} ± {gaiaStar.pmra_error.toFixed(3)} / {gaiaStar.pmdec.toFixed(3)} ± {gaiaStar.pmdec_error.toFixed(3)} <small>mas / Julian year · measured</small></dd></div>
               <div><dt>Parallax</dt><dd>{gaiaStar.parallax.toFixed(3)} ± {gaiaStar.parallax_error.toFixed(3)} mas</dd></div>
@@ -181,8 +190,8 @@ export default function Expedition({ catalogue, view, planet, gaiaStar, solarEpo
             <span>{formatGaiaTime(gaiaYearOffset)} · {shifted ? 'Barnard-centred · ICRS-aligned axes' : 'ICRS-aligned'}</span>
           </aside>
         )}
-        <div className="expedition-disclosure">{shifted ? 'Derived Barnard-centred model · illustrative six-star thread · NASA hosts hidden · no light-time or aberration correction' : 'Gaia DR3 measured J2016.0 astrometry · derived selected-time directions · fixed reference-distance display · illustrative six-star thread · not a complete census'}</div>
-        <Context view={view} gaiaObserver={gaiaObserver} />
+        <div className="expedition-disclosure">{shifted ? 'Derived Barnard-centred model · illustrative six-star thread · NASA hosts hidden · no light-time or aberration correction' : 'Gaia DR3 measured J2016.0 astrometry · derived selected-time directions · fixed reference-distance display · illustrative six-star thread · not a complete census'}{galacticFrame ? ' · derived Galactic frame guides' : ''}</div>
+        <Context view={view} gaiaObserver={gaiaObserver} galacticFrame={galacticFrame} />
       </>
     );
   }

@@ -90,6 +90,10 @@ export default function App() {
     navigate({ gaiaObserver });
   }, [navigate]);
 
+  const selectGalacticFrame = useCallback((galacticFrame: boolean) => {
+    navigate({ galacticFrame });
+  }, [navigate]);
+
   const changeIssEpoch = useCallback((issEpoch: string | null) => {
     const boundary = issEpoch === null || journeyRef.current.issEpoch === null;
     navigate({ issEpoch, moonEpoch: null }, boundary ? 'push' : 'replace');
@@ -270,7 +274,7 @@ export default function App() {
           solarApproach={solarApproach}
           fitRequest={fitRequest}
           issEpoch={journey.issEpoch}
-          moonEpoch={journey.moonEpoch} gaiaYearOffset={journey.gaiaYearOffset} gaiaObserver={journey.gaiaObserver}
+          moonEpoch={journey.moonEpoch} gaiaYearOffset={journey.gaiaYearOffset} gaiaObserver={journey.gaiaObserver} galacticFrame={journey.galacticFrame}
           reducedMotion={reducedMotion}
           lowPower={lowPower}
           onSelect={selectPlanet}
@@ -285,7 +289,7 @@ export default function App() {
           onFailure={() => { setSceneFailed(true); setSceneReady(true); }}
         />
       )}
-      {catalogue && sceneFailed && <StaticScene catalogue={catalogue} view={journey.view} planet={selected} solarEpoch={journey.solarEpoch} solarApproach={solarApproach} issEpoch={journey.issEpoch} moonEpoch={journey.moonEpoch} gaiaYearOffset={journey.gaiaYearOffset} gaiaObserver={journey.gaiaObserver} onSelect={selectPlanet} onGaiaSelect={setSelectedGaia} />}
+      {catalogue && sceneFailed && <StaticScene catalogue={catalogue} view={journey.view} planet={selected} solarEpoch={journey.solarEpoch} solarApproach={solarApproach} issEpoch={journey.issEpoch} moonEpoch={journey.moonEpoch} gaiaYearOffset={journey.gaiaYearOffset} gaiaObserver={journey.gaiaObserver} galacticFrame={journey.galacticFrame} onSelect={selectPlanet} onGaiaSelect={setSelectedGaia} />}
       <div className="scene-vignette" aria-hidden="true" />
 
       <header className="app-header">
@@ -320,7 +324,7 @@ export default function App() {
         </section>
       )}
 
-      {catalogue && <Expedition catalogue={catalogue} view={journey.view} planet={selected} gaiaStar={selectedGaia} solarEpoch={solarReadoutEpoch} solarApproach={solarApproach} issEpoch={journey.issEpoch} moonEpoch={journey.moonEpoch} gaiaYearOffset={journey.gaiaYearOffset} gaiaObserver={journey.gaiaObserver} solarPlaying={solarPlaying} solarPlaybackRate={solarPlaybackRate} reducedMotion={reducedMotion} staticMode={sceneFailed} onView={goToView} onSelect={selectPlanet} onGaiaSelect={setSelectedGaia} onSolarApproach={setSolarApproach} onSolarEpoch={selectSolarEpoch} onIssEpoch={changeIssEpoch} onMoonEpoch={changeMoonEpoch} onGaiaYearOffset={selectGaiaYearOffset} onGaiaObserver={selectGaiaObserver} onSolarPlayingChange={setSolarPlaying} onSolarPlaybackRateChange={setSolarPlaybackRate} />}
+      {catalogue && <Expedition catalogue={catalogue} view={journey.view} planet={selected} gaiaStar={selectedGaia} solarEpoch={solarReadoutEpoch} solarApproach={solarApproach} issEpoch={journey.issEpoch} moonEpoch={journey.moonEpoch} gaiaYearOffset={journey.gaiaYearOffset} gaiaObserver={journey.gaiaObserver} galacticFrame={journey.galacticFrame} solarPlaying={solarPlaying} solarPlaybackRate={solarPlaybackRate} reducedMotion={reducedMotion} staticMode={sceneFailed} onView={goToView} onSelect={selectPlanet} onGaiaSelect={setSelectedGaia} onSolarApproach={setSolarApproach} onSolarEpoch={selectSolarEpoch} onIssEpoch={changeIssEpoch} onMoonEpoch={changeMoonEpoch} onGaiaYearOffset={selectGaiaYearOffset} onGaiaObserver={selectGaiaObserver} onGalacticFrame={selectGalacticFrame} onSolarPlayingChange={setSolarPlaying} onSolarPlaybackRateChange={setSolarPlaybackRate} />}
       {catalogue && !sceneFailed && (journey.view === 'earth' || journey.view === 'solar' || journey.view === 'system') && (
         <button className="scene-fit" onClick={() => { setSolarApproach(null); setFitRequest((request) => request + 1); }} aria-label={journey.view === 'system' ? `Fit ${selected?.hostname ?? 'system'} system` : journey.view === 'earth' ? 'Fit Earth' : 'Fit Solar System'} title="Fit the whole place in the usable view">
           <Maximize2 size={15} /><span>Fit place</span>

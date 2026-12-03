@@ -111,6 +111,7 @@ export interface JourneyState {
   moonEpoch: string | null;
   gaiaYearOffset: number;
   gaiaObserver: import('./lib/gaia').GaiaObserver;
+  galacticFrame: boolean;
   planetName: string | null;
   origin: JourneyOrigin;
   filter: FilterName;

@@ -3,6 +3,7 @@ import { generateWorld, displayOrbit, systemArchitecture } from '../lib/world';
 import { hashString, skyPosition } from '../lib/catalogue';
 import { hostColor, lookBackGeometry, nearbyHosts, solarDisplayBodies } from '../lib/goldenPath';
 import { BARNARD_SOURCE_ID, formatGaiaTime, gaiaDisplayColour, gaiaObserverViewAt, gaiaReferencePatternAt, gaiaSunViewAt, gaiaVisibleStars, type GaiaObserver, type GaiaStar } from '../lib/gaia';
+import { GALACTIC_CENTRE_DISPLAY, GALACTIC_CENTRE_ICRS, GALACTIC_FRAME, GALACTIC_GUIDE_RADIUS, GALACTIC_PLANE_SEGMENTS, galacticPlaneDisplayCircle } from '../lib/galactic';
 import { formatSolarEpoch } from '../lib/solarTime';
 import { formatIssEpoch, issStateAt, issTraceAt } from '../lib/iss';
 import { formatMoonEpoch, moonStateAt, moonTraceAt } from '../lib/moon';
@@ -18,11 +19,12 @@ interface StaticSceneProps {
   moonEpoch: string | null;
   gaiaYearOffset: number;
   gaiaObserver: GaiaObserver;
+  galacticFrame: boolean;
   onSelect: (planet: PlanetRow) => void;
   onGaiaSelect: (star: GaiaStar) => void;
 }
 
-export default function StaticScene({ catalogue, view, planet, solarEpoch, solarApproach, issEpoch, moonEpoch, gaiaYearOffset, gaiaObserver, onSelect, onGaiaSelect }: StaticSceneProps) {
+export default function StaticScene({ catalogue, view, planet, solarEpoch, solarApproach, issEpoch, moonEpoch, gaiaYearOffset, gaiaObserver, galacticFrame, onSelect, onGaiaSelect }: StaticSceneProps) {
   const iss = view === 'earth' && issEpoch ? { state: issStateAt(issEpoch), trace: issTraceAt(issEpoch) } : null;
   const moon = view === 'earth' && moonEpoch ? { state: moonStateAt(moonEpoch), trace: moonTraceAt(moonEpoch) } : null;
   if (view === 'earth') {
@@ -97,10 +99,25 @@ export default function StaticScene({ catalogue, view, planet, solarEpoch, solar
     const pattern = gaiaReferencePatternAt(gaiaYearOffset, gaiaObserver);
     const home = gaiaSunViewAt(gaiaYearOffset, gaiaObserver);
     const homePosition = home?.displayPosition ?? { x: 0, y: 0, z: 0 };
+    const galacticCircle = galacticFrame ? galacticPlaneDisplayCircle() : null;
     return (
       <div className="static-scene static-neighbourhood" data-testid="static-scene">
-        <svg viewBox="-32 -32 64 64" role="img" data-gaia-observer={gaiaObserver} data-gaia-visible-count={stars.length} aria-label={shifted ? `Still geometric map from Barnard’s Star of 383 retained Gaia DR3 sources at ${formatGaiaTime(gaiaYearOffset)}; observer self-direction omitted; illustrative six-source thread; NASA hosts hidden; no light-time or aberration correction` : `Still map of 384 quality-filtered Gaia DR3 stars at ${formatGaiaTime(gaiaYearOffset)} and 96 independent NASA exoplanet hosts at preserved archive directions; illustrative six-source thread, not an official constellation; fixed reference-distance display; not a complete census`}>
+        <svg viewBox="-32 -32 64 64" role="img" data-gaia-observer={gaiaObserver} data-gaia-visible-count={stars.length} data-galactic-frame={galacticFrame ? 'on' : undefined} aria-label={`${shifted ? `Still geometric map from Barnard’s Star of 383 retained Gaia DR3 sources at ${formatGaiaTime(gaiaYearOffset)}; observer self-direction omitted; illustrative six-source thread; NASA hosts hidden; no light-time or aberration correction` : `Still map of 384 quality-filtered Gaia DR3 stars at ${formatGaiaTime(gaiaYearOffset)} and 96 independent NASA exoplanet hosts at preserved archive directions; illustrative six-source thread, not an official constellation; fixed reference-distance display; not a complete census`}${galacticFrame ? '; derived Galactic frame guides shown: definitional b = 0 equator direction circle, not an observed structure' : ''}`}>
           <polygon className="gaia-reference-thread" points={pattern.map((view) => `${view.displayPosition.x},${view.displayPosition.z}`).join(' ')} fill="none" stroke="#c3b18e" strokeOpacity="0.3" strokeWidth="0.09" pointerEvents="none" data-source-ids={pattern.map((view) => view.sourceId).join(',')} data-thread-display={pattern.map((view) => [view.displayPosition.x, view.displayPosition.y, view.displayPosition.z].join(',')).join('|')} />
+          {galacticCircle && (
+            <g className="galactic-frame-guides" pointerEvents="none">
+              <polygon className="galactic-plane-guide" points={galacticCircle.map((point) => `${point.x},${point.z}`).join(' ')} fill="none" stroke="#9db8d9" strokeOpacity="0.35" strokeWidth="0.07" data-galactic-plane="b0" data-radius={GALACTIC_GUIDE_RADIUS} data-segments={GALACTIC_PLANE_SEGMENTS} data-plane-display={galacticCircle.map((point) => [point.x, point.y, point.z].join(',')).join('|')}>
+                <title>Derived IAU Galactic equator direction circle (b = 0) · observer-invariant definitional geometry, not an observed structure · display radius {GALACTIC_GUIDE_RADIUS.toFixed(3)} is a display convenience</title>
+              </polygon>
+              {!shifted && (
+                <g className="galactic-centre-guide" data-ra-deg={GALACTIC_CENTRE_ICRS.ra} data-dec-deg={GALACTIC_CENTRE_ICRS.dec} data-display-position={[GALACTIC_CENTRE_DISPLAY.x, GALACTIC_CENTRE_DISPLAY.y, GALACTIC_CENTRE_DISPLAY.z].join(',')}>
+                  <circle cx={GALACTIC_CENTRE_DISPLAY.x} cy={GALACTIC_CENTRE_DISPLAY.z} r="0.3" fill="#9db8d9" fillOpacity="0.85" />
+                  <circle cx={GALACTIC_CENTRE_DISPLAY.x} cy={GALACTIC_CENTRE_DISPLAY.z} r="0.55" fill="none" stroke="#9db8d9" strokeOpacity="0.5" strokeWidth="0.05" />
+                  <title>Galactic centre direction · Sun-defined l = 0, b = 0 · derived definitional geometry, not an observed structure · distance context {GALACTIC_FRAME.centre.distancePc.toLocaleString('en-US')} ± {GALACTIC_FRAME.centre.distanceStatErrorPc} (stat) ± {GALACTIC_FRAME.centre.distanceSysErrorPc} (sys) pc (GRAVITY 2019), never a display-space distance</title>
+                </g>
+              )}
+            </g>
+          )}
           {views.map(({ star, state }) => {
             const position = state.displayPosition;
             return (

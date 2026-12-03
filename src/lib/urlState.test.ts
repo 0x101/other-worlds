@@ -129,4 +129,16 @@ import { DEFAULT_JOURNEY, journeySearch, parseJourney } from './urlState';
     expect(journeySearch({ ...selected, view: 'solar' })).toBe('?view=solar');
     expect(journeySearch({ ...selected, gaiaObserver: 'sun' })).toBe('?view=neighbourhood&gaiaTime=1000');
   });
+
+  it('round-trips the derived Galactic frame overlay only in the neighbourhood and fails closed', () => {
+    const selected = { ...DEFAULT_JOURNEY, view: 'neighbourhood' as const, galacticFrame: true };
+    expect(journeySearch(selected)).toBe('?view=neighbourhood&galacticFrame=1');
+    expect(parseJourney(journeySearch(selected))).toEqual(selected);
+    expect(parseJourney('?view=neighbourhood&galacticFrame=1').galacticFrame).toBe(true);
+    for (const invalid of ['0', 'true', 'yes', ' 1', '01']) expect(parseJourney(`?view=neighbourhood&galacticFrame=${encodeURIComponent(invalid)}`).galacticFrame).toBe(false);
+    expect(parseJourney('?view=neighbourhood').galacticFrame).toBe(false);
+    expect(parseJourney('?view=solar&galacticFrame=1').galacticFrame).toBe(false);
+    expect(journeySearch({ ...selected, view: 'solar' })).toBe('?view=solar');
+    expect(journeySearch({ ...selected, galacticFrame: false })).toBe('?view=neighbourhood');
+  });
 });

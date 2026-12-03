@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import GaiaTimeControls from './GaiaTimeControls';
 
-const controls = (offset = 0, staticMode = false) => ({ offset, observer: 'sun' as const, staticMode, onOffset: vi.fn(), onObserver: vi.fn() });
+const controls = (offset = 0, staticMode = false) => ({ offset, observer: 'sun' as const, galacticFrame: false, staticMode, onOffset: vi.fn(), onObserver: vi.fn(), onGalacticFrame: vi.fn() });
 
 afterEach(cleanup);
 
@@ -37,5 +37,19 @@ describe('Gaia selected-time controls', () => {
     expect(screen.getByRole('button', { name: 'Previous 1,000 years' })).toHaveProperty('disabled', true);
     rerender(<GaiaTimeControls {...props} offset={10000} />);
     expect(screen.getByRole('button', { name: 'Next 1,000 years' })).toHaveProperty('disabled', true);
+  });
+
+  it('toggles the derived Galactic frame guides with an explicit pressed state', () => {
+    const props = controls();
+    const { rerender } = render(<GaiaTimeControls {...props} />);
+    const toggle = screen.getByRole('button', { name: 'Show the Galactic frame guides' });
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(toggle);
+    expect(props.onGalacticFrame).toHaveBeenCalledWith(true);
+    rerender(<GaiaTimeControls {...props} galacticFrame={true} />);
+    const active = screen.getByRole('button', { name: 'Hide the Galactic frame guides' });
+    expect(active.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(active);
+    expect(props.onGalacticFrame).toHaveBeenLastCalledWith(false);
   });
 });

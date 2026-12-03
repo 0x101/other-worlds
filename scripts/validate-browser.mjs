@@ -7,6 +7,7 @@ import { json2satrec, propagate } from 'satellite.js';
 import { Body, GeoMoon, HelioVector, Rotation_EQJ_ECL, RotateVector } from 'astronomy-engine';
 import * as THREE from 'three';
 import { BARNARD_SOURCE_ID, independentGaiaObserverView, independentGaiaState, independentGaiaSunView } from './gaia-motion-reference.mjs';
+import { independentGalacticCentreDirection, independentGalacticCentreDisplay, independentGalacticPlaneCircle, independentIcrsToGalactic } from './galactic-frame-reference.mjs';
 
 const root = process.cwd();
 const mode = process.argv.includes('--preview') ? 'preview' : 'development';
@@ -28,6 +29,15 @@ const patternBarnardAt1000 = patternAt(1000, 'barnard');
 const patternBarnardAt2000 = patternAt(2000, 'barnard');
 const patternSunAt2000 = patternAt(2000, 'sun');
 const homeBarnardAt1000 = independentGaiaSunView(barnard, 1000);
+// D037 Galactic frame references: precise-angle convention, deliberately
+// independent of the application's canonical-angle module. The convention
+// delta is measured (~2.3e-6° in l/b) and bounded by these tolerances.
+const galacticGuideRadius = Math.max(...gaia.stars.map((star) => 5 + Math.log10(star.r_med_geo + 1) * 13)) + 2;
+const galacticCentreReference = { ...independentGalacticCentreDirection(), display: independentGalacticCentreDisplay(galacticGuideRadius) };
+const galacticPlaneReference = independentGalacticPlaneCircle(galacticGuideRadius, 128);
+const GALACTIC_TOLERANCE_DEG = 5e-6;
+const GALACTIC_TOLERANCE_POS = 1e-5;
+const galacticProbeReference = independentIcrsToGalactic(patternAt(0, 'sun')[0].ra, patternAt(0, 'sun')[0].dec);
 const iss = JSON.parse(await readFile(path.join(root, 'src/data/iss-expedition.json'), 'utf8'));
 const moon = JSON.parse(await readFile(path.join(root, 'src/data/moon-expedition.json'), 'utf8'));
 const archiveSnapshot = JSON.parse(await readFile(path.join(root, 'public/data/pscomppars.json'), 'utf8'));
@@ -1033,6 +1043,86 @@ try {
   await ready(page, 'neighbourhood');
   check('the boundary detour preserves the exact Gaia observer and selected time', await page.locator('.scene-canvas').evaluate((element) => element.dataset.gaiaObserver === 'sun' && element.dataset.gaiaYearOffset === '0'));
 
+  // Gate: derived Galactic frame orientation guides in the neighbourhood (D037 contract).
+  check('Galactic frame starts hidden with no URL state and an explicit off toggle', await page.evaluate(() => document.querySelector('.scene-canvas')?.dataset.galacticFrame === undefined) && !page.url().includes('galacticFrame') && await page.getByRole('button', { name: 'Show the Galactic frame guides' }).getAttribute('aria-pressed') === 'false');
+  const galacticCameraBefore = await page.evaluate(() => {
+    window.__galacticFrameCanvas = document.querySelector('.scene-canvas canvas');
+    return { ...window.__OTHER_WORLDS__.camera };
+  });
+  await page.getByRole('button', { name: 'Show the Galactic frame guides' }).click();
+  await page.waitForFunction(() => document.querySelector('.scene-canvas')?.dataset.galacticFrame === 'on');
+  await ready(page, 'neighbourhood');
+  check('Galactic frame toggle creates an exact shareable link and publishes the reference-matched centre direction on the same canvas', page.url().includes('view=neighbourhood&galacticFrame=1') && await page.evaluate(({ centre, radius, toleranceDeg, tolerancePos, before }) => {
+    const data = document.querySelector('.scene-canvas')?.dataset;
+    const display = data?.galacticCentreDisplay?.split(',').map(Number) ?? [];
+    const camera = window.__OTHER_WORLDS__.camera;
+    return window.__galacticFrameCanvas === document.querySelector('.scene-canvas canvas') && Object.keys(before).every((key) => Math.abs(camera[key] - before[key]) < 0.000001) && Math.abs(Number(data?.galacticCentreRaDeg) - centre.ra) < toleranceDeg && Math.abs(Number(data?.galacticCentreDecDeg) - centre.dec) < toleranceDeg && data?.galacticCentreRendered === 'visible' && Number(data?.galacticPlaneRadius) === radius && data?.galacticPlaneSegments === '128' && display.length === 3 && display.every((value, index) => Math.abs(value - centre.display[index]) < tolerancePos);
+  }, { centre: galacticCentreReference, radius: galacticGuideRadius, toleranceDeg: GALACTIC_TOLERANCE_DEG, tolerancePos: GALACTIC_TOLERANCE_POS, before: galacticCameraBefore }), galacticCentreReference);
+  check('the rendered Galactic plane guide is the actual b = 0 direction circle at the enclosing display radius', await page.evaluate(({ expected, tolerancePos }) => {
+    const circle = document.querySelector('.scene-canvas')?.dataset.galacticPlaneCircle?.split('|').map((point) => point.split(',').map(Number)) ?? [];
+    return circle.length === expected.length && circle.every((point, index) => point.every((value, axis) => Math.abs(value - expected[index][axis]) < tolerancePos));
+  }, { expected: galacticPlaneReference, tolerancePos: GALACTIC_TOLERANCE_POS }));
+  check('Galactic frame disclosure and context frame keep the overlay definitional', await page.locator('.expedition-disclosure', { hasText: /derived Galactic frame guides/ }).isVisible() && await page.locator('.scene-context', { hasText: /derived Galactic frame guides/ }).isVisible());
+  await shot(page, 'desktop-neighbourhood-galactic');
+  const galacticFrameUrl = page.url();
+  await page.reload({ waitUntil: 'networkidle' });
+  await ready(page, 'neighbourhood');
+  check('Galactic frame exact-link reload restores the overlay, toggle state, and derived geometry', page.url() === galacticFrameUrl && await page.getByRole('button', { name: 'Hide the Galactic frame guides' }).getAttribute('aria-pressed') === 'true' && await page.evaluate((centre) => {
+    const data = document.querySelector('.scene-canvas')?.dataset;
+    return data?.galacticFrame === 'on' && Math.abs(Number(data?.galacticCentreRaDeg) - centre.ra) < 0.000005 && data?.galacticPlaneCircle?.split('|').length === 128;
+  }, galacticCentreReference));
+  await page.evaluate(() => { window.__galacticFrameCanvas = document.querySelector('.scene-canvas canvas'); });
+  await page.getByText('Catalogue & distance method', { exact: true }).click();
+  check('Galactic method paragraph discloses the definitional overlay and the GRAVITY distance context', await page.getByText(/definitional geometry, not observed structures/).isVisible() && await page.getByText(/8,178 ± 13 \(stat\) ± 22 \(sys\) pc/).isVisible() && await page.getByRole('link', { name: 'IAU SOFA frame documentation' }).isVisible() && await page.getByRole('link', { name: 'GRAVITY 2019 distance' }).isVisible());
+  await page.getByLabel('Inspect by Gaia source ID').selectOption(patternIds[0]);
+  const galacticInspectorText = await page.locator('.gaia-inspector').textContent();
+  const galacticInspectorMatch = galacticInspectorText?.match(/Galactic l \/ b([\d.]+)° \/ (-?[\d.]+)°/);
+  check('inspector derives Galactic l/b from the displayed direction within the measured convention delta', Boolean(galacticInspectorMatch) && Math.abs(Number(galacticInspectorMatch[1]) - galacticProbeReference.l) < GALACTIC_TOLERANCE_DEG && Math.abs(Number(galacticInspectorMatch[2]) - galacticProbeReference.b) < GALACTIC_TOLERANCE_DEG && galacticInspectorText?.includes('definitional, not observed'), { printed: galacticInspectorMatch?.slice(1), expected: galacticProbeReference });
+  await page.getByRole('button', { name: 'Close Gaia source inspector' }).click();
+  const galacticCameraPose = await page.evaluate(() => document.querySelector('.scene-canvas')?.dataset.cameraPose?.split(',').map(Number));
+  const liveCamera = new THREE.PerspectiveCamera(46, 1440 / 960, 0.1, 500);
+  liveCamera.position.set(galacticCameraPose[0], galacticCameraPose[1], galacticCameraPose[2]);
+  liveCamera.lookAt(galacticCameraPose[3], galacticCameraPose[4], galacticCameraPose[5]);
+  liveCamera.updateMatrixWorld();
+  const projectGuide = (point) => {
+    const projected = new THREE.Vector3(...point).project(liveCamera);
+    return { x: (projected.x + 1) * 720, y: (1 - projected.y) * 480, z: projected.z };
+  };
+  const galacticOccupiedPixels = gaia.stars.map((star) => {
+    const radius = 5 + Math.log10(star.r_med_geo + 1) * 13;
+    const ra = star.ra * Math.PI / 180;
+    const dec = star.dec * Math.PI / 180;
+    return projectGuide([radius * Math.cos(dec) * Math.cos(ra), radius * Math.sin(dec), radius * Math.cos(dec) * Math.sin(ra)]);
+  });
+  const hostValues = (await page.evaluate(() => document.querySelector('.scene-canvas')?.dataset.nasaHostPositions ?? '')).split(',').map(Number).filter(Number.isFinite);
+  for (let index = 0; index + 2 < hostValues.length; index += 3) galacticOccupiedPixels.push(projectGuide(hostValues.slice(index, index + 3)));
+  const guidePixel = galacticPlaneReference.map((point) => projectGuide(point)).find((point) => point.x > 40 && point.x < 1400 && point.y > 40 && point.y < 920 && point.z > -1 && point.z < 1 && galacticOccupiedPixels.every((other) => Math.hypot(other.x - point.x, other.y - point.y) > 30));
+  if (!guidePixel) throw new Error('No unobscured Galactic plane guide vertex could be projected for interaction validation.');
+  await page.mouse.move(guidePixel.x, guidePixel.y);
+  await page.waitForTimeout(300);
+  const guideHover = await page.evaluate(() => ({ hoverKey: document.querySelector('.scene-canvas')?.dataset.hoverKey, tooltipHidden: document.querySelector('.scene-object-tooltip')?.hidden }));
+  await page.mouse.click(guidePixel.x, guidePixel.y);
+  await page.waitForTimeout(300);
+  check('definitional Galactic guides ignore hover and activation: no tooltip, no inspector, unchanged state', guideHover.hoverKey === undefined && guideHover.tooltipHidden === true && await page.locator('.gaia-inspector').count() === 0 && page.url() === galacticFrameUrl, { pixel: guidePixel, hover: guideHover });
+  await page.getByRole('button', { name: 'Observe from Barnard’s Star' }).click();
+  await page.waitForFunction(() => document.querySelector('.scene-canvas')?.dataset.gaiaObserver === 'barnard');
+  await ready(page, 'neighbourhood');
+  check('Barnard observer keeps the observer-invariant b = 0 circle but hides the Sun-defined centre marker with disclosure', await page.evaluate(() => {
+    const data = document.querySelector('.scene-canvas')?.dataset;
+    return data?.galacticFrame === 'on' && data?.galacticCentreRendered === 'hidden-observer' && data?.galacticPlaneCircle?.split('|').length === 128;
+  }) && page.url().includes('gaiaObserver=barnard&galacticFrame=1') && await page.locator('.expedition-disclosure', { hasText: /derived Galactic frame guides/ }).isVisible() && await page.locator('.scene-context', { hasText: /derived Galactic plane guide/ }).isVisible());
+  await shot(page, 'desktop-gaia-barnard-galactic');
+  await page.getByRole('button', { name: 'Return to the Sun observer' }).click();
+  await page.waitForFunction(() => document.querySelector('.scene-canvas')?.dataset.gaiaObserver === 'sun');
+  await ready(page, 'neighbourhood');
+  check('return to the Sun observer restores the centre guide under the unchanged overlay', await page.evaluate(() => document.querySelector('.scene-canvas')?.dataset.galacticCentreRendered === 'visible'));
+  await page.getByRole('button', { name: 'Hide the Galactic frame guides' }).click();
+  await page.waitForFunction(() => !document.querySelector('.scene-canvas')?.dataset.galacticFrame);
+  check('Galactic frame toggle-off removes the overlay state, diagnostics, and exact-link parameter on the same canvas', !page.url().includes('galacticFrame') && await page.evaluate(() => {
+    const data = document.querySelector('.scene-canvas')?.dataset;
+    return window.__galacticFrameCanvas === document.querySelector('.scene-canvas canvas') && data?.galacticFrame === undefined && data?.galacticCentreRaDeg === undefined && data?.galacticPlaneCircle === undefined;
+  }));
+
   await page.getByRole('button', { name: 'Plot course for TRAPPIST-1' }).click();
   await ready(page, 'system');
   check('golden path arrives at the real TRAPPIST-1 system', await page.evaluate(() => window.__OTHER_WORLDS__?.planet === 'TRAPPIST-1 e'));
@@ -1672,6 +1762,13 @@ try {
     const camera = window.__OTHER_WORLDS__.camera;
     return data?.gaiaCatalogueCount === '384' && data?.nasaHostPositions === before.nasa && window.__gaiaValidationCanvas === document.querySelector('.scene-canvas canvas') && Object.keys(before.camera).every((key) => Math.abs(camera[key] - before.camera[key]) < 0.000001);
   }, mobileObserverBefore));
+  await phone.getByRole('button', { name: 'Show the Galactic frame guides' }).click();
+  await phone.waitForFunction(() => document.querySelector('.scene-canvas')?.dataset.galacticFrame === 'on');
+  check('mobile Galactic frame toggle is exact-linked and matches the independent reference', phone.url().includes('gaiaTime=1000&galacticFrame=1') && await phone.evaluate((centre) => Math.abs(Number(document.querySelector('.scene-canvas')?.dataset.galacticCentreRaDeg) - centre.ra) < 0.000005 && document.querySelector('.scene-canvas')?.dataset.galacticPlaneCircle?.split('|').length === 128, galacticCentreReference));
+  await noOverflow(phone, 'mobile Galactic frame neighbourhood');
+  await shot(phone, 'mobile-neighbourhood-galactic');
+  await phone.getByRole('button', { name: 'Hide the Galactic frame guides' }).click();
+  await phone.waitForFunction(() => !document.querySelector('.scene-canvas')?.dataset.galacticFrame);
   await phone.goto(base, { waitUntil: 'networkidle' });
   await ready(phone, 'earth');
   await phone.getByRole('button', { name: 'Explore the exoplanet atlas' }).click();
@@ -1860,6 +1957,15 @@ try {
   await quiet.waitForFunction(() => document.querySelector('.scene-canvas')?.dataset.gaiaYearOffset === '1000');
   check('reduced-motion Gaia retains explicit stepping without CSS animation', quiet.url().includes('gaiaTime=1000') && await quiet.locator('.gaia-time output').textContent() === 'J2016.0 + 1,000 Julian years · TCB' && await quiet.locator('.gaia-time').evaluate((element) => getComputedStyle(element).animationName === 'none'));
   await shot(quiet, 'desktop-neighbourhood-reduced-motion');
+  await quiet.getByRole('button', { name: 'Show the Galactic frame guides' }).click();
+  await quiet.waitForFunction(() => document.querySelector('.scene-canvas')?.dataset.galacticFrame === 'on');
+  check('reduced-motion Galactic frame is explicit, exact-linked, CSS-animation-free, and reference-matched', quiet.url().includes('gaiaTime=1000&galacticFrame=1') && await quiet.locator('.gaia-time').evaluate((element) => getComputedStyle(element).animationName === 'none') && await quiet.evaluate((centre) => {
+    const data = document.querySelector('.scene-canvas')?.dataset;
+    return Math.abs(Number(data?.galacticCentreRaDeg) - centre.ra) < 0.000005 && Math.abs(Number(data?.galacticCentreDecDeg) - centre.dec) < 0.000005 && data?.galacticPlaneCircle?.split('|').length === 128;
+  }, galacticCentreReference));
+  await shot(quiet, 'desktop-neighbourhood-galactic-reduced-motion');
+  await quiet.getByRole('button', { name: 'Hide the Galactic frame guides' }).click();
+  await quiet.waitForFunction(() => !document.querySelector('.scene-canvas')?.dataset.galacticFrame);
   await quiet.getByRole('button', { name: 'Observe from Barnard’s Star' }).click();
   await quiet.waitForFunction(() => document.querySelector('.scene-canvas')?.dataset.gaiaObserver === 'barnard');
   check('reduced-motion observer shift is explicit, exact-linkable, and free of CSS animation', quiet.url().includes('gaiaTime=1000&gaiaObserver=barnard') && await quiet.locator('.gaia-time').evaluate((element) => getComputedStyle(element).animationName === 'none') && await quiet.evaluate((expected) => {
@@ -1995,6 +2101,16 @@ try {
   check('no-WebGL source selector retains published distance and selected-time derived direction', staticInspectorText?.includes(`Gaia DR3 ${BARNARD_SOURCE_ID}`) && staticInspectorText.includes('J2016.0 distance') && staticInspectorText.includes(`${barnardAt1000.ra.toFixed(6)}° / ${barnardAt1000.dec.toFixed(6)}°`));
   await shot(fallbackPage, 'desktop-static-gaia-source');
   await fallbackPage.getByRole('button', { name: 'Close Gaia source inspector' }).click();
+  await fallbackPage.getByRole('button', { name: 'Show the Galactic frame guides' }).click();
+  await fallbackPage.locator('.static-neighbourhood .galactic-plane-guide').waitFor();
+  check('no-WebGL Galactic frame draws the exact b = 0 polygon and Sun-defined centre marker with definitional disclosure', await fallbackPage.locator('.static-neighbourhood svg').evaluate((element, { expected, radius, centre, toleranceDeg, tolerancePos }) => {
+    const polygon = element.querySelector('.galactic-plane-guide');
+    const points = (polygon?.getAttribute('data-plane-display') ?? '').split('|').map((point) => point.split(',').map(Number));
+    const marker = element.querySelector('.galactic-centre-guide');
+    const markerDisplay = marker?.getAttribute('data-display-position')?.split(',').map(Number) ?? [];
+    return polygon?.getAttribute('data-galactic-plane') === 'b0' && Number(polygon?.getAttribute('data-radius')) === radius && polygon?.getAttribute('data-segments') === '128' && points.length === expected.length && points.every((point, index) => point.every((value, axis) => Math.abs(value - expected[index][axis]) < tolerancePos)) && Math.abs(Number(marker?.getAttribute('data-ra-deg')) - centre.ra) < toleranceDeg && Math.abs(Number(marker?.getAttribute('data-dec-deg')) - centre.dec) < toleranceDeg && markerDisplay.length === 3 && markerDisplay.every((value, index) => Math.abs(value - centre.display[index]) < tolerancePos) && Number(marker?.querySelector('circle')?.getAttribute('cx')) === markerDisplay[0] && Number(marker?.querySelector('circle')?.getAttribute('cy')) === markerDisplay[2] && (marker?.querySelector('title')?.textContent ?? '').includes('definitional geometry, not an observed structure') && (element.getAttribute('aria-label') ?? '').includes('derived Galactic frame guides');
+  }, { expected: galacticPlaneReference, radius: galacticGuideRadius, centre: galacticCentreReference, toleranceDeg: 0.000005, tolerancePos: 0.00001 }));
+  await shot(fallbackPage, 'desktop-static-neighbourhood-galactic');
   const staticThreadBefore = await fallbackPage.locator('.static-neighbourhood .gaia-reference-thread').getAttribute('data-thread-display');
   await fallbackPage.getByRole('button', { name: 'Observe from Barnard’s Star' }).click();
   await fallbackPage.waitForFunction(() => document.querySelector('.static-neighbourhood svg')?.getAttribute('data-gaia-observer') === 'barnard');
@@ -2012,10 +2128,14 @@ try {
     const homeRelative = homeElement?.getAttribute('data-relative-position-pc')?.split(',').map(Number) ?? [];
     return thread?.getAttribute('data-source-ids') === ids.join(',') && thread?.getAttribute('data-thread-display') !== beforeThread && threadDisplay.length === 6 && threadDisplay.every((point, index) => point.every((value, axis) => Math.abs(value - expected[index].displayPosition[axis]) < 1e-12)) && homeDisplay.every((value, index) => Math.abs(value - home.displayPosition[index]) < 1e-12) && homeRelative.every((value, index) => Math.abs(value - home.relativePositionPc[index]) < 1e-12) && Math.abs(Number(homeElement?.getAttribute('data-observer-distance-pc')) - home.observerDistancePc) < 1e-12;
   }, { expected: patternBarnardAt1000, home: homeBarnardAt1000, beforeThread: staticThreadBefore, ids: patternIds }));
+  check('no-WebGL Barnard observer hides the Sun-defined centre marker but keeps the observer-invariant b = 0 polygon', await fallbackPage.locator('.static-neighbourhood .galactic-centre-guide').count() === 0 && await fallbackPage.locator('.static-neighbourhood .galactic-plane-guide').count() === 1);
   await shot(fallbackPage, 'desktop-static-gaia-barnard');
   await fallbackPage.getByRole('button', { name: 'Return to the Sun observer' }).click();
   await fallbackPage.waitForFunction(() => document.querySelector('.static-neighbourhood svg')?.getAttribute('data-gaia-observer') === 'sun');
   check('no-WebGL return restores 384 sources, 96 unchanged NASA hosts, and the observer-free exact URL', !fallbackPage.url().includes('gaiaObserver=') && fallbackPage.url().includes('gaiaTime=1000') && await fallbackPage.locator('.static-neighbourhood .gaia-star').count() === 384 && await fallbackPage.locator('.static-neighbourhood .nasa-exoplanet-host').count() === 96 && await fallbackPage.locator('.static-neighbourhood .nasa-exoplanet-host').evaluateAll((elements) => elements.map((element) => `${element.getAttribute('cx')},${element.getAttribute('cy')}`).join('|')) === staticNasaBefore);
+  check('no-WebGL return to the Sun observer restores the centre marker under the overlay', await fallbackPage.locator('.static-neighbourhood .galactic-centre-guide').count() === 1);
+  await fallbackPage.getByRole('button', { name: 'Hide the Galactic frame guides' }).click();
+  check('no-WebGL Galactic frame toggle-off removes the still guides and the URL state', !fallbackPage.url().includes('galacticFrame') && await fallbackPage.locator('.static-neighbourhood .galactic-plane-guide').count() === 0 && await fallbackPage.locator('.static-neighbourhood .galactic-centre-guide').count() === 0);
   await fallbackPage.getByText('Catalogue & distance method', { exact: true }).click();
   await fallbackPage.getByLabel('Visit a NASA host').selectOption('TRAPPIST-1');
   await fallbackPage.locator('.static-system').waitFor();
