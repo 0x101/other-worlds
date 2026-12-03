@@ -1,5 +1,5 @@
 {
-  "validatedAt": "2026-12-02T19:21:55.642Z",
+  "validatedAt": "2026-12-03T19:37:24.803Z",
   "passed": true,
   "base": {
     "rows": 6473,
@@ -190,6 +190,21 @@
           "3269362645115584640"
         ]
       }
+    },
+    "surveyContext": {
+      "status": "DERIVED",
+      "referenceEpoch": "J2016.0",
+      "timeScale": "TCB",
+      "observer": "Sun",
+      "pointCount": 384,
+      "uniqueSourceIds": 384,
+      "skyRegionFilter": "NONE",
+      "projection": "Hammer",
+      "coordinateFrame": "Galactic",
+      "imageBytes": 146616,
+      "imageSha256": "bb68b93812afd4493b4eac8cf4f328813db74583636d2580b347dc56454cbba9",
+      "license": "CC BY-SA 3.0 IGO",
+      "fixedReference": true
     },
     "exactRawRuntimeMatch": true
   },

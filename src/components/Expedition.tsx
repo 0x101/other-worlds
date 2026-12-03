@@ -8,6 +8,7 @@ import { DEFAULT_ISS_EPOCH } from '../lib/iss';
 import { DEFAULT_MOON_EPOCH } from '../lib/moon';
 import SolarTimeControls from './SolarTimeControls';
 import GaiaTimeControls from './GaiaTimeControls';
+import GaiaSurveyContext from './GaiaSurveyContext';
 import IssExpedition from './IssExpedition';
 import MoonExpedition from './MoonExpedition';
 
@@ -144,6 +145,7 @@ export default function Expedition({ catalogue, view, planet, gaiaStar, solarEpo
             <summary>Catalogue &amp; distance method</summary>
             <div>
               <button className="icon-button gaia-method-close" onClick={(event) => event.currentTarget.closest('details')?.removeAttribute('open')} aria-label="Close catalogue and distance method"><X size={14} /></button>
+              {gaiaMethodOpen && <GaiaSurveyContext />}
               <p>Largest-parallax sources inside a 20 pc gate, with G ≤ 12, parallax S/N ≥ 20, RUWE ≤ 1.4, at least 10 visibility periods, and five-parameter solutions. This is not a complete census. A display-space octree culls offscreen sources; small or distant nodes use smaller, dimmer sprites. Every rendered point remains one exact retained source—no synthetic aggregate stars or binary pages. The selector retains the full bounded set.</p>
               <p>Measured ICRS-aligned directions and proper motions begin at J2016.0 (TCB). Gaia pmra is μα* = μα cos δ. Selected times use constant Cartesian transverse velocity with the Bailer–Jones median distance. Radial velocity is zero only as an explicit model assumption; full covariance is not propagated.</p>
               <p>The optional Galactic frame overlay applies the IAU rotation in its Hipparcos-catalogue formulation—exact canonical angles: north Galactic pole ICRS α 192.85948°, δ +27.12825°, ascending-node Galactic longitude 32.93192°—to derive Galactic longitude l and latitude b from the displayed directions. The b = 0 equator circle and the Sun-defined centre direction are definitional geometry, not observed structures. The centre-distance context 8,178 ± 13 (stat) ± 22 (sys) pc is the GRAVITY Collaboration 2019 geometric measurement, never a display-space distance. From Barnard’s Star the Sun-defined centre marker is hidden; the b = 0 direction circle is observer-invariant and remains. <a href={GALACTIC_FRAME.source.rotationDocumentation} target="_blank" rel="noreferrer">IAU SOFA frame documentation</a> · <a href="https://arxiv.org/abs/1904.05721" target="_blank" rel="noreferrer">GRAVITY 2019 distance</a></p>

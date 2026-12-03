@@ -1,0 +1,37 @@
+{
+  "schema": "other-worlds/gaia-survey-context-v1",
+  "title": "Gaia full-sky survey context and retained local selection",
+  "status": "DERIVED",
+  "retrievedAt": "2026-12-03T07:26:32.000Z",
+  "image": {
+    "src": "/images/gaia-edr3-source-density.jpg",
+    "sourceUrl": "https://www.cosmos.esa.int/documents/29201/8941319/eDR3_nsrc_hammer_1500_750_v2.jpg/1eef1966-8982-1c7f-9548-cbe3983cffec?t=1654531255411",
+    "sourcePage": "https://www.cosmos.esa.int/web/gaia/dr3-where-are-the-stars",
+    "explanationPage": "https://www.esa.int/ESA_Multimedia/Images/2020/12/The_density_of_stars_from_Gaia_s_Early_Data_Release_32",
+    "credit": "ESA/Gaia/DPAC",
+    "license": "CC BY-SA 3.0 IGO",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/igo/",
+    "width": 1500,
+    "height": 750,
+    "bytes": 146616,
+    "sha256": "bb68b93812afd4493b4eac8cf4f328813db74583636d2580b347dc56454cbba9",
+    "projection": "Hammer",
+    "coordinateFrame": "Galactic",
+    "orientation": "Galactic centre at the centre; Galactic longitude increases left; north up",
+    "release": "Gaia EDR3",
+    "dr3Applicability": "ESA explicitly describes the EDR3 source-density map as equally applicable to Gaia DR3; both releases share the same source list and astrometry.",
+    "contentPolicy": "Full-sky source density derived from Gaia observations, not stellar brightness, an observed surface, the current camera field, or a live sky. Dark lanes can be foreground dust and curved artefacts can reflect Gaia's scanning procedure."
+  },
+  "selection": {
+    "sourceSnapshot": "other-worlds/gaia-dr3-neighbourhood-v1",
+    "rowCount": 384,
+    "referenceEpoch": "J2016.0",
+    "timeScale": "TCB",
+    "observer": "Sun",
+    "status": "DERIVED",
+    "skyRegionFilter": "NONE",
+    "pointPolicy": "One Hammer-projected gold point per exact retained Gaia source ID at its original J2016.0 ICRS direction. No distance, brightness, uncertainty, aggregation, or synthetic-source encoding.",
+    "fixedContextPolicy": "The figure always depicts the retained reference selection. Selected-time proper motion and the Barnard observer change the main scene but never redraw this reference map.",
+    "completenessPolicy": "The preserved query has no RA/Dec sky-region predicate, but parallax, brightness, quality, distance-join, ordering, and the 384-row limit make this a non-uniform, incomplete local sample rather than an all-sky census or completeness map."
+  }
+}

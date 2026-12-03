@@ -456,6 +456,16 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .gaia-method select { width: 100%; min-height: 40px; padding: 0 10px; border: 1px solid var(--p-line); border-radius: 0; background: var(--p-ink); color: var(--text); font: inherit; }
 .gaia-method nav { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; }
 .gaia-method a { display: inline-flex; align-items: center; gap: 4px; min-height: 30px; color: var(--accent); text-decoration: none; }
+.gaia-survey-context { margin: 32px 0 14px; }
+.gaia-survey-map { position: relative; aspect-ratio: 2 / 1; overflow: hidden; border: 1px solid var(--p-line); background: var(--p-ink); }
+.gaia-survey-map img { display: block; width: 100%; height: auto; }
+.gaia-survey-map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gaia-survey-selection-point { fill: var(--accent); fill-opacity: .9; stroke: var(--p-ink); stroke-width: 2.4; }
+.gaia-survey-context figcaption { display: grid; gap: 7px; margin-top: 10px; }
+.gaia-survey-context .gaia-survey-label { color: var(--accent); font-size: 8px; letter-spacing: .12em; text-transform: uppercase; }
+.gaia-survey-context figcaption strong { color: var(--text); font-family: var(--font-display); font-size: 22px; font-weight: 400; line-height: 1.1; }
+.gaia-survey-context figcaption > span:not(.gaia-survey-label) { color: var(--text-muted); font-size: 10px; line-height: 1.6; }
+.gaia-method .gaia-survey-credit { margin-top: 10px; }
 .gaia-inspector { position: absolute; z-index: 14; top: 21%; right: 3.1vw; width: min(370px, 34vw); padding: 22px; border: 1px solid var(--p-line); background: oklch(0.145 0.014 175 / .88); backdrop-filter: blur(18px); }
 .gaia-inspector > .icon-button { position: absolute; top: 8px; right: 8px; width: 36px; height: 36px; }
 .gaia-inspector > strong { display: block; margin: 16px 24px 20px 0; overflow-wrap: anywhere; font-family: var(--font-display); font-size: 27px; font-weight: 400; line-height: 1.05; }
@@ -513,6 +523,9 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .gaia-method summary { min-height: 44px; }
   .gaia-method > div { position: fixed; z-index: 30; top: 56%; left: 16px; right: 16px; bottom: 88px; max-height: none; background: var(--p-ink); }
   .gaia-method-close { width: 44px; height: 44px; }
+  .gaia-survey-context { margin-top: 28px; }
+  .gaia-survey-context figcaption > span:not(.gaia-survey-label) { font-size: 12px; line-height: 1.55; }
+  .gaia-method .gaia-survey-credit a { min-height: 44px; }
   .gaia-inspector { top: 56%; left: 16px; right: 16px; bottom: 88px; width: auto; max-height: none; padding: 16px 18px; overflow-y: auto; background: var(--p-ink); }
   .gaia-inspector > .icon-button { top: 4px; right: 4px; width: 44px; height: 44px; }
   .gaia-inspector > strong { margin-top: 12px; margin-bottom: 14px; font-size: 23px; }

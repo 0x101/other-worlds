@@ -5,6 +5,7 @@ import { Body, GeoMoon, HelioVector, KM_PER_AU, Rotation_EQJ_ECL, RotateVector }
 import { json2satrec, propagate } from 'satellite.js';
 import { buildSnapshot } from './fetch-gaia-neighbourhood.mjs';
 import { BARNARD_SOURCE_ID, independentGaiaObserverView, independentGaiaState, independentGaiaSunView } from './gaia-motion-reference.mjs';
+import { independentGaiaSurveyPoint } from './gaia-survey-reference.mjs';
 
 const root = process.cwd();
 const read = async (relative) => readFile(path.join(root, relative), 'utf8');
@@ -64,6 +65,16 @@ assert(homeProbe.relativePositionPc.every((component, index) => Math.abs(compone
 let observerSelfExcluded = false;
 try { independentGaiaObserverView(barnard, barnard, 1000, 'barnard'); } catch { observerSelfExcluded = true; }
 assert(observerSelfExcluded, 'The observer must not acquire a sky direction from itself.');
+const gaiaSurvey = await json('src/data/gaia-survey-context.json');
+const gaiaSurveyImage = await readFile(path.join(root, 'public', gaiaSurvey.image.src.slice(1)));
+assert(gaiaSurvey.status === 'DERIVED' && gaiaSurvey.image.projection === 'Hammer' && gaiaSurvey.image.coordinateFrame === 'Galactic', 'Gaia survey derivation or map projection changed.');
+assert(gaiaSurvey.image.credit === 'ESA/Gaia/DPAC' && gaiaSurvey.image.license === 'CC BY-SA 3.0 IGO', 'Gaia survey attribution or license changed.');
+assert(gaiaSurvey.image.width === 1500 && gaiaSurvey.image.height === 750 && gaiaSurvey.image.bytes === gaiaSurveyImage.byteLength && gaiaSurvey.image.sha256 === sha256(gaiaSurveyImage), 'Gaia survey image bytes, dimensions, or hash do not match the preserved asset.');
+assert(gaiaSurvey.selection.sourceSnapshot === gaia.schema && gaiaSurvey.selection.rowCount === gaia.rowCount && gaiaSurvey.selection.referenceEpoch === 'J2016.0' && gaiaSurvey.selection.timeScale === 'TCB' && gaiaSurvey.selection.skyRegionFilter === 'NONE', 'Gaia survey selection contract is detached from the retained snapshot.');
+const gaiaWhere = gaia.query.split(/\bWHERE\b/)[1]?.split(/\bORDER BY\b/)[0] ?? '';
+assert(gaiaWhere && !/\bg\.(?:ra|dec)\s*(?:[<>=]|BETWEEN)/i.test(gaiaWhere), 'The preserved Gaia selection unexpectedly gained a sky-region predicate.');
+const independentSurveyPoints = gaia.stars.map(independentGaiaSurveyPoint);
+assert(independentSurveyPoints.length === 384 && new Set(independentSurveyPoints.map((point) => point.sourceId)).size === 384 && independentSurveyPoints.every((point) => Number.isFinite(point.x) && Number.isFinite(point.y) && point.x >= 0 && point.x <= 1500 && point.y >= 0 && point.y <= 750), 'Independent Gaia survey projection did not conserve every exact source inside the image.');
 
 const solar = await json('src/data/solar-system.json');
 const solarBodies = [
@@ -294,6 +305,21 @@ const report = {
         officialConstellation: false,
         sourceIds: patternIds,
       },
+    },
+    surveyContext: {
+      status: gaiaSurvey.status,
+      referenceEpoch: gaiaSurvey.selection.referenceEpoch,
+      timeScale: gaiaSurvey.selection.timeScale,
+      observer: gaiaSurvey.selection.observer,
+      pointCount: independentSurveyPoints.length,
+      uniqueSourceIds: new Set(independentSurveyPoints.map((point) => point.sourceId)).size,
+      skyRegionFilter: gaiaSurvey.selection.skyRegionFilter,
+      projection: gaiaSurvey.image.projection,
+      coordinateFrame: gaiaSurvey.image.coordinateFrame,
+      imageBytes: gaiaSurveyImage.byteLength,
+      imageSha256: sha256(gaiaSurveyImage),
+      license: gaiaSurvey.image.license,
+      fixedReference: true,
     },
     exactRawRuntimeMatch: true,
   },
