@@ -1,0 +1,69 @@
+{
+  "schema": "other-worlds/discovery-footprints-v1",
+  "title": "Discovery has a geography",
+  "status": "DERIVED",
+  "source": {
+    "snapshotPath": "public/data/pscomppars.json",
+    "snapshotSha256": "6bcd8b57617226da328e85bee5c2955755ee054ed4d775dd43f03855cb2cb362",
+    "retrievedAt": "2026-11-26T05:39:40.440Z",
+    "table": "pscomppars",
+    "rowCount": 6473,
+    "documentation": "https://exoplanetarchive.ipac.caltech.edu/docs/API_PS_columns.html",
+    "requestProvenance": "public/data/provenance.json",
+    "fields": {
+      "planet": "pl_name",
+      "host": "hostname",
+      "rightAscension": "ra",
+      "declination": "dec",
+      "facility": "disc_facility"
+    },
+    "coordinateUnits": "decimal degrees",
+    "coordinateSubject": "PLANETARY_SYSTEM",
+    "coordinateEpoch": "UNSPECIFIED",
+    "coordinateFrame": "UNSPECIFIED",
+    "coordinateUncertainty": "NOT_RETAINED",
+    "compositeCaveat": "PSCompPars supplies one row per planet with comparatively complete values that may come from different references and need not form a self-consistent parameter set."
+  },
+  "projection": {
+    "type": "Hammer",
+    "width": 1200,
+    "height": 600,
+    "centralRightAscensionDeg": 0,
+    "rightAscensionDirection": "LEFT",
+    "north": "UP",
+    "transformation": "Project retained archive RA/Dec directly. Apply no propagation, precession, epoch/frame transform, distance encoding, or synthetic position."
+  },
+  "facilities": [
+    {
+      "id": "kepler",
+      "label": "Kepler",
+      "exactDiscFacility": "Kepler",
+      "rowCount": 2787,
+      "context": "Original mission: one long look at a Cygnus-region field. The dense concentration is discovery geography, not a detector-boundary reconstruction.",
+      "sourceUrl": "https://science.nasa.gov/mission/kepler/"
+    },
+    {
+      "id": "k2",
+      "label": "K2",
+      "exactDiscFacility": "K2",
+      "rowCount": 550,
+      "context": "K2 shifted to fields along the ecliptic roughly every three months. Its archive rows trace that changing campaign geometry.",
+      "sourceUrl": "https://science.nasa.gov/mission/kepler/"
+    },
+    {
+      "id": "tess",
+      "label": "TESS",
+      "exactDiscFacility": "Transiting Exoplanet Survey Satellite (TESS)",
+      "rowCount": 1027,
+      "context": "Primary-mission context: 26 sectors, each 24° × 96°, observed for at least 27 days. This describes the primary mission, not present sensitivity or completeness.",
+      "sourceUrl": "https://www.nasa.gov/reference/the-transiting-exoplanet-survey-satellite/"
+    }
+  ],
+  "policy": {
+    "pointIdentity": "One SVG circle per exact pl_name planet row at its planetary system's archive RA/Dec. Sibling planets can overlap; counts never mean unique stars.",
+    "classification": "Use exact disc_facility string matches only. Never infer a facility from planet-name prefixes or substitute disc_telescope; K2 rows use the Kepler telescope.",
+    "completeness": "Archive discovery geography only. No sensitivity, coverage, completeness, detector boundary, live-status, or current-census encoding.",
+    "scope": "Facility buttons filter only this figure. Atlas search, scene, camera, selection, and exact-link state remain unchanged.",
+    "rendering": "Mount the point SVG only while this disclosure is open. Use the already-loaded snapshot with no additional data or asset request."
+  }
+}

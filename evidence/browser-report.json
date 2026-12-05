@@ -1,12 +1,12 @@
 {
-  "validatedAt": "2026-12-03T19:43:53.498Z",
+  "validatedAt": "2026-12-05T20:14:03.805Z",
   "mode": "preview",
-  "baseUrl": "http://127.0.0.1:7100",
+  "baseUrl": "http://127.0.0.1:7105",
   "checks": [
     {
       "name": "local validation server starts on requested host and port",
       "pass": true,
-      "details": "http://127.0.0.1:7100"
+      "details": "http://127.0.0.1:7105"
     },
     {
       "name": "cold start opens Earth with a You Are Here frame",
@@ -108,7 +108,7 @@
       "pass": true,
       "details": {
         "sawGathering": true,
-        "peakScore": 0.824,
+        "peakScore": 0.882,
         "arrived": true,
         "collisions": [],
         "inside": true,
@@ -120,7 +120,7 @@
       "pass": true,
       "details": {
         "sawGathering": true,
-        "peakScore": 0.824,
+        "peakScore": 0.882,
         "arrived": true
       }
     },
@@ -316,8 +316,8 @@
           "fitDistance": 130.58643324428115,
           "position": [
             0,
-            27.722787227645806,
-            46.14706812802269
+            27.572089529879026,
+            45.92926538542899
           ],
           "target": [
             0,
@@ -341,8 +341,8 @@
           "fitDistance": 130.58643324428115,
           "position": [
             0,
-            77.09821262043876,
-            124.322373143902
+            76.84048205330755,
+            123.89107697849616
           ],
           "target": [
             0,
@@ -456,7 +456,7 @@
           "homeCueTarget": "Earth",
           "raycastCount": "2",
           "hoverRaycastCount": "2",
-          "lastRaycastFrame": "435",
+          "lastRaycastFrame": "423",
           "hoverKey": "solar:Earth",
           "hoverKind": "solar",
           "hoverActionable": "true"
@@ -476,7 +476,7 @@
         "before": 2,
         "after": 3,
         "hoverAfter": 3,
-        "frame": 439
+        "frame": 427
       }
     },
     {
@@ -536,7 +536,7 @@
           "homeCueTarget": "Earth",
           "raycastCount": "4",
           "hoverRaycastCount": "4",
-          "lastRaycastFrame": "481",
+          "lastRaycastFrame": "469",
           "hoverKey": "solar:Earth",
           "hoverKind": "solar",
           "hoverActionable": "true"
@@ -872,11 +872,11 @@
       "pass": true,
       "details": {
         "rate": 0.25,
-        "elapsedSeconds": 1.2244000000953674,
-        "expectedDays": 0.30610000002384186,
-        "actualDays": 0.30595,
+        "elapsedSeconds": 1.2047999999821186,
+        "expectedDays": 0.30119999999552965,
+        "actualDays": 0.301725,
         "toleranceDays": 0.08,
-        "readoutLagMs": 1067040,
+        "readoutLagMs": 1537920,
         "replacements": 0
       }
     },
@@ -885,10 +885,10 @@
       "pass": true,
       "details": {
         "rate": 1,
-        "elapsedSeconds": 1.207,
-        "expectedDays": 1.207,
-        "actualDays": 1.207,
-        "toleranceDays": 0.30484,
+        "elapsedSeconds": 1.209699999988079,
+        "expectedDays": 1.209699999988079,
+        "actualDays": 1.2071,
+        "toleranceDays": 0.30516399999856947,
         "readoutLagMs": 0,
         "replacements": 0
       }
@@ -898,11 +898,11 @@
       "pass": true,
       "details": {
         "rate": 7,
-        "elapsedSeconds": 1.2205999999046326,
-        "expectedDays": 8.54419999933243,
-        "actualDays": 8.5379,
-        "toleranceDays": 2.1453039999198915,
-        "readoutLagMs": 44634240,
+        "elapsedSeconds": 1.2182000000178814,
+        "expectedDays": 8.52740000012517,
+        "actualDays": 8.5449,
+        "toleranceDays": 2.14328800001502,
+        "readoutLagMs": 29998080,
         "replacements": 0
       }
     },
@@ -911,11 +911,11 @@
       "pass": true,
       "details": {
         "rate": 30,
-        "elapsedSeconds": 1.2160999999046325,
-        "expectedDays": 36.482999997138975,
-        "actualDays": 36.471,
-        "toleranceDays": 9.177959999656677,
-        "readoutLagMs": 116640000,
+        "elapsedSeconds": 1.207,
+        "expectedDays": 36.21,
+        "actualDays": 36.237,
+        "toleranceDays": 9.145199999999999,
+        "readoutLagMs": 0,
         "replacements": 0
       }
     },
@@ -924,11 +924,11 @@
       "pass": true,
       "details": {
         "rate": 365,
-        "elapsedSeconds": 1.2322999999523163,
-        "expectedDays": 449.78949998259543,
-        "actualDays": 442.4894999884259,
-        "toleranceDays": 112.37473999791145,
-        "readoutLagMs": 2841393597,
+        "elapsedSeconds": 1.2320999999940396,
+        "expectedDays": 449.7164999978245,
+        "actualDays": 417.7059999884259,
+        "toleranceDays": 112.36597999973893,
+        "readoutLagMs": 2835086399,
         "replacements": 0
       }
     },
@@ -936,53 +936,53 @@
       "name": "pause commits exactly one stable precise epoch and matching exact link",
       "pass": true,
       "details": {
-        "pausedEpoch": "2029-07-15T04:04:32.880Z",
+        "pausedEpoch": "2029-07-11T03:44:57.839Z",
         "historyBeforePlayback": 4,
         "historyAfterPause": 5,
         "playbackMeasurements": [
           {
             "rate": 0.25,
-            "elapsedSeconds": 1.2244000000953674,
-            "expectedDays": 0.30610000002384186,
-            "actualDays": 0.30595,
+            "elapsedSeconds": 1.2047999999821186,
+            "expectedDays": 0.30119999999552965,
+            "actualDays": 0.301725,
             "toleranceDays": 0.08,
-            "readoutLagMs": 1067040,
+            "readoutLagMs": 1537920,
             "replacements": 0
           },
           {
             "rate": 1,
-            "elapsedSeconds": 1.207,
-            "expectedDays": 1.207,
-            "actualDays": 1.207,
-            "toleranceDays": 0.30484,
+            "elapsedSeconds": 1.209699999988079,
+            "expectedDays": 1.209699999988079,
+            "actualDays": 1.2071,
+            "toleranceDays": 0.30516399999856947,
             "readoutLagMs": 0,
             "replacements": 0
           },
           {
             "rate": 7,
-            "elapsedSeconds": 1.2205999999046326,
-            "expectedDays": 8.54419999933243,
-            "actualDays": 8.5379,
-            "toleranceDays": 2.1453039999198915,
-            "readoutLagMs": 44634240,
+            "elapsedSeconds": 1.2182000000178814,
+            "expectedDays": 8.52740000012517,
+            "actualDays": 8.5449,
+            "toleranceDays": 2.14328800001502,
+            "readoutLagMs": 29998080,
             "replacements": 0
           },
           {
             "rate": 30,
-            "elapsedSeconds": 1.2160999999046325,
-            "expectedDays": 36.482999997138975,
-            "actualDays": 36.471,
-            "toleranceDays": 9.177959999656677,
-            "readoutLagMs": 116640000,
+            "elapsedSeconds": 1.207,
+            "expectedDays": 36.21,
+            "actualDays": 36.237,
+            "toleranceDays": 9.145199999999999,
+            "readoutLagMs": 0,
             "replacements": 0
           },
           {
             "rate": 365,
-            "elapsedSeconds": 1.2322999999523163,
-            "expectedDays": 449.78949998259543,
-            "actualDays": 442.4894999884259,
-            "toleranceDays": 112.37473999791145,
-            "readoutLagMs": 2841393597,
+            "elapsedSeconds": 1.2320999999940396,
+            "expectedDays": 449.7164999978245,
+            "actualDays": 417.7059999884259,
+            "toleranceDays": 112.36597999973893,
+            "readoutLagMs": 2835086399,
             "replacements": 0
           }
         ]
@@ -1008,17 +1008,17 @@
       "pass": true,
       "details": {
         "before": {
-          "x": -21.14960891531046,
-          "y": 79.86591505136319,
-          "z": 101.12724617922174,
+          "x": -21.14960891531071,
+          "y": 79.86591505136342,
+          "z": 101.12724617922152,
           "targetX": 0,
           "targetY": 0,
           "targetZ": 0
         },
         "after": {
-          "x": -21.14960891531144,
-          "y": 79.8659150513635,
-          "z": 101.1272461792213,
+          "x": -21.14960891531136,
+          "y": 79.86591505136367,
+          "z": 101.12724617922119,
           "targetX": 0,
           "targetY": 0,
           "targetZ": 0
@@ -1209,7 +1209,7 @@
           "ready": "true",
           "raycastCount": "1",
           "hoverRaycastCount": "1",
-          "lastRaycastFrame": "175",
+          "lastRaycastFrame": "188",
           "hoverKey": "gaia:1926461164913660160",
           "hoverKind": "gaia",
           "hoverActionable": "true",
@@ -1299,7 +1299,7 @@
           "ready": "true",
           "raycastCount": "3",
           "hoverRaycastCount": "2",
-          "lastRaycastFrame": "254",
+          "lastRaycastFrame": "267",
           "hoverKey": "gaia:2395413147718069504",
           "hoverKind": "gaia",
           "hoverActionable": "true",
@@ -1380,7 +1380,7 @@
           "ready": "true",
           "raycastCount": "4",
           "hoverRaycastCount": "3",
-          "lastRaycastFrame": "317",
+          "lastRaycastFrame": "330",
           "hoverKey": "host:TRAPPIST-1",
           "hoverKind": "host",
           "hoverActionable": "true"
@@ -1418,7 +1418,7 @@
         "nodes": 224,
         "leaves": 185,
         "visited": 224,
-        "updateMs": 1.1999998092651367,
+        "updateMs": 1,
         "idCount": 384,
         "uniqueIds": 384,
         "camera": {
@@ -1443,7 +1443,7 @@
         "nodes": 224,
         "leaves": 185,
         "visited": 224,
-        "updateMs": 1.0999999046325684,
+        "updateMs": 1.0999999940395355,
         "idCount": 373,
         "uniqueIds": 373,
         "camera": {
@@ -1602,7 +1602,7 @@
       "pass": true,
       "details": {
         "sawGathering": true,
-        "peakScore": 0.767,
+        "peakScore": 0.788,
         "arrived": true
       }
     },
@@ -1611,7 +1611,7 @@
       "pass": true,
       "details": {
         "sawGathering": true,
-        "peakScore": 0.856,
+        "peakScore": 0.887,
         "arrived": true
       }
     },
@@ -1694,7 +1694,11 @@
     {
       "name": "Gaia survey figure keeps identical J2016.0 source IDs and Hammer coordinates after time and observer changes",
       "pass": true,
-      "details": null
+      "details": {
+        "initialCount": 384,
+        "shiftedCount": 384,
+        "firstMismatch": null
+      }
     },
     {
       "name": "return to the Sun observer restores the centre guide under the unchanged overlay",
@@ -1772,6 +1776,163 @@
       "details": null
     },
     {
+      "name": "desktop Atlas: discovery points stay unmounted while the disclosure is closed",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop Atlas: opening mounts one point for every preserved planet row",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop Atlas: all 6,473 exact identities, facilities, source coordinates, and Hammer positions match independently",
+      "pass": true,
+      "details": {
+        "nodeCount": 6473,
+        "identityMismatch": null,
+        "maxError": 2.2737367544323206e-13
+      }
+    },
+    {
+      "name": "desktop Atlas: native dialog focus remains contained in reverse keyboard order",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop Atlas: map, title, close, and four 44px filter controls stay bounded without collision",
+      "pass": true,
+      "details": {
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "panel": {
+          "left": 57.59375,
+          "top": 38.390625,
+          "right": 1382.40625,
+          "bottom": 921.609375,
+          "width": 1324.8125,
+          "height": 883.21875
+        },
+        "map": {
+          "left": 88.59375,
+          "top": 248.25,
+          "right": 1043.40625,
+          "bottom": 725.65625,
+          "width": 954.8125,
+          "height": 477.40625
+        },
+        "close": {
+          "left": 1307.40625,
+          "top": 65.390625,
+          "right": 1351.40625,
+          "bottom": 109.390625,
+          "width": 44,
+          "height": 44
+        },
+        "fallback": null,
+        "controls": [
+          {
+            "left": 88.59375,
+            "top": 192.25,
+            "right": 215.6875,
+            "bottom": 236.25,
+            "width": 127.09375,
+            "height": 44
+          },
+          {
+            "left": 221.6875,
+            "top": 192.25,
+            "right": 312.34375,
+            "bottom": 236.25,
+            "width": 90.65625,
+            "height": 44
+          },
+          {
+            "left": 318.34375,
+            "top": 192.25,
+            "right": 383.734375,
+            "bottom": 236.25,
+            "width": 65.390625,
+            "height": 44
+          },
+          {
+            "left": 389.734375,
+            "top": 192.25,
+            "right": 475.34375,
+            "bottom": 236.25,
+            "width": 85.609375,
+            "height": 44
+          }
+        ],
+        "panelClientWidth": 1323,
+        "panelScrollWidth": 1323,
+        "animationName": "intro-arrive",
+        "mapAspect": 2,
+        "mapInside": true,
+        "closeInside": true,
+        "controlsFit": true,
+        "overlapsTitle": false,
+        "overlapsFallback": false
+      }
+    },
+    {
+      "name": "desktop Atlas discovery map: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 960,
+        "scrollHeight": 960
+      }
+    },
+    {
+      "name": "desktop Atlas: Kepler isolates exactly 2787 planet rows",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop Atlas: K2 isolates exactly 550 planet rows",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop Atlas: TESS isolates exactly 1027 planet rows",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop Atlas: All discoveries isolates exactly 6473 planet rows",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop Atlas: disclosure interaction preserves the Atlas canvas/static scene, search, and exact URL",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop Atlas: Escape unmounts all points and restores trigger focus without changing the URL",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop Atlas: close button unmounts all points and restores trigger focus",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop Atlas: backdrop dismissal unmounts all points and restores trigger focus",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop Atlas: discovery map adds no network dependency",
+      "pass": true,
+      "details": []
+    },
+    {
       "name": "search selects the real planetary system",
       "pass": true,
       "details": null
@@ -1779,7 +1940,7 @@
     {
       "name": "system URL is shareable",
       "pass": true,
-      "details": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=system&from=atlas&q=TRAPPIST-1+e"
+      "details": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=system&from=atlas&q=TRAPPIST-1+e"
     },
     {
       "name": "all seven TRAPPIST-1 worlds have DOM alternatives",
@@ -1816,7 +1977,7 @@
           "ready": "true",
           "raycastCount": "2",
           "hoverRaycastCount": "1",
-          "lastRaycastFrame": "181",
+          "lastRaycastFrame": "178",
           "systemHomeStatus": "ready",
           "systemHomeDirection": "-0.9691158141328566,0.08791138259180598,0.23040426994395644",
           "systemHomeDistancePc": "12.42988881",
@@ -1953,7 +2114,7 @@
           "ready": "true",
           "raycastCount": "3",
           "hoverRaycastCount": "2",
-          "lastRaycastFrame": "1769",
+          "lastRaycastFrame": "2018",
           "systemHomeStatus": "ready",
           "systemHomeDirection": "-0.9691158141328566,0.08791138259180598,0.23040426994395644",
           "systemHomeDistancePc": "12.42988881",
@@ -2058,9 +2219,9 @@
           "fitRadius": 5.10025169650367,
           "fitDistance": 21.155975758253582,
           "position": [
-            -3.1169494888592117,
-            15.002729183395353,
-            17.45434003253245
+            -3.1169494636032073,
+            15.002729158935782,
+            17.454340058066627
           ],
           "target": [
             0,
@@ -2089,9 +2250,9 @@
           "fitRadius": 5.10025169650367,
           "fitDistance": 21.155975758253582,
           "position": [
-            -3.1169494888592117,
-            15.002729183395353,
-            17.45434003253245
+            -3.1169494636032073,
+            15.002729158935782,
+            17.454340058066627
           ],
           "target": [
             0,
@@ -2114,9 +2275,9 @@
           "fitRadius": 5.10025169650367,
           "fitDistance": 21.155975758253582,
           "position": [
-            -3.1169496222853037,
-            15.002729312613965,
-            17.454339897636814
+            -3.1169496215847556,
+            15.002729311935521,
+            17.454339898345083
           ],
           "target": [
             0,
@@ -2171,7 +2332,7 @@
     {
       "name": "direct camera manipulation remains on the world canvas and updates URL state",
       "pass": true,
-      "details": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.181&el=0.154"
+      "details": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.177&el=0.152"
     },
     {
       "name": "deep link reopens the same world and camera",
@@ -2202,15 +2363,15 @@
       "name": "portrait: copy exact link preserves world, camera, and template",
       "pass": true,
       "details": {
-        "clipboard": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.181&el=0.154&share=portrait",
-        "current": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.181&el=0.154&share=portrait"
+        "clipboard": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.177&el=0.152&share=portrait",
+        "current": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.177&el=0.152&share=portrait"
       }
     },
     {
       "name": "portrait: actual high-resolution PNG download has correct dimensions and content",
       "pass": true,
       "details": {
-        "bytes": 2750436,
+        "bytes": 2749947,
         "filename": "trappist-1-e-portrait.png",
         "width": 1800,
         "height": 2250
@@ -2220,15 +2381,15 @@
       "name": "field-note: copy exact link preserves world, camera, and template",
       "pass": true,
       "details": {
-        "clipboard": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.181&el=0.154&share=field-note",
-        "current": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.181&el=0.154&share=field-note"
+        "clipboard": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.177&el=0.152&share=field-note",
+        "current": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.177&el=0.152&share=field-note"
       }
     },
     {
       "name": "field-note: actual high-resolution PNG download has correct dimensions and content",
       "pass": true,
       "details": {
-        "bytes": 1124571,
+        "bytes": 1125136,
         "filename": "trappist-1-e-field-note.png",
         "width": 2400,
         "height": 1800
@@ -2238,15 +2399,15 @@
       "name": "orbital-study: copy exact link preserves world, camera, and template",
       "pass": true,
       "details": {
-        "clipboard": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.181&el=0.154&share=orbital-study",
-        "current": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.181&el=0.154&share=orbital-study"
+        "clipboard": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.177&el=0.152&share=orbital-study",
+        "current": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.177&el=0.152&share=orbital-study"
       }
     },
     {
       "name": "orbital-study: actual high-resolution PNG download has correct dimensions and content",
       "pass": true,
       "details": {
-        "bytes": 545377,
+        "bytes": 545264,
         "filename": "trappist-1-e-orbital-study.png",
         "width": 2200,
         "height": 2200
@@ -2256,8 +2417,8 @@
       "name": "Share closes with Escape back to the same world and camera",
       "pass": true,
       "details": {
-        "before": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.181&el=0.154",
-        "after": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.181&el=0.154"
+        "before": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.177&el=0.152",
+        "after": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.177&el=0.152"
       }
     },
     {
@@ -2278,7 +2439,7 @@
     {
       "name": "migrated exact link removes all legacy Studio parameters",
       "pass": true,
-      "details": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&az=0.000&el=0.080&share=portrait"
+      "details": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=planet&az=0.000&el=0.080&share=portrait"
     },
     {
       "name": "system view contains a seven-world orbital fingerprint",
@@ -3245,7 +3406,7 @@
           "homeCueTarget": "Earth",
           "raycastCount": "1",
           "hoverRaycastCount": "1",
-          "lastRaycastFrame": "573",
+          "lastRaycastFrame": "571",
           "hoverKey": "solar:Earth",
           "hoverKind": "solar",
           "hoverActionable": "true"
@@ -3820,6 +3981,124 @@
       }
     },
     {
+      "name": "mobile Atlas: discovery points stay unmounted while the disclosure is closed",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile Atlas: opening mounts one point for every preserved planet row",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile Atlas: map, title, close, and four 44px filter controls stay bounded without collision",
+      "pass": true,
+      "details": {
+        "viewport": {
+          "width": 375,
+          "height": 812
+        },
+        "panel": {
+          "left": 0,
+          "top": 0,
+          "right": 375,
+          "bottom": 812,
+          "width": 375,
+          "height": 812
+        },
+        "map": {
+          "left": 20,
+          "top": 305.5,
+          "right": 355,
+          "bottom": 473,
+          "width": 335,
+          "height": 167.5
+        },
+        "close": {
+          "left": 311,
+          "top": 20,
+          "right": 355,
+          "bottom": 64,
+          "width": 44,
+          "height": 44
+        },
+        "fallback": null,
+        "controls": [
+          {
+            "left": 20,
+            "top": 199.5,
+            "right": 151.640625,
+            "bottom": 243.5,
+            "width": 131.640625,
+            "height": 44
+          },
+          {
+            "left": 157.640625,
+            "top": 199.5,
+            "right": 249.203125,
+            "bottom": 243.5,
+            "width": 91.5625,
+            "height": 44
+          },
+          {
+            "left": 255.203125,
+            "top": 199.5,
+            "right": 319.765625,
+            "bottom": 243.5,
+            "width": 64.5625,
+            "height": 44
+          },
+          {
+            "left": 20,
+            "top": 249.5,
+            "right": 106,
+            "bottom": 293.5,
+            "width": 86,
+            "height": 44
+          }
+        ],
+        "panelClientWidth": 375,
+        "panelScrollWidth": 375,
+        "animationName": "intro-arrive",
+        "mapAspect": 2,
+        "mapInside": true,
+        "closeInside": true,
+        "controlsFit": true,
+        "overlapsTitle": false,
+        "overlapsFallback": false
+      }
+    },
+    {
+      "name": "mobile Atlas discovery map: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 375,
+        "scrollWidth": 375,
+        "height": 812,
+        "scrollHeight": 812
+      }
+    },
+    {
+      "name": "mobile Atlas: disclosure interaction preserves the Atlas canvas/static scene, search, and exact URL",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile Atlas: Escape unmounts all points and restores trigger focus without changing the URL",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile Atlas: close button unmounts all points and restores trigger focus",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile Atlas: discovery map adds no network dependency",
+      "pass": true,
+      "details": []
+    },
+    {
       "name": "mobile system: no page overflow",
       "pass": true,
       "details": {
@@ -4096,6 +4375,129 @@
       "details": null
     },
     {
+      "name": "768px Atlas: discovery points stay unmounted while the disclosure is closed",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "768px Atlas: opening mounts one point for every preserved planet row",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "768px Atlas: map, title, close, and four 44px filter controls stay bounded without collision",
+      "pass": true,
+      "details": {
+        "viewport": {
+          "width": 768,
+          "height": 900
+        },
+        "panel": {
+          "left": 30.71875,
+          "top": 36,
+          "right": 737.28125,
+          "bottom": 864,
+          "width": 706.5625,
+          "height": 828
+        },
+        "map": {
+          "left": 61.71875,
+          "top": 227.75,
+          "right": 466.28125,
+          "bottom": 430.03125,
+          "width": 404.5625,
+          "height": 202.28125
+        },
+        "close": {
+          "left": 662.28125,
+          "top": 63,
+          "right": 706.28125,
+          "bottom": 107,
+          "width": 44,
+          "height": 44
+        },
+        "fallback": null,
+        "controls": [
+          {
+            "left": 61.71875,
+            "top": 171.75,
+            "right": 188.8125,
+            "bottom": 215.75,
+            "width": 127.09375,
+            "height": 44
+          },
+          {
+            "left": 194.8125,
+            "top": 171.75,
+            "right": 285.46875,
+            "bottom": 215.75,
+            "width": 90.65625,
+            "height": 44
+          },
+          {
+            "left": 291.46875,
+            "top": 171.75,
+            "right": 356.859375,
+            "bottom": 215.75,
+            "width": 65.390625,
+            "height": 44
+          },
+          {
+            "left": 362.859375,
+            "top": 171.75,
+            "right": 448.46875,
+            "bottom": 215.75,
+            "width": 85.609375,
+            "height": 44
+          }
+        ],
+        "panelClientWidth": 705,
+        "panelScrollWidth": 705,
+        "animationName": "intro-arrive",
+        "mapAspect": 2,
+        "mapInside": true,
+        "closeInside": true,
+        "controlsFit": true,
+        "overlapsTitle": false,
+        "overlapsFallback": false
+      }
+    },
+    {
+      "name": "768px Atlas discovery map: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 768,
+        "scrollWidth": 768,
+        "height": 900,
+        "scrollHeight": 900
+      }
+    },
+    {
+      "name": "768px Atlas: disclosure interaction preserves the Atlas canvas/static scene, search, and exact URL",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "768px Atlas: Escape unmounts all points and restores trigger focus without changing the URL",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "768px Atlas: close button unmounts all points and restores trigger focus",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "768px Atlas: backdrop dismissal unmounts all points and restores trigger focus",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "768px Atlas: discovery map adds no network dependency",
+      "pass": true,
+      "details": []
+    },
+    {
       "name": "1024px atlas: no page overflow",
       "pass": true,
       "details": {
@@ -4109,6 +4511,129 @@
       "name": "1024px search remains usable",
       "pass": true,
       "details": null
+    },
+    {
+      "name": "1024px Atlas: discovery points stay unmounted while the disclosure is closed",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "1024px Atlas: opening mounts one point for every preserved planet row",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "1024px Atlas: map, title, close, and four 44px filter controls stay bounded without collision",
+      "pass": true,
+      "details": {
+        "viewport": {
+          "width": 1024,
+          "height": 900
+        },
+        "panel": {
+          "left": 40.953125,
+          "top": 36,
+          "right": 983.046875,
+          "bottom": 864,
+          "width": 942.09375,
+          "height": 828
+        },
+        "map": {
+          "left": 71.953125,
+          "top": 228.734375,
+          "right": 644.046875,
+          "bottom": 514.78125,
+          "width": 572.09375,
+          "height": 286.046875
+        },
+        "close": {
+          "left": 908.046875,
+          "top": 63,
+          "right": 952.046875,
+          "bottom": 107,
+          "width": 44,
+          "height": 44
+        },
+        "fallback": null,
+        "controls": [
+          {
+            "left": 71.953125,
+            "top": 172.734375,
+            "right": 199.046875,
+            "bottom": 216.734375,
+            "width": 127.09375,
+            "height": 44
+          },
+          {
+            "left": 205.046875,
+            "top": 172.734375,
+            "right": 295.703125,
+            "bottom": 216.734375,
+            "width": 90.65625,
+            "height": 44
+          },
+          {
+            "left": 301.703125,
+            "top": 172.734375,
+            "right": 367.09375,
+            "bottom": 216.734375,
+            "width": 65.390625,
+            "height": 44
+          },
+          {
+            "left": 373.09375,
+            "top": 172.734375,
+            "right": 458.703125,
+            "bottom": 216.734375,
+            "width": 85.609375,
+            "height": 44
+          }
+        ],
+        "panelClientWidth": 940,
+        "panelScrollWidth": 940,
+        "animationName": "intro-arrive",
+        "mapAspect": 2,
+        "mapInside": true,
+        "closeInside": true,
+        "controlsFit": true,
+        "overlapsTitle": false,
+        "overlapsFallback": false
+      }
+    },
+    {
+      "name": "1024px Atlas discovery map: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1024,
+        "scrollWidth": 1024,
+        "height": 900,
+        "scrollHeight": 900
+      }
+    },
+    {
+      "name": "1024px Atlas: disclosure interaction preserves the Atlas canvas/static scene, search, and exact URL",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "1024px Atlas: Escape unmounts all points and restores trigger focus without changing the URL",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "1024px Atlas: close button unmounts all points and restores trigger focus",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "1024px Atlas: backdrop dismissal unmounts all points and restores trigger focus",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "1024px Atlas: discovery map adds no network dependency",
+      "pass": true,
+      "details": []
     },
     {
       "name": "reduced-motion ISS has no playback control or CSS animation",
@@ -4221,7 +4746,7 @@
           "homeCueTarget": "Earth",
           "raycastCount": "1",
           "hoverRaycastCount": "1",
-          "lastRaycastFrame": "468",
+          "lastRaycastFrame": "473",
           "hoverKey": "solar:Earth",
           "hoverKind": "solar",
           "hoverActionable": "true"
@@ -4294,12 +4819,12 @@
           "fitRadius": 26.26612725048145,
           "fitDistance": 179.94549306583892,
           "position": [
-            2.7513915086418517,
+            2.7513915086418526,
             4.837054963249523,
             -0.8050009005402261
           ],
           "target": [
-            3.485002081403683,
+            3.485002081403684,
             -0.0009393414422643395,
             -7.2638624299998344
           ],
@@ -4470,6 +4995,134 @@
       "details": null
     },
     {
+      "name": "reduced-motion Atlas: discovery points stay unmounted while the disclosure is closed",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion Atlas: opening mounts one point for every preserved planet row",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion Atlas: map, title, close, and four 44px filter controls stay bounded without collision",
+      "pass": true,
+      "details": {
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "panel": {
+          "left": 51.1875,
+          "top": 32,
+          "right": 1228.8125,
+          "bottom": 768,
+          "width": 1177.625,
+          "height": 736
+        },
+        "map": {
+          "left": 82.1875,
+          "top": 235.28125,
+          "right": 889.8125,
+          "bottom": 639.09375,
+          "width": 807.625,
+          "height": 403.8125
+        },
+        "close": {
+          "left": 1153.8125,
+          "top": 59,
+          "right": 1197.8125,
+          "bottom": 103,
+          "width": 44,
+          "height": 44
+        },
+        "fallback": null,
+        "controls": [
+          {
+            "left": 82.1875,
+            "top": 179.28125,
+            "right": 209.28125,
+            "bottom": 223.28125,
+            "width": 127.09375,
+            "height": 44
+          },
+          {
+            "left": 215.28125,
+            "top": 179.28125,
+            "right": 305.9375,
+            "bottom": 223.28125,
+            "width": 90.65625,
+            "height": 44
+          },
+          {
+            "left": 311.9375,
+            "top": 179.28125,
+            "right": 377.328125,
+            "bottom": 223.28125,
+            "width": 65.390625,
+            "height": 44
+          },
+          {
+            "left": 383.328125,
+            "top": 179.28125,
+            "right": 468.9375,
+            "bottom": 223.28125,
+            "width": 85.609375,
+            "height": 44
+          }
+        ],
+        "panelClientWidth": 1176,
+        "panelScrollWidth": 1176,
+        "animationName": "none",
+        "mapAspect": 2,
+        "mapInside": true,
+        "closeInside": true,
+        "controlsFit": true,
+        "overlapsTitle": false,
+        "overlapsFallback": false
+      }
+    },
+    {
+      "name": "reduced-motion Atlas discovery map: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1280,
+        "scrollWidth": 1280,
+        "height": 800,
+        "scrollHeight": 800
+      }
+    },
+    {
+      "name": "reduced-motion Atlas: discovery disclosure has no CSS animation",
+      "pass": true,
+      "details": "none"
+    },
+    {
+      "name": "reduced-motion Atlas: disclosure interaction preserves the Atlas canvas/static scene, search, and exact URL",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion Atlas: Escape unmounts all points and restores trigger focus without changing the URL",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion Atlas: close button unmounts all points and restores trigger focus",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion Atlas: backdrop dismissal unmounts all points and restores trigger focus",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion Atlas: discovery map adds no network dependency",
+      "pass": true,
+      "details": []
+    },
+    {
       "name": "reduced-motion circumbinary system: no page overflow",
       "pass": true,
       "details": {
@@ -4503,7 +5156,7 @@
       "name": "reduced-motion exports a full-resolution Field Note PNG",
       "pass": true,
       "details": {
-        "bytes": 1176968
+        "bytes": 1176937
       }
     },
     {
@@ -4879,8 +5532,131 @@
       "name": "no-WebGL static renderer exports a high-resolution Orbital Study PNG",
       "pass": true,
       "details": {
-        "bytes": 542832
+        "bytes": 543150
       }
+    },
+    {
+      "name": "no-WebGL Atlas: discovery points stay unmounted while the disclosure is closed",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL Atlas: opening mounts one point for every preserved planet row",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL Atlas: map, title, close, and four 44px filter controls stay bounded without collision",
+      "pass": true,
+      "details": {
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "panel": {
+          "left": 51.1875,
+          "top": 32,
+          "right": 1228.8125,
+          "bottom": 768,
+          "width": 1177.625,
+          "height": 736
+        },
+        "map": {
+          "left": 82.1875,
+          "top": 235.28125,
+          "right": 889.8125,
+          "bottom": 639.09375,
+          "width": 807.625,
+          "height": 403.8125
+        },
+        "close": {
+          "left": 1153.8125,
+          "top": 59,
+          "right": 1197.8125,
+          "bottom": 103,
+          "width": 44,
+          "height": 44
+        },
+        "fallback": null,
+        "controls": [
+          {
+            "left": 82.1875,
+            "top": 179.28125,
+            "right": 209.28125,
+            "bottom": 223.28125,
+            "width": 127.09375,
+            "height": 44
+          },
+          {
+            "left": 215.28125,
+            "top": 179.28125,
+            "right": 305.9375,
+            "bottom": 223.28125,
+            "width": 90.65625,
+            "height": 44
+          },
+          {
+            "left": 311.9375,
+            "top": 179.28125,
+            "right": 377.328125,
+            "bottom": 223.28125,
+            "width": 65.390625,
+            "height": 44
+          },
+          {
+            "left": 383.328125,
+            "top": 179.28125,
+            "right": 468.9375,
+            "bottom": 223.28125,
+            "width": 85.609375,
+            "height": 44
+          }
+        ],
+        "panelClientWidth": 1176,
+        "panelScrollWidth": 1176,
+        "animationName": "intro-arrive",
+        "mapAspect": 2,
+        "mapInside": true,
+        "closeInside": true,
+        "controlsFit": true,
+        "overlapsTitle": false,
+        "overlapsFallback": false
+      }
+    },
+    {
+      "name": "no-WebGL Atlas discovery map: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1280,
+        "scrollWidth": 1280,
+        "height": 800,
+        "scrollHeight": 800
+      }
+    },
+    {
+      "name": "no-WebGL Atlas: disclosure interaction preserves the Atlas canvas/static scene, search, and exact URL",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL Atlas: Escape unmounts all points and restores trigger focus without changing the URL",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL Atlas: close button unmounts all points and restores trigger focus",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL Atlas: backdrop dismissal unmounts all points and restores trigger focus",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL Atlas: discovery map adds no network dependency",
+      "pass": true,
+      "details": []
     },
     {
       "name": "catalogue failure shows an explicit error state",
@@ -4921,7 +5697,7 @@
       "ready": true,
       "view": "earth",
       "planet": null,
-      "fps": 37,
+      "fps": 33,
       "drawCalls": 2,
       "triangles": 20896,
       "systems": 4865,
@@ -4933,21 +5709,21 @@
       "gaiaObserver": "sun",
       "camera": {
         "x": 0,
-        "y": 0.6859741956970604,
-        "z": 11.254660190788833,
+        "y": 0.6793605364386818,
+        "z": 11.32267560731144,
         "targetX": 0,
         "targetY": 0,
         "targetZ": 0
       },
-      "transitioning": true,
+      "transitioning": false,
       "resources": 12,
-      "transferBytes": 2349599
+      "transferBytes": 2354898
     },
     "iss": {
       "ready": true,
       "view": "earth",
       "planet": null,
-      "fps": 32,
+      "fps": 29,
       "drawCalls": 5,
       "triangles": 22056,
       "systems": 4865,
@@ -4997,13 +5773,13 @@
       "before": 2,
       "after": 3,
       "hoverAfter": 3,
-      "frame": 439
+      "frame": 427
     },
     "solar": {
       "ready": true,
       "view": "solar",
       "planet": null,
-      "fps": 42,
+      "fps": 44,
       "drawCalls": 19,
       "triangles": 14754,
       "systems": 4865,
@@ -5014,9 +5790,9 @@
       "gaiaYearOffset": 0,
       "gaiaObserver": "sun",
       "camera": {
-        "x": -21.14960891531144,
-        "y": 79.8659150513635,
-        "z": 101.1272461792213,
+        "x": -21.14960891531136,
+        "y": 79.86591505136367,
+        "z": 101.12724617922119,
         "targetX": 0,
         "targetY": 0,
         "targetZ": 0
@@ -5027,7 +5803,7 @@
       "ready": true,
       "view": "neighbourhood",
       "planet": null,
-      "fps": 56,
+      "fps": 53,
       "drawCalls": 5,
       "triangles": 2,
       "systems": 4865,
@@ -5053,14 +5829,14 @@
         "full": 213,
         "reduced": 160,
         "nodes": 224,
-        "updateMs": 0.5
+        "updateMs": 0.5999999940395355
       }
     },
     "neighbourhoodBarnard": {
       "ready": true,
       "view": "neighbourhood",
       "planet": null,
-      "fps": 57,
+      "fps": 58,
       "drawCalls": 5,
       "triangles": 4,
       "systems": 4865,
@@ -5086,7 +5862,7 @@
         "full": 226,
         "reduced": 150,
         "nodes": 226,
-        "updateMs": 0.7000000476837158
+        "updateMs": 0.6000000238418579
       }
     },
     "lookback": {
@@ -5128,9 +5904,9 @@
       "gaiaYearOffset": 0,
       "gaiaObserver": "sun",
       "camera": {
-        "x": -0.18472375339638844,
-        "y": 0.4500000000000047,
-        "z": 7.797812330066201,
+        "x": -0.18428915921879757,
+        "y": 0.4500000000000045,
+        "z": 7.797822613127058,
         "targetX": 0,
         "targetY": 0,
         "targetZ": 0
@@ -5138,6 +5914,11 @@
       "transitioning": false,
       "resources": 13,
       "transferBytes": 3900
+    },
+    "discoveryFootprints": {
+      "openWallMs": 292,
+      "allRows": 6473,
+      "maxCoordinateError": 2.2737367544323206e-13
     },
     "planet": {
       "ready": true,
@@ -5167,7 +5948,7 @@
       "ready": true,
       "view": "system",
       "planet": "Kepler-16 b",
-      "fps": 48,
+      "fps": 46,
       "drawCalls": 8,
       "triangles": 7188,
       "systems": 4865,
@@ -5214,6 +5995,9 @@
   },
   "screenshots": [
     "desktop-atlas.png",
+    "desktop-discovery-all.png",
+    "desktop-discovery-kepler.png",
+    "desktop-discovery-reduced-motion-all.png",
     "desktop-earth-boundary-cue.png",
     "desktop-earth-iss-method.png",
     "desktop-earth-iss-reduced-motion.png",
@@ -5263,6 +6047,7 @@
     "desktop-solar-selected.png",
     "desktop-solar-time.png",
     "desktop-solar.png",
+    "desktop-static-discovery-all.png",
     "desktop-static-earth-iss.png",
     "desktop-static-earth-moon.png",
     "desktop-static-earth.png",
@@ -5290,6 +6075,7 @@
     "desktop-system-memory-restored.png",
     "desktop-system.png",
     "mobile-atlas.png",
+    "mobile-discovery-all.png",
     "mobile-earth-iss.png",
     "mobile-earth-moon.png",
     "mobile-earth.png",

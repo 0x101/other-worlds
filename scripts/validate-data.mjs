@@ -6,6 +6,7 @@ import { json2satrec, propagate } from 'satellite.js';
 import { buildSnapshot } from './fetch-gaia-neighbourhood.mjs';
 import { BARNARD_SOURCE_ID, independentGaiaObserverView, independentGaiaState, independentGaiaSunView } from './gaia-motion-reference.mjs';
 import { independentGaiaSurveyPoint } from './gaia-survey-reference.mjs';
+import { independentDiscoveryFacilityCounts, independentDiscoveryPoint } from './discovery-footprint-reference.mjs';
 
 const root = process.cwd();
 const read = async (relative) => readFile(path.join(root, relative), 'utf8');
@@ -156,6 +157,27 @@ assert(traceRaw.length === base.length && normalized.rows.length === base.length
 assert(normalized.schema === 'other-worlds/pscomppars-traceability-v1', 'Unexpected normalized schema.');
 assert(normalized.fields.join(',') === traceProvenance.fields.join(','), 'Normalized fields differ from provenance.');
 
+const discovery = await json('src/data/discovery-footprints.json');
+assert(discovery.schema === 'other-worlds/discovery-footprints-v1' && discovery.status === 'DERIVED', 'Discovery-footprint schema or derivation status changed.');
+assert(discovery.source.snapshotPath === 'public/data/pscomppars.json' && discovery.source.snapshotSha256 === sha256(baseText) && discovery.source.retrievedAt === baseProvenance.fetchedAt && discovery.source.rowCount === base.length, 'Discovery-footprint source is detached from the preserved base snapshot.');
+assert(discovery.source.fields.planet === 'pl_name' && discovery.source.fields.host === 'hostname' && discovery.source.fields.rightAscension === 'ra' && discovery.source.fields.declination === 'dec' && discovery.source.fields.facility === 'disc_facility', 'Discovery-footprint field mapping changed.');
+assert(discovery.source.coordinateUnits === 'decimal degrees' && discovery.source.coordinateSubject === 'PLANETARY_SYSTEM' && discovery.source.coordinateEpoch === 'UNSPECIFIED' && discovery.source.coordinateFrame === 'UNSPECIFIED' && discovery.source.coordinateUncertainty === 'NOT_RETAINED', 'Discovery-footprint coordinate subject, epoch/frame, or uncertainty was invented.');
+assert(discovery.projection.type === 'Hammer' && discovery.projection.width === 1200 && discovery.projection.height === 600 && discovery.projection.centralRightAscensionDeg === 0 && discovery.projection.rightAscensionDirection === 'LEFT' && discovery.projection.north === 'UP', 'Discovery-footprint projection or orientation changed.');
+assert(discovery.projection.transformation.includes('no propagation') && discovery.projection.transformation.includes('synthetic position'), 'Discovery-footprint transformation limits are incomplete.');
+assert(discovery.policy.pointIdentity.includes('pl_name') && discovery.policy.pointIdentity.includes('Sibling planets can overlap') && discovery.policy.classification.includes('exact disc_facility') && discovery.policy.completeness.includes('No sensitivity'), 'Discovery-footprint identity/classification/completeness policy is incomplete.');
+const independentDiscoveryPoints = base.map(independentDiscoveryPoint);
+assert(independentDiscoveryPoints.length === 6473 && new Set(independentDiscoveryPoints.map((point) => point.planetName)).size === 6473, 'Independent discovery projection did not conserve every exact planet identity.');
+assert(independentDiscoveryPoints.every((point, index) => point.ra === base[index].ra && point.dec === base[index].dec && point.facility === base[index].disc_facility && Number.isFinite(point.x) && Number.isFinite(point.y) && point.x >= 0 && point.x <= 1200 && point.y >= 0 && point.y <= 600), 'Independent discovery projection changed source fields or escaped the Hammer frame.');
+const discoveryCounts = independentDiscoveryFacilityCounts(base);
+assert(discoveryCounts.kepler === 2787 && discoveryCounts.k2 === 550 && discoveryCounts.tess === 1027 && discoveryCounts.other === 2109, 'Exact discovery-facility counts changed.');
+for (const facility of discovery.facilities) assert(discoveryCounts[facility.id] === facility.rowCount && facility.exactDiscFacility === { kepler: 'Kepler', k2: 'K2', tess: 'Transiting Exoplanet Survey Satellite (TESS)' }[facility.id], `Discovery manifest mismatch for ${facility.id}.`);
+const discoveryProbes = Object.fromEntries(['Kepler-16 b', 'K2-18 b', 'TOI-700 d', 'TRAPPIST-1 e'].map((name) => {
+  const row = base.find((candidate) => candidate.pl_name === name);
+  assert(row, `Discovery reference probe is missing: ${name}.`);
+  return [name, independentDiscoveryPoint(row)];
+}));
+assert(discoveryProbes['Kepler-16 b'].facility === 'Kepler' && discoveryProbes['K2-18 b'].facility === 'K2' && discoveryProbes['TOI-700 d'].facility === 'Transiting Exoplanet Survey Satellite (TESS)' && discoveryProbes['TRAPPIST-1 e'].facility === 'Multiple Observatories', 'Named discovery probes no longer exercise the intended exact facilities.');
+
 const baseByName = new Map(base.map((row) => [row.pl_name, row]));
 const rawByName = new Map(traceRaw.map((row) => [row.pl_name, row]));
 let comparedValues = 0;
@@ -207,6 +229,27 @@ const report = {
     trappistSingleStarRows: trappistSiblings.length,
     architectureFieldsCompared,
     contracts: architectureContracts,
+  },
+  discoveryFootprints: {
+    status: discovery.status,
+    rows: independentDiscoveryPoints.length,
+    uniquePlanetNames: new Set(independentDiscoveryPoints.map((point) => point.planetName)).size,
+    sourceSha256: discovery.source.snapshotSha256,
+    retrievedAt: discovery.source.retrievedAt,
+    coordinateUnits: discovery.source.coordinateUnits,
+    coordinateSubject: discovery.source.coordinateSubject,
+    coordinateEpoch: discovery.source.coordinateEpoch,
+    coordinateFrame: discovery.source.coordinateFrame,
+    coordinateUncertainty: discovery.source.coordinateUncertainty,
+    projection: discovery.projection.type,
+    orientation: `${discovery.projection.rightAscensionDirection} / north ${discovery.projection.north}`,
+    facilityCounts: discoveryCounts,
+    exactFacilityStrings: true,
+    independentProjectionBoundsChecked: true,
+    liveRefresh: false,
+    completenessMap: false,
+    sensitivityMap: false,
+    probes: discoveryProbes,
   },
   solar: {
     referenceEpoch: solar.epoch,

@@ -1,10 +1,11 @@
 # Validation results
 
-Golden-path production-preview validation completed on `2026-12-03` local time. The machine-readable sources of truth are `evidence/browser-report.json`, `evidence/data-report.json`, and the reference-capture manifests. Listed screenshots and PNG exports are committed browser output, not design mockups.
+Golden-path production-preview validation completed on `2026-12-05` local time. The machine-readable sources of truth are `evidence/browser-report.json`, `evidence/data-report.json`, and the reference-capture manifests. Listed screenshots and PNG exports are committed browser output, not design mockups.
 
 ## Automated checks
 
-- **Unit/logic:** 28 test files, **152/152 tests passed** with Vitest.
+- **Unit/logic:** 29 test files, **157/157 tests passed** with Vitest.
+  - Discovery-geography schema, pinned source hash/retrieval/field contract, explicit planetary-system coordinate subject and unspecified epoch/frame/uncertainty, Hammer centre/poles/orientation/seam behavior, all 6,473 exact identities and source coordinates, exact facility counts, sibling overlap policy, and fail-closed missing/duplicate/invalid/detached-manifest cases.
   - Narrative-rest semantics: active pointers and camera damping prevent restoration, ordinary wheel input uses the exact 480 ms quiet threshold, reduced motion restores after ended settled input, and backwards clock deltas fail closed.
   - Boundary-travel intent: unit accumulation and replacement on opposite input, the four-unit threshold, 350 ms idle grace with 550 ms half-life decay and the 0.05-unit cleanup floor, score clamping to 0–1, and readiness at the threshold.
   - Wayfinding direction cues (in-frame, off-screen clamp, behind-camera, and explicit invalid-frame failure), display-range feedback limited to approaching/receding/holding ratios of the whole-place display fit with no physical-unit claims, and exoplanet-system home geometry that exactly reverses preserved NASA RA/Dec with published `sy_dist` or fails closed to an explicit unknown state.
@@ -27,14 +28,17 @@ Golden-path production-preview validation completed on `2026-12-03` local time. 
 - **Gaia observer-shift integrity:** at the same +1,000-year offset, independent tangent-basis math subtracts Barnard's derived vector from retained source `114207651462714880`. The resulting relative vector is `[5.231738147928139, 3.0534248422011965, 6.394328635689862]` pc, with derived Barnard-centred RA/Dec `50.71051413670665° / 20.283318486114098°`, model-relative distance `8.80806028684303` pc, and compressed display radius `17.890580646377785` scene units. The observer-relative distance interval is null. The Sun/home vector is exactly the negative selected-time Barnard vector, and the six-source connecting thread remains explicitly IMAGINED rather than an official constellation or physical association.
 - **Galactic frame integrity:** the rotation is recomputed from the canonical IAU angles (NGP α = `192.85948°`, δ = `+27.12825°`; ascending node l = `32.93192°`) rather than a copied matrix, and an independent precise-angle reference implementation in `scripts/galactic-frame-reference.mjs` matches it within a measured convention delta of `3.57e-8` rad (0.0074 arcsec); the same reference places Barnard's l/b within `2.3e-6°` of the application. The resulting matrix matches the published Murray (1989) eq. 33 matrix within `1e-7`, and the Sun-defined Galactic centre direction lands at ICRS `266.4050° / −28.9362°`. The b = 0 guide is a 128-vertex constant-radius direction circle checked both in the WebGL scene dataset and in the static SVG; the GRAVITY distance (`8,178 ± 13 ± 22 pc`) appears as context-only copy and is never used to scale the display.
 - **Gaia survey-context integrity:** the offline audit hashes the exact 146,616-byte local ESA/Gaia/DPAC JPEG (`bb68b938…54cbba9`), verifies its CC BY-SA 3.0 IGO attribution, 1500 × 750 Hammer/Galactic contract, fixed J2016.0 / TCB Sun-reference selection, and absence of an RA/Dec sky-region predicate in the preserved query. An independent precise-angle Galactic + Hammer implementation conserves 384 unique exact source IDs with every projected point finite and inside the map; the report records `fixedReference: true` rather than treating the figure as the current camera footprint or a completeness map.
+- **Discovery-geography integrity:** the offline audit pins the preserved base SHA-256 and retrieval instant, rejects host-only coordinate semantics, and independently projects all 6,473 exact planet identities at their planetary-system RA/Dec with every point finite and inside the Hammer frame. It verifies exact Kepler/K2/TESS/other counts of 2,787 / 550 / 1,027 / 2,109, the explicitly unspecified epoch/frame, and absent retained coordinate uncertainties. Its report uses `independentProjectionBoundsChecked: true`; the separate browser gate performs the actual application-to-reference coordinate comparison rather than overstating the offline audit.
 - **ISS data integrity:** satellite.js 7.2.0 independently matched the raw OMM/manifest elements, raw SHA-256 `c624f089…8bf46be`, exact source epoch `2026-11-27T09:29:25.185696Z`, reference Earth-centred TEME kilometre vector, and geocentric distance. A separate probe at `2026-11-27T09:39:25.185Z` verified changed-time derivation. The audit retains `historical: true`, `liveRefresh: false`, `lightTimeCorrection: false`, and `uncertainty: null`; the ±12 h selection bounds are not represented as an accuracy estimate.
 - **Moon data integrity:** Astronomy Engine 2.1.19 independently regenerated the geometric geocentric reference at `2026-12-18T00:00:00.000Z` and exactly matched its retained 12-decimal EQJ/J2000 au and ECL/J2000 au vectors. The derived geocentric distance is `385514.9531405406 km`; a separate probe at `2026-12-18T03:00:00.000Z` verified changed-time derivation. Light-time and aberration corrections are false, uncertainty is null, and neither a surface nor a calculated phase is claimed.
 - **Solar data integrity:** Astronomy Engine 2.1.19 independently regenerated all eight reference-epoch bodies and exactly matched their retained 12-decimal EQJ/J2000 au and ECL/J2000 au vectors. A separate Mercury probe at `2027-01-02T00:00:00.000Z` verified selected-epoch derivation. The declared UTC window is `2000-01-01T00:00:00.000Z` through `2100-01-01T00:00:00.000Z`; light-time and aberration corrections remain false in the audit.
-- **Production build:** TypeScript `--noEmit` and Vite build passed. The main bundle is **1,259.80 kB** minified (**357.53 kB gzip**), CSS is **61.76 kB** (**11.57 kB gzip**), and the QR browser chunk is **25.84 kB** (**10.14 kB gzip**). The 146,616-byte survey JPEG is served separately and loaded only with the method sheet. Vite's large-chunk warning remains documented rather than suppressed.
+- **Production build:** TypeScript `--noEmit` and Vite build passed. The main bundle is **1,273.91 kB** minified (**361.85 kB gzip**), CSS is **68.14 kB** (**12.55 kB gzip**), and the QR browser chunk is **25.84 kB** (**10.14 kB gzip**). The 146,616-byte survey JPEG is served separately and loaded only with the method sheet. Vite's large-chunk warning remains documented rather than suppressed.
 
 ## Real-browser release gate
 
-Playwright Chromium passed **345/345 checks against the development server and again against production `dist/`**, including:
+Playwright Chromium passed **405/405 checks against the development server and again against production `dist/`**, including:
+
+- The Atlas discovery field note leaving every point unmounted while closed, then mounting all 6,473 exact planet identities at their unchanged planetary-system RA/Dec on open. Every facility string, source coordinate, and Hammer position matches the independent browser reference within `2.274e-13`; All / Kepler / K2 / TESS isolate exactly 6,473 / 2,787 / 550 / 1,027 rows without name-prefix or telescope inference. Native keyboard filtering, reverse focus containment, settled 44 px targets and collision-free geometry at desktop, mobile, 768 px, 1024 px, reduced-motion, and no-WebGL sizes passed. Escape, close, and exposed backdrop dismissal unmount the points and restore trigger focus; the no-WebGL status notice stays clear of the title and returns after close. Atlas search, canvas/static scene, and exact URL remain unchanged, and the disclosure makes zero network requests.
 
 - The lazy Gaia survey-context figure making no image request before the method sheet opens, then loading the exact pinned local ESA/Gaia/DPAC JPEG. All 384 exact source IDs match an independent Galactic/Hammer projection within `0.001 px`; shifted selected time and Barnard observer state leave the fixed J2016.0 map fingerprint unchanged. Desktop, mobile, reduced-motion, and no-WebGL method sheets retain equivalent source, license, selection, and limitation copy, with the figure bounded inside each composition.
 
@@ -72,13 +76,26 @@ Playwright Chromium passed **345/345 checks against the development server and a
 
 | Template | Filename | Dimensions | Bytes | Result |
 |---|---|---:|---:|---|
-| Portrait | `trappist-1-e-portrait.png` | 1800 × 2250 | 2,750,326 | PNG signature, dimensions, nonempty content, exact link, preview, and download passed |
-| Field Note | `trappist-1-e-field-note.png` | 2400 × 1800 | 1,125,826 | PNG signature, dimensions, nonempty content, exact link, preview, and download passed |
-| Orbital Study | `trappist-1-e-orbital-study.png` | 2200 × 2200 | 546,143 | PNG signature, dimensions, nonempty content, exact link, preview, and download passed |
+| Portrait | `trappist-1-e-portrait.png` | 1800 × 2250 | 2,749,947 | PNG signature, dimensions, nonempty content, exact link, preview, and download passed |
+| Field Note | `trappist-1-e-field-note.png` | 2400 × 1800 | 1,125,136 | PNG signature, dimensions, nonempty content, exact link, preview, and download passed |
+| Orbital Study | `trappist-1-e-orbital-study.png` | 2200 × 2200 | 545,264 | PNG signature, dimensions, nonempty content, exact link, preview, and download passed |
 
 Reduced-motion separately downloaded a nonempty 2400 × 1800 Field Note (1,176,937 bytes), and the no-WebGL context separately downloaded a nonempty 2200 × 2200 Orbital Study (543,150 bytes). File existence alone was not used as visual validation.
 
 ## Responsive and visual evidence
+
+Run 017's final production captures were opened and visually inspected after all corrections:
+
+| Capture | Viewport/output | Visually checked |
+|---|---|---|
+| `desktop-atlas.png` | 1440 × 960 | The new discovery-map trigger sits within the existing Atlas narrative and preserves the nonblack archive-sky composition and existing journey/search controls |
+| `desktop-discovery-all.png` | 1440 × 960 | Complete Hammer figure with all archive rows, distinct Kepler/K2/TESS concentrations, bounded graticule and filters, readable count/caption/footer, and clear close/source controls; a native-resolution mission-panel crop confirmed every context paragraph and row count |
+| `desktop-discovery-kepler.png` | 1440 × 960 | Exact 2,787-row Kepler selection with the dense field isolated, the correct native button active, inactive mission notes receded, and no synthetic detector-boundary artwork |
+| `mobile-discovery-all.png` | 375 × 812 | Full-screen phone field note with an unobstructed title/close control, wrapped 44 px filters, complete map and row-count caption, and legible mission context continuing through intentional vertical scrolling without page overflow |
+| `desktop-discovery-reduced-motion-all.png` | 1280 × 800 | Equivalent complete non-animated figure and context, with all filters and the close/source controls bounded inside the reduced-motion composition |
+| `desktop-static-discovery-all.png` | 1280 × 800 | Corrected no-WebGL field note with the entire title clear of the global fallback status, the same complete map/context, and no blank or missing static reconstruction |
+
+Run 017's first complete development gate ended 401/405 because four geometry assertions sampled the panel during `intro-arrive`, measuring uniformly scaled 43.12–43.75 px controls instead of their settled 44 px size. Awaiting each panel animation's `finished` promise fixed the fixture without changing product CSS. The first otherwise-green production visual review then found the global no-WebGL fallback notice (`z-index: 80`) crossing the discovery title (`z-index: 60`). The notice is now suppressed only while this disclosure is open; the browser checks assert title clearance and notice restoration after close. The final corrected development gate passed **405/405** at `2026-12-05T20:05:25.915Z`, and the final production gate passed **405/405** at `2026-12-05T20:14:03.805Z`; both had zero page, console, or failed-HTTP errors, and all six final production captures above were inspected.
 
 Run 016's final production captures were opened and visually inspected:
 
@@ -140,7 +157,7 @@ Run 012's final production captures were opened and visually inspected after all
 | `desktop-static-solar-approach-earth.png`, `mobile-static-solar-approach.png`, `desktop-static-solar-returned.png` | 1280 × 800; 375 × 812 | Enlarged-schematic static close study with honest captions, control-clear mobile body/caption geometry, and an unchanged whole-system still after return |
 | `desktop-static-host-system.png`, `desktop-static-system-home-unknown.png` | 1280 × 800 | Static Sunward marker/note with the published TRAPPIST-1 distance, and the explicit unknown home note without a marker |
 
-Earlier Earth, hover, tall-frame, Gaia, atlas, portrait, evidence/Share, and review-round captures retain their prior recorded visual inspections; their current automated checks passed again in both 345-check runs. The production report records the current capture set. Earlier review findings remain in `evidence/round-1/` through `round-4/` and the committed reports.
+Earlier Earth, hover, tall-frame, Gaia, atlas, portrait, evidence/Share, and review-round captures retain their prior recorded visual inspections; their current automated checks passed again in both 405-check runs. The production report records the current capture set. Earlier review findings remain in `evidence/round-1/` through `round-4/` and the committed reports.
 
 Run 012's first fresh development gate passed 293/294: the mobile no-WebGL Solar close study overlapped the narrative copy by ~38.5 px because a 135 px static body was centred at 40% of an 812 px viewport whose free band between the copy panel and the return action is only ~134 px. A bounded mobile restyle (90 px body centred at 42.5%, caption reflowed to the new centre, decorative ring hidden where it cannot fit) resolved the measured collision; fresh development and production runs each passed 294/294, and every affected final capture was re-inspected. Run 012 also corrected an approach-picking defect found in this slice: canvas activation had ignored the inspection actionability contract and could approach the non-actionable Sun. Picking now routes through the actionable check, with a regression covering actual canvas picking.
 
@@ -182,25 +199,25 @@ The Solar date pass found that an invalid controlled input was immediately resto
 
 ## Performance observations
 
-The run-016 production software-Chromium diagnostic sample, validated at `2026-12-03T19:43:53.498Z`, reported:
+The run-017 production software-Chromium diagnostic sample, validated at `2026-12-05T20:14:03.805Z`, reported:
 
 | View | FPS | Draw calls | Triangles |
 |---|---:|---:|---:|
-| Earth | 37 | 2 | 20,896 |
-| Earth + ISS expedition | 32 | 5 | 22,056 |
+| Earth | 33 | 2 | 20,896 |
+| Earth + ISS expedition | 29 | 5 | 22,056 |
 | Earth + Moon expedition | 35 | 5 | 22,728 |
-| Solar System | 42 | 19 | 14,754 |
-| Gaia neighbourhood + host overlay | 56 | 5 | 2 |
-| Gaia Barnard observer at +2,000 years | 57 | 5 | 4 |
+| Solar System | 44 | 19 | 14,754 |
+| Gaia neighbourhood + host overlay | 53 | 5 | 2 |
+| Gaia Barnard observer at +2,000 years | 58 | 5 | 4 |
 | Look-back | 60 | 3 | 722 |
 | Atlas | 56 | 6 | 2 |
 | TRAPPIST-1 e portrait | 17 | 4 | 26,498 |
-| Kepler-16 circumbinary system | 48 | 8 | 7,188 |
+| Kepler-16 circumbinary system | 46 | 8 | 7,188 |
 | Mobile Kepler-16 circumbinary system | 40 | 8 | 5,748 |
 
-The final Sun-observer performance sample recorded 384 eligible / 373 drawn / 11 culled sources, 213 full and 160 reduced points, 224 nodes, and a `0.60 ms` selection/buffer-update diagnostic; the wheel-widened view drew all 384 sources (192 full, 192 reduced) at `1.10 ms`. The dedicated hover sample dispatched 24 same-task pointer events and observed one additional render-frame raycast. These measurements establish the slice's actual work; they do not claim an FPS improvement over the prior run.
+The discovery disclosure's 6,473-point open measured **292 ms** wall time in production and 481 ms in the final development gate; all points remained unmounted while closed and opening added no request. These are individual headless timings, not a general interaction-latency guarantee. The final Sun-observer performance sample recorded 384 eligible / 373 drawn / 11 culled sources, 213 full and 160 reduced points, 224 nodes, and a `0.60 ms` selection/buffer-update diagnostic. The dedicated hover sample dispatched 24 same-task pointer events and observed one additional render-frame raycast. These measurements establish the slice's actual work; they do not claim an FPS improvement over the prior run.
 
-The equivalent before/after motion probes used the same 1440 × 960 route and sample durations in separate software-Chromium processes:
+The retained run-010 before/after motion probes used the same 1440 × 960 route and sample durations in separate software-Chromium processes:
 
 | Probe | Before p50 / p95 / max frame | After p50 / p95 / max frame | Before → after playback URL writes |
 |---|---|---|---:|
@@ -209,13 +226,14 @@ The equivalent before/after motion probes used the same 1440 × 960 route and sa
 | Solar idle, 4 s | 33.3 / 50.0 / 250.0 ms | 16.7 / 33.3 / 33.5 ms | — |
 | Solar playback at 1 day/s, 5 s | 33.2 / 33.4 / 150.0 ms | 16.7 / 33.4 / 33.4 ms | 20 → 0 |
 
-The transition's largest long task fell from 988 ms to 505 ms in this sample, but a substantial scene-construction long task remains. These separate runs are diagnostic rather than controlled benchmarks: they support the concrete elimination of per-frame history writes and timer-quantized playback, not a general frame-rate guarantee or a claim that all jitter is solved.
+The transition's largest long task fell from 988 ms to 505 ms in this historical sample, but a substantial scene-construction long task remains. These separate runs are diagnostic rather than controlled benchmarks: they support the concrete elimination of per-frame history writes and timer-quantized playback, not a general frame-rate guarantee or a claim that all jitter is solved.
 
-The Earth sample recorded 12 resource entries and 2,342,519 transfer bytes; the separate atlas sampling window recorded 12 entries and 3,600 transfer bytes. These are diagnostic observations from one headless software-rendered environment, **not physical-device frame-rate or network benchmarks**. The raw base JSON snapshot is approximately 4.8 MiB on disk.
+The run-017 Earth sample recorded 12 resource entries and 2,354,898 transfer bytes; the separate atlas sampling window recorded 13 entries and 3,900 transfer bytes. These are diagnostic observations from one headless software-rendered environment, **not physical-device frame-rate or network benchmarks**. The raw base JSON snapshot is approximately 4.8 MiB on disk.
 
 ## Known limitations
 
 - **The Gaia layer is a bounded sample, not a complete census.** Its 384 bright, high-confidence sources are selected by parallax, quality, and row limit. Selected time is a bounded constant-Cartesian transverse-motion approximation over ±10,000 integer TCB Julian years, with zero radial velocity by assumption. It does not propagate full covariance, unknown radial velocity, perspective/binary/orbital acceleration, or selected-time/observer-relative distance intervals. Sun-observer display radius remains fixed at the published J2016.0 median-distance transform; the Barnard view applies the same compression to derived model-relative distance. A bounded display-space octree supplies frustum culling and two exact-point sprite LOD tiers, but no binary spatial paging, synthetic aggregation, complete census, or URL-encoded source selection is added. No parallax zero-point correction, light-time correction, aberration correction, visibility claim, or observer surface is claimed. The six-source thread is unofficial and only its lines are IMAGINED. The 96-host NASA overlay is independent, not a Gaia crossmatch, fixed for the Sun observer, and hidden for the Barnard observer. The method-sheet survey map is a fixed J2016.0 / TCB Sun-reference context figure, not the current camera footprint, selected-time sky, completeness map, or brightness map; its overlay retains reference directions even when scene time or observer changes.
+- The discovery-geography figure is a preserved-snapshot planet-row map, not a unique-star census or an observing-sensitivity/completeness model. Archive RA/Dec are planetary-system coordinates with explicitly unspecified epoch/frame in the retained documentation; no coordinate uncertainties were retained, no propagation or frame transform is applied, and sibling planets overlap. Facility filters use exact archive strings and affect only the disclosure, not the underlying Atlas journey.
 - The Solar System is a bounded selected-epoch geometric model for eight planets within the declared 2000–2100 UTC window. It uses Astronomy Engine's UT1≈UTC input approximation with internally derived TT; it has no satellites, light-time correction, or aberration correction and makes no live-sky or high-precision pointing claim.
 - Whole-place fitting prioritizes complete subject/orbit bounds, so individual Solar bodies remain small at the widest Fit. Direct approach/return with exact spatial memory, Earth/Sun home cues with explicit unknown states, and restrained display-range feedback now cover that exploration gap in WebGL and static modes; the Solar approach camera travel is a bounded display-space interpolation, not a claimed physical trajectory. Gate-D narrative recession uses the equivalent pointer/touch/keyboard paths, returns context at rest, and keeps simple inspection taps at rest. Boundary travel (run 013) covers Earth → Solar System → Gaia neighbourhood outward and neighbourhood → Solar System inward; a Solar → Earth inward gesture is deliberately omitted because Solar's minimum clamp sits ~82 wheel ticks from the whole-system fit, so any reachable inward threshold would collide with ordinary inner-system exploration — home reversal stays on the explicit Back-to-Earth action, home cue, and approach/return. The repaired mobile neighbourhood composition exposes the central canvas and its actual controls remain interactive in Chromium; physical-device verification remains separate. Scene-construction long frames also remain in the run-010 diagnostic transition sample.
 - The Moon expedition is a separate geometric geocentric model bounded to 2026-12-17 through 2026-12-19 UTC. Its schematic enlarged body and compressed separation are not an observed surface, calculated phase, visibility aid, or physical-scale orbit; no independent numeric uncertainty, light-time correction, or aberration correction is supplied.

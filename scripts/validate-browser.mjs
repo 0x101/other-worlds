@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { BARNARD_SOURCE_ID, independentGaiaObserverView, independentGaiaState, independentGaiaSunView } from './gaia-motion-reference.mjs';
 import { independentGalacticCentreDirection, independentGalacticCentreDisplay, independentGalacticPlaneCircle, independentIcrsToGalactic } from './galactic-frame-reference.mjs';
 import { independentGaiaSurveyPoint } from './gaia-survey-reference.mjs';
+import { independentDiscoveryPoint } from './discovery-footprint-reference.mjs';
 
 const root = process.cwd();
 const mode = process.argv.includes('--preview') ? 'preview' : 'development';
@@ -44,6 +45,7 @@ const iss = JSON.parse(await readFile(path.join(root, 'src/data/iss-expedition.j
 const moon = JSON.parse(await readFile(path.join(root, 'src/data/moon-expedition.json'), 'utf8'));
 const archiveSnapshot = JSON.parse(await readFile(path.join(root, 'public/data/pscomppars.json'), 'utf8'));
 const archiveRows = Array.isArray(archiveSnapshot) ? archiveSnapshot : archiveSnapshot.rows ?? archiveSnapshot.planets;
+const discoveryReference = archiveRows.map(independentDiscoveryPoint);
 const trappistArchive = archiveRows.find((row) => row.pl_name === 'TRAPPIST-1 b');
 const incompleteHomeArchive = archiveRows.find((row) => row.pl_name === 'SPECULOOS-3 b');
 if (!trappistArchive || !incompleteHomeArchive || incompleteHomeArchive.sy_dist !== null) throw new Error('Home-direction browser fixtures must retain their archive contracts.');
@@ -122,6 +124,128 @@ async function shot(page, name) {
 async function noOverflow(page, label) {
   const dimensions = await page.evaluate(() => ({ width: window.innerWidth, scrollWidth: document.documentElement.scrollWidth, height: window.innerHeight, scrollHeight: document.documentElement.scrollHeight }));
   check(`${label}: no page overflow`, dimensions.scrollWidth <= dimensions.width && dimensions.scrollHeight <= dimensions.height, dimensions);
+}
+
+async function exerciseDiscoveryMap(page, label, { thorough = false, capturePrefix = null } = {}) {
+  const trigger = page.getByRole('button', { name: 'Map discovery footprints', exact: true });
+  const beforeUrl = page.url();
+  check(`${label}: discovery points stay unmounted while the disclosure is closed`, await page.locator('.discovery-footprint-point').count() === 0 && await page.locator('.discovery-panel').count() === 0);
+  await page.evaluate(() => {
+    window.__discoveryCanvasReference = document.querySelector('.scene-canvas canvas');
+    window.__discoveryStaticReference = document.querySelector('.static-atlas');
+    window.__discoverySearchReference = document.querySelector('#world-search')?.value;
+  });
+  const requests = [];
+  const requestListener = (request) => requests.push(request.url());
+  page.on('request', requestListener);
+  const openStarted = Date.now();
+  await trigger.click();
+  await page.locator('.discovery-figure[data-selection="all"][data-row-count="6473"]').waitFor();
+  const openWallMs = Date.now() - openStarted;
+  check(`${label}: opening mounts one point for every preserved planet row`, await page.locator('.discovery-footprint-point').count() === 6473 && await page.getByRole('dialog', { name: 'Discovery has a geography.' }).isVisible() && await page.locator('.discovery-map svg').getAttribute('data-coordinate-epoch') === 'UNSPECIFIED' && await page.locator('.discovery-map svg').getAttribute('data-coordinate-frame') === 'UNSPECIFIED');
+  // getBoundingClientRect() includes the panel's entrance transform. Measure
+  // target size and collision geometry only after that transform has finished.
+  await page.locator('.discovery-panel').evaluate(async (panel) => {
+    await Promise.all(panel.getAnimations().map((animation) => animation.finished));
+  });
+
+  let maxCoordinateError = 0;
+  if (thorough) {
+    const audit = await page.evaluate((expected) => {
+      const nodes = [...document.querySelectorAll('.discovery-footprint-point')];
+      let identityMismatch = null;
+      let maxError = 0;
+      expected.forEach((reference, index) => {
+        const node = nodes[index];
+        if (!node || node.getAttribute('data-planet-name') !== reference.planetName || node.getAttribute('data-disc-facility') !== reference.facility || Number(node.getAttribute('data-ra-deg')) !== reference.ra || Number(node.getAttribute('data-dec-deg')) !== reference.dec) {
+          if (!identityMismatch) identityMismatch = { index, expected: reference.planetName, actual: node?.getAttribute('data-planet-name') ?? null };
+          return;
+        }
+        maxError = Math.max(maxError, Math.abs(Number(node.getAttribute('cx')) - reference.x), Math.abs(Number(node.getAttribute('cy')) - reference.y));
+      });
+      return { nodeCount: nodes.length, identityMismatch, maxError };
+    }, discoveryReference);
+    maxCoordinateError = audit.maxError;
+    check(`${label}: all 6,473 exact identities, facilities, source coordinates, and Hammer positions match independently`, audit.nodeCount === 6473 && !audit.identityMismatch && audit.maxError < 1e-9, audit);
+    await page.keyboard.press('Shift+Tab');
+    check(`${label}: native dialog focus remains contained in reverse keyboard order`, await page.evaluate(() => document.querySelector('.discovery-panel')?.contains(document.activeElement)));
+  }
+
+  const layout = await page.evaluate(() => {
+    const rectangle = (element) => {
+      const rect = element.getBoundingClientRect();
+      return { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom, width: rect.width, height: rect.height };
+    };
+    const panelElement = document.querySelector('.discovery-panel');
+    const panel = rectangle(panelElement);
+    const map = rectangle(document.querySelector('.discovery-map'));
+    const title = rectangle(document.querySelector('.discovery-header h2'));
+    const close = rectangle(document.querySelector('.discovery-header .icon-button'));
+    const fallbackNotice = document.querySelector('.fallback-notice');
+    const fallback = fallbackNotice ? rectangle(fallbackNotice) : null;
+    const controls = [...document.querySelectorAll('.discovery-filters button')].map(rectangle);
+    const overlapsTitle = Math.min(title.right, close.right) - Math.max(title.left, close.left) > 0.5 && Math.min(title.bottom, close.bottom) - Math.max(title.top, close.top) > 0.5;
+    const overlapsFallback = Boolean(fallback && Math.min(title.right, fallback.right) - Math.max(title.left, fallback.left) > 0.5 && Math.min(title.bottom, fallback.bottom) - Math.max(title.top, fallback.top) > 0.5);
+    return {
+      viewport: { width: innerWidth, height: innerHeight },
+      panel,
+      map,
+      close,
+      fallback,
+      controls,
+      panelClientWidth: panelElement.clientWidth,
+      panelScrollWidth: panelElement.scrollWidth,
+      animationName: getComputedStyle(panelElement).animationName,
+      mapAspect: map.width / map.height,
+      mapInside: map.left >= panel.left && map.right <= panel.right && map.top >= 0 && map.bottom <= innerHeight + 1,
+      closeInside: close.left >= panel.left && close.right <= panel.right && close.top >= panel.top && close.width >= 44 && close.height >= 44,
+      controlsFit: controls.length === 4 && controls.every((control) => control.height >= 44 && control.left >= panel.left && control.right <= panel.right),
+      overlapsTitle,
+      overlapsFallback,
+    };
+  });
+  check(`${label}: map, title, close, and four 44px filter controls stay bounded without collision`, layout.mapInside && layout.closeInside && layout.controlsFit && !layout.overlapsTitle && !layout.overlapsFallback && layout.panelScrollWidth <= layout.panelClientWidth + 1 && Math.abs(layout.mapAspect - 2) < 0.001, layout);
+  await noOverflow(page, `${label} discovery map`);
+  if (label.includes('reduced-motion')) check(`${label}: discovery disclosure has no CSS animation`, layout.animationName === 'none', layout.animationName);
+  if (capturePrefix) await shot(page, `${capturePrefix}-all`);
+
+  if (thorough) {
+    const selectFacility = async (name, id, count, key = null) => {
+      const button = page.locator('.discovery-filters').getByRole('button', { name, exact: true });
+      if (key) { await button.focus(); await page.keyboard.press(key); } else await button.click();
+      await page.locator(`.discovery-figure[data-selection="${id}"][data-row-count="${count}"]`).waitFor();
+      check(`${label}: ${name} isolates exactly ${count} planet rows`, await page.locator('.discovery-footprint-point').count() === count && await button.getAttribute('aria-pressed') === 'true' && (id === 'all' || await page.locator('.discovery-footprint-point').evaluateAll((elements, facility) => elements.every((element) => element.getAttribute('data-facility') === facility), id)));
+    };
+    await selectFacility('Kepler', 'kepler', 2787);
+    if (capturePrefix) await shot(page, `${capturePrefix}-kepler`);
+    await selectFacility('K2', 'k2', 550, 'Enter');
+    await selectFacility('TESS', 'tess', 1027, 'Space');
+    await selectFacility('All discoveries', 'all', 6473, 'Enter');
+    performance.discoveryFootprints = { openWallMs: Number(openWallMs.toFixed(1)), allRows: 6473, maxCoordinateError };
+  }
+
+  check(`${label}: disclosure interaction preserves the Atlas canvas/static scene, search, and exact URL`, page.url() === beforeUrl && await page.evaluate(() => {
+    const canvas = window.__discoveryCanvasReference;
+    const still = window.__discoveryStaticReference;
+    return (!canvas || canvas === document.querySelector('.scene-canvas canvas')) && (!still || still === document.querySelector('.static-atlas')) && window.__discoverySearchReference === document.querySelector('#world-search')?.value && document.querySelector('.app')?.dataset.view === 'atlas';
+  }));
+  await page.keyboard.press('Escape');
+  await page.locator('.discovery-panel').waitFor({ state: 'detached' });
+  check(`${label}: Escape unmounts all points and restores trigger focus without changing the URL`, page.url() === beforeUrl && await page.locator('.discovery-footprint-point').count() === 0 && await trigger.evaluate((element) => document.activeElement === element));
+  await trigger.click();
+  await page.locator('.discovery-panel').waitFor();
+  await page.locator('.discovery-header .icon-button').click();
+  await page.locator('.discovery-panel').waitFor({ state: 'detached' });
+  check(`${label}: close button unmounts all points and restores trigger focus`, page.url() === beforeUrl && await page.locator('.discovery-footprint-point').count() === 0 && await trigger.evaluate((element) => document.activeElement === element) && (!label.startsWith('no-WebGL') || await page.locator('.fallback-notice').isVisible()));
+  if ((page.viewportSize()?.width ?? 0) > 640) {
+    await trigger.click();
+    await page.locator('.discovery-panel').waitFor();
+    await page.locator('.discovery-backdrop').click({ position: { x: 4, y: 4 } });
+    await page.locator('.discovery-panel').waitFor({ state: 'detached' });
+    check(`${label}: backdrop dismissal unmounts all points and restores trigger focus`, page.url() === beforeUrl && await page.locator('.discovery-footprint-point').count() === 0 && await trigger.evaluate((element) => document.activeElement === element));
+  }
+  check(`${label}: discovery map adds no network dependency`, requests.length === 0, requests);
+  page.off('request', requestListener);
 }
 
 async function staticCloseLayout(page, label) {
@@ -1129,8 +1253,15 @@ try {
   }) && page.url().includes('gaiaObserver=barnard&galacticFrame=1') && await page.locator('.expedition-disclosure', { hasText: /derived Galactic frame guides/ }).isVisible() && await page.locator('.scene-context', { hasText: /derived Galactic plane guide/ }).isVisible());
   await shot(page, 'desktop-gaia-barnard-galactic');
   await page.getByText('Catalogue & distance method', { exact: true }).click();
+  // The native details opens before React's onToggle state mounts the fixed survey.
+  await page.locator('.gaia-method[open] .gaia-survey-context').waitFor();
   const shiftedSurveyPoints = await page.locator('.gaia-survey-selection-point').evaluateAll((elements) => elements.map((element) => ({ sourceId: element.getAttribute('data-source-id'), x: Number(element.getAttribute('cx')), y: Number(element.getAttribute('cy')) })));
-  check('Gaia survey figure keeps identical J2016.0 source IDs and Hammer coordinates after time and observer changes', JSON.stringify(shiftedSurveyPoints) === surveyReferenceFingerprint);
+  const surveyMismatchIndex = shiftedSurveyPoints.findIndex((point, index) => JSON.stringify(point) !== JSON.stringify(surveyPoints[index]));
+  check('Gaia survey figure keeps identical J2016.0 source IDs and Hammer coordinates after time and observer changes', shiftedSurveyPoints.length === surveyPoints.length && surveyMismatchIndex === -1, {
+    initialCount: surveyPoints.length,
+    shiftedCount: shiftedSurveyPoints.length,
+    firstMismatch: surveyMismatchIndex < 0 ? null : { index: surveyMismatchIndex, expected: surveyPoints[surveyMismatchIndex], actual: shiftedSurveyPoints[surveyMismatchIndex] },
+  });
   await page.getByRole('button', { name: 'Close catalogue and distance method' }).click();
   await page.getByRole('button', { name: 'Return to the Sun observer' }).click();
   await page.waitForFunction(() => document.querySelector('.scene-canvas')?.dataset.gaiaObserver === 'sun');
@@ -1180,6 +1311,8 @@ try {
   await shot(page, 'desktop-journeys');
   await page.keyboard.press('Escape');
   check('closing journeys restores trigger focus', await journeysTrigger.evaluate((element) => document.activeElement === element));
+
+  await exerciseDiscoveryMap(page, 'desktop Atlas', { thorough: true, capturePrefix: 'desktop-discovery' });
 
   await page.getByLabel('Search planets or host stars').fill('TRAPPIST-1 e');
   await page.locator('.search-results button').filter({ hasText: 'TRAPPIST-1 e' }).first().click();
@@ -1805,6 +1938,7 @@ try {
   await ready(phone, 'atlas');
   await noOverflow(phone, 'mobile atlas');
   await shot(phone, 'mobile-atlas');
+  await exerciseDiscoveryMap(phone, 'mobile Atlas', { capturePrefix: 'mobile-discovery' });
   await phone.getByLabel('Search planets or host stars').fill('K2-18 b');
   await phone.locator('.search-results button').filter({ hasText: 'K2-18 b' }).first().click();
   await ready(phone, 'system');
@@ -1882,6 +2016,7 @@ try {
     await ready(responsivePage, 'atlas');
     await noOverflow(responsivePage, `${width}px atlas`);
     check(`${width}px search remains usable`, await responsivePage.getByLabel('Search planets or host stars').isVisible());
+    await exerciseDiscoveryMap(responsivePage, `${width}px Atlas`);
     await shot(responsivePage, `responsive-${width}-atlas`);
     await responsive.close();
   }
@@ -2017,6 +2152,9 @@ try {
   check('reduced-motion Gaia survey retains the fixed reference image and 384 points without CSS animation', await quiet.locator('.gaia-survey-selection-point').count() === 384 && await quiet.locator('.gaia-survey-context').evaluate((element) => getComputedStyle(element).animationName === 'none'));
   await shot(quiet, 'desktop-gaia-method-reduced-motion');
   await quiet.getByRole('button', { name: 'Close catalogue and distance method' }).click();
+  await quiet.goto(`${base}/?view=atlas`, { waitUntil: 'networkidle' });
+  await ready(quiet, 'atlas');
+  await exerciseDiscoveryMap(quiet, 'reduced-motion Atlas', { capturePrefix: 'desktop-discovery-reduced-motion' });
   await quiet.goto(`${base}/?planet=Kepler-16+b&view=system&from=atlas`, { waitUntil: 'networkidle' });
   await ready(quiet, 'system');
   await noOverflow(quiet, 'reduced-motion circumbinary system');
@@ -2217,6 +2355,10 @@ try {
   const fallbackBytes = await readFile(await fallbackDownload.path());
   check('no-WebGL static renderer exports a high-resolution Orbital Study PNG', fallbackBytes.subarray(1, 4).toString() === 'PNG' && fallbackBytes.readUInt32BE(16) === 2200 && fallbackBytes.readUInt32BE(20) === 2200 && fallbackBytes.length > 50_000 && await fallbackPage.getByTestId('static-scene').isVisible(), { bytes: fallbackBytes.length });
   await shot(fallbackPage, 'desktop-static-share');
+  await fallbackPage.keyboard.press('Escape');
+  await fallbackPage.goto(`${base}/?view=atlas`, { waitUntil: 'networkidle' });
+  await fallbackPage.locator('.static-atlas').waitFor();
+  await exerciseDiscoveryMap(fallbackPage, 'no-WebGL Atlas', { capturePrefix: 'desktop-static-discovery' });
   await fallbackContext.close();
 
   const errorContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });

@@ -30,6 +30,16 @@ Limit flags are shown as archive-reported upper/lower-limit metadata. Uncertaint
 
 `pscomppars` supplies one row per planet with comparatively complete values that may come from different references. A row is **not necessarily a self-consistent or homogeneous published solution**. The inspector repeats this caveat. `pl_bmasse` is the archive best-mass field and may represent mass, an inclination-corrected mass, or `M sin(i)` according to `pl_bmassprov`; it is not silently described as a direct mass measurement in every case.
 
+## Discovery geography field note
+
+The Atlas disclosure **Discovery has a geography** uses only the preserved base `pscomppars` rows; no new catalogue response or visual asset is fetched. `src/data/discovery-footprints.json` pins the base snapshot path, SHA-256, retrieval instant, exact field mapping, composite-table caveat, projection, facility counts, and scientific limits.
+
+- **Identity and counts:** every one of the 6,473 exact `pl_name` rows appears once at its planetary system's retained `ra` / `dec`. These are planet rows, not unique stars; siblings can overlap. Exact `disc_facility` matching isolates Kepler (2,787), K2 (550), and Transiting Exoplanet Survey Satellite (TESS) (1,027), leaving 2,109 rows from other facilities. Classification never infers mission identity from planet-name prefixes or substitutes `disc_telescope`.
+- **Projection:** `src/lib/discoveryFootprints.ts` directly Hammer-projects archive decimal-degree RA/Dec into a 1200 × 600 frame with RA 0° centred, RA increasing left, and north up. The transform is DERIVED; positions and facility labels remain archive-reported. All coordinates are finite and conserved, with independent offline and browser reference calculations.
+- **Explicit unknowns:** the retained field documentation does not establish a coordinate epoch/frame for this snapshot, so both are labelled UNSPECIFIED. No propagation, precession, or epoch/frame transform is applied. Coordinate uncertainty columns were not retained and remain NOT_RETAINED rather than being invented. The separate J2000 Kepler field-centre annotation is not mixed into this map.
+- **Scientific scope:** the figure explains that discovery patterns reflect observing programmes. It is not a sensitivity, completeness, detector-boundary, distance, live-status, or current-census map. Kepler/K2 and TESS mission copy is bounded historical/primary-mission context, not present coverage.
+- **Interaction scope:** the thousands of SVG points mount only while the disclosure is open. Native keyboard-accessible filter buttons affect only the figure; Atlas search, scene selection, camera, canvas/static scene, and exact-link state remain unchanged. Escape and the close button remove the points and restore trigger focus in desktop, mobile, reduced-motion, and no-WebGL modes; the backdrop does the same where exposed outside the phone's full-screen panel.
+
 ## Golden-path data
 
 ### Earth composite

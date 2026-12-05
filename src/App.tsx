@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Home, Maximize2, Orbit, Share2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Home, Map as MapIcon, Maximize2, Orbit, Share2 } from 'lucide-react';
 import Scene from './components/Scene';
 import StaticScene from './components/StaticScene';
 import SearchPanel from './components/SearchPanel';
@@ -9,6 +9,7 @@ import JourneysPanel from './components/JourneysPanel';
 import OrbitalFingerprint from './components/OrbitalFingerprint';
 import ShareDialog from './components/ShareDialog';
 import Expedition from './components/Expedition';
+import DiscoveryFootprints from './components/DiscoveryFootprints';
 import type { Catalogue, ExperienceName, JourneyState, PlanetRow, Provenance, ShareTemplate, TraceabilityCatalogue, ViewName } from './types';
 import { parseCatalogue } from './lib/catalogue';
 import { parseTraceability, validateTraceability } from './lib/traceability';
@@ -46,6 +47,7 @@ export default function App() {
   const [sceneReady, setSceneReady] = useState(false);
   const [sceneFailed, setSceneFailed] = useState(false);
   const [journeysOpen, setJourneysOpen] = useState(false);
+  const [discoveryOpen, setDiscoveryOpen] = useState(false);
   const [selectedGaia, setSelectedGaia] = useState<GaiaStar | null>(null);
   const [solarApproach, setSolarApproach] = useState<string | null>(null);
   const [solarPlaying, setSolarPlaying] = useState(false);
@@ -107,6 +109,10 @@ export default function App() {
   useEffect(() => {
     setSolarPlaying(false);
   }, [journey.view, reducedMotion]);
+
+  useEffect(() => {
+    if (journey.view !== 'atlas') setDiscoveryOpen(false);
+  }, [journey.view]);
 
   useEffect(() => {
     const popstate = () => {
@@ -338,6 +344,7 @@ export default function App() {
             <h1>The sky is full<br />of <em>places.</em></h1>
             <p>A preserved NASA snapshot.<br />Not a live or complete current census.</p>
             <div className="catalogue-count"><strong>{catalogue.planets.length.toLocaleString('en-US')}</strong> worlds <span /> <strong>{catalogue.systems.size.toLocaleString('en-US')}</strong> systems</div>
+            <button className="discovery-open text-button" onClick={() => setDiscoveryOpen(true)} aria-haspopup="dialog"><MapIcon size={15} />Map discovery footprints</button>
             <button className="journeys-open text-button" onClick={() => setJourneysOpen(true)}><BookOpen size={15} />Follow a curated journey</button>
             <button className="atlas-return text-button" onClick={() => goToView('neighbourhood')}><ArrowLeft size={15} />Back to the golden journey</button>
           </section>
@@ -402,8 +409,9 @@ export default function App() {
         <EvidencePanel planet={selected} catalogue={catalogue} provenance={provenance} traceProvenance={traceProvenance} trace={traceability.byName.get(selected.pl_name) ?? null} onClose={() => navigate({ experience: 'wonder', evidenceOpen: false, shareTemplate: null }, 'replace')} />
       )}
       {catalogue && journeysOpen && <JourneysPanel catalogue={catalogue} onSelect={selectPlanet} onClose={() => setJourneysOpen(false)} />}
+      {catalogue && journey.view === 'atlas' && discoveryOpen && <DiscoveryFootprints catalogue={catalogue} onClose={() => setDiscoveryOpen(false)} />}
 
-      {sceneFailed && !journey.shareTemplate && <div className="fallback-notice" role="status">3D is unavailable. Still reconstructions are active; the full journey remains accessible.</div>}
+      {sceneFailed && !journey.shareTemplate && !discoveryOpen && <div className="fallback-notice" role="status">3D is unavailable. Still reconstructions are active; the full journey remains accessible.</div>}
       {toast && <div className="toast" role="status">{toast}</div>}
       <div key={`${journey.view}-${selected?.pl_name ?? 'home'}`} className="journey-wipe" aria-hidden="true" />
     </main>

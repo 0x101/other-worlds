@@ -1,5 +1,5 @@
 {
-  "validatedAt": "2026-12-03T19:37:24.803Z",
+  "validatedAt": "2026-12-05T19:56:35.974Z",
   "passed": true,
   "base": {
     "rows": 6473,
@@ -43,6 +43,65 @@
         "st_mass": 0.6897,
         "st_rad": 0.6489,
         "st_teff": 4450
+      }
+    }
+  },
+  "discoveryFootprints": {
+    "status": "DERIVED",
+    "rows": 6473,
+    "uniquePlanetNames": 6473,
+    "sourceSha256": "6bcd8b57617226da328e85bee5c2955755ee054ed4d775dd43f03855cb2cb362",
+    "retrievedAt": "2026-11-26T05:39:40.440Z",
+    "coordinateUnits": "decimal degrees",
+    "coordinateSubject": "PLANETARY_SYSTEM",
+    "coordinateEpoch": "UNSPECIFIED",
+    "coordinateFrame": "UNSPECIFIED",
+    "coordinateUncertainty": "NOT_RETAINED",
+    "projection": "Hammer",
+    "orientation": "LEFT / north UP",
+    "facilityCounts": {
+      "kepler": 2787,
+      "k2": 550,
+      "tess": 1027,
+      "other": 2109
+    },
+    "exactFacilityStrings": true,
+    "independentProjectionBoundsChecked": true,
+    "liveRefresh": false,
+    "completenessMap": false,
+    "sensitivityMap": false,
+    "probes": {
+      "Kepler-16 b": {
+        "planetName": "Kepler-16 b",
+        "facility": "Kepler",
+        "ra": 289.0758307,
+        "dec": 51.757229,
+        "x": 775.6873615129742,
+        "y": 107.88521480364452
+      },
+      "K2-18 b": {
+        "planetName": "K2-18 b",
+        "facility": "K2",
+        "ra": 172.560141,
+        "dec": 7.5878315,
+        "x": 24.717270208868854,
+        "y": 261.60172206841247
+      },
+      "TOI-700 d": {
+        "planetName": "TOI-700 d",
+        "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+        "ra": 97.0957165,
+        "dec": -65.5786149,
+        "x": 435.2551339237451,
+        "y": 542.0371571083049
+      },
+      "TRAPPIST-1 e": {
+        "planetName": "TRAPPIST-1 e",
+        "facility": "Multiple Observatories",
+        "ra": 346.6263919,
+        "dec": -5.0434618,
+        "x": 649.3424070073991,
+        "y": 318.69866208717923
       }
     }
   },
