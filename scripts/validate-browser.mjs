@@ -1048,18 +1048,50 @@ try {
   check('reverse wheel travel restores the original camera, exact source set, and full/reduced counts on the same canvas', spatialRestored.drawn === spatialInitial.drawn && spatialRestored.culled === spatialInitial.culled && spatialRestored.full === spatialInitial.full && spatialRestored.reduced === spatialInitial.reduced && Object.keys(spatialInitial.camera).every((key) => Math.abs(spatialRestored.camera[key] - spatialInitial.camera[key]) < 0.000001) && await page.evaluate(() => window.__gaiaValidationCanvas === document.querySelector('.scene-canvas canvas')), spatialRestored);
   await page.getByRole('button', { name: 'Next 1,000 years' }).click();
   await page.waitForFunction(() => document.querySelector('.scene-canvas')?.dataset.gaiaYearOffset === '1000');
-  check('Gaia survey figure and its local image stay out of the cold scene until the method is requested', await page.locator('.gaia-survey-context').count() === 0 && await page.evaluate(() => performance.getEntriesByName(new URL('/images/gaia-edr3-source-density.jpg', location.href).href).length === 0));
+  check('Gaia survey and Milky Way figures plus their local images stay out of the cold scene until the method is requested', await page.locator('.gaia-survey-context, .milky-way-context').count() === 0 && await page.evaluate(() => ['/images/gaia-edr3-source-density.jpg', '/images/milky-way-gaia-2025-labelled.jpg'].every((src) => performance.getEntriesByName(new URL(src, location.href).href).length === 0)));
+  const milkyWayJourneyBefore = await page.evaluate(() => {
+    window.__milkyWayCanvas = document.querySelector('.scene-canvas canvas');
+    return { url: location.href, cameraPose: document.querySelector('.scene-canvas')?.dataset.cameraPose };
+  });
+  const milkyWayMethodStarted = Date.now();
   await page.getByText('Catalogue & distance method', { exact: true }).click();
   await page.waitForFunction(() => {
-    const image = document.querySelector('.gaia-survey-map img');
-    return image?.complete && image.naturalWidth === 1500 && image.naturalHeight === 750;
+    const survey = document.querySelector('.gaia-survey-map img');
+    const galaxy = document.querySelector('.milky-way-artwork img');
+    return survey?.complete && survey.naturalWidth === 1500 && survey.naturalHeight === 750 && galaxy?.complete && galaxy.naturalWidth === 1000 && galaxy.naturalHeight === 1000;
   });
-  check('Gaia survey method loads the exact local ESA image with source and license links', await page.locator('.gaia-survey-map img').getAttribute('src') === '/images/gaia-edr3-source-density.jpg' && await page.getByRole('link', { name: 'ESA/Gaia/DPAC source' }).getAttribute('href') === 'https://www.cosmos.esa.int/web/gaia/dr3-where-are-the-stars' && await page.getByRole('link', { name: 'CC BY-SA 3.0 IGO' }).getAttribute('href') === 'https://creativecommons.org/licenses/by-sa/3.0/igo/');
+  performance.milkyWayMethodOpenMs = Date.now() - milkyWayMethodStarted;
+  check('Gaia survey method loads the exact local ESA image with source and license links', await page.locator('.gaia-survey-map img').getAttribute('src') === '/images/gaia-edr3-source-density.jpg' && await page.getByRole('link', { name: 'ESA/Gaia/DPAC source' }).getAttribute('href') === 'https://www.cosmos.esa.int/web/gaia/dr3-where-are-the-stars' && await page.locator('.gaia-survey-context').getByRole('link', { name: 'CC BY-SA 3.0 IGO' }).getAttribute('href') === 'https://creativecommons.org/licenses/by-sa/3.0/igo/');
   const surveyPoints = await page.locator('.gaia-survey-selection-point').evaluateAll((elements) => elements.map((element) => ({ sourceId: element.getAttribute('data-source-id'), x: Number(element.getAttribute('cx')), y: Number(element.getAttribute('cy')) })));
   check('Gaia survey overlay contains every one of the 384 exact reference source IDs without aggregation', surveyPoints.length === surveyReference.length && new Set(surveyPoints.map((point) => point.sourceId)).size === 384 && surveyReference.every((point, index) => surveyPoints[index]?.sourceId === point.sourceId));
   check('Gaia survey overlay matches independent J2016.0 Galactic Hammer coordinates for all 384 sources', surveyReference.every((point, index) => Math.abs(surveyPoints[index]?.x - point.x) < 0.001 && Math.abs(surveyPoints[index]?.y - point.y) < 0.001));
   const surveyReferenceFingerprint = JSON.stringify(surveyPoints);
   check('Gaia survey caption fixes the reference epoch and rejects current-view, completeness, and brightness misreadings', await page.locator('.gaia-survey-context figcaption').evaluate((element) => /fixed J2016\.0 reference selection/.test(element.textContent) && /non-uniform and incomplete/.test(element.textContent) && /not stellar brightness or your current view/.test(element.textContent) && /Time and observer controls do not redraw it/.test(element.textContent)));
+  check('Milky Way method loads the exact local Gaia artwork with retained source annotation, credit, and license', await page.locator('.milky-way-context').evaluate((figure) => {
+    const image = figure.querySelector('.milky-way-artwork img');
+    const links = [...figure.querySelectorAll('a')];
+    return figure.dataset.status === 'IMAGINED' && figure.dataset.artworkDate === '2025-01' && figure.dataset.solarSystemLocation === 'SOURCE_ANNOTATED' && image?.getAttribute('src') === '/images/milky-way-gaia-2025-labelled.jpg' && image?.naturalWidth === 1000 && image?.naturalHeight === 1000 && links.some((link) => link.getAttribute('href') === 'https://www.cosmos.esa.int/web/gaia/milky-way') && links.some((link) => link.getAttribute('href') === 'https://creativecommons.org/licenses/by-sa/3.0/igo/') && links.some((link) => link.getAttribute('href') === '/images/milky-way-gaia-2025-labelled.jpg' && link.getAttribute('target') === '_blank');
+  }));
+  check('Milky Way caption and alternative text distinguish imagined artwork from an observed or complete galaxy', await page.locator('.milky-way-context').evaluate((figure) => {
+    const caption = figure.querySelector('figcaption')?.textContent ?? '';
+    const alt = figure.querySelector('img')?.getAttribute('alt') ?? '';
+    return /nobody has photographed the Milky Way from outside/.test(caption) && /educated guesses from incomplete data/.test(caption) && /not a solved structure or an observed surface/.test(caption) && /Time, observer, and camera controls do not redraw it/.test(caption) && /Sun marked below the Galactic centre/.test(alt) && /not an exterior photograph/.test(alt);
+  }));
+  check('Milky Way artwork remains bounded, local, and inside the unchanged neighbourhood journey and canvas', await page.evaluate((before) => {
+    const figure = document.querySelector('.milky-way-context').getBoundingClientRect();
+    const panel = document.querySelector('.gaia-method > div').getBoundingClientRect();
+    const resources = performance.getEntriesByType('resource').filter((entry) => entry.name.includes('/images/milky-way-gaia-2025-labelled.jpg'));
+    return figure.left >= panel.left && figure.right <= panel.right && resources.length === 1 && new URL(resources[0].name).origin === location.origin && location.href === before.url && document.querySelector('.scene-canvas')?.dataset.cameraPose === before.cameraPose && window.__milkyWayCanvas === document.querySelector('.scene-canvas canvas') && document.querySelector('.app')?.dataset.view === 'neighbourhood';
+  }, milkyWayJourneyBefore));
+  const fullSizeArtworkLink = page.getByRole('link', { name: 'Open the full-size Milky Way artwork' });
+  await fullSizeArtworkLink.focus();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab');
+  const artworkFocusVisible = await fullSizeArtworkLink.evaluate((link) => document.activeElement === link && link.matches(':focus-visible') && getComputedStyle(link).outlineStyle !== 'none' && Number.parseFloat(getComputedStyle(link).outlineWidth) >= 2);
+  const [artworkTab] = await Promise.all([page.waitForEvent('popup'), page.keyboard.press('Enter')]);
+  await artworkTab.waitForLoadState('load');
+  check('full-size Milky Way artwork has visible keyboard focus and opens the exact local 1000px image', artworkFocusVisible && artworkTab.url() === new URL('/images/milky-way-gaia-2025-labelled.jpg', base).href && await artworkTab.locator('img').evaluate((image) => image.complete && image.naturalWidth === 1000 && image.naturalHeight === 1000));
+  await artworkTab.close();
   const gaiaSelector = page.getByLabel('Inspect by Gaia source ID');
   check('Gaia audit exposes all 384 exact string source IDs plus an empty choice', await gaiaSelector.locator('option').count() === 385);
   check('Gaia method links scientific sources and discloses motion, spatial LOD, and unofficial-thread limits', await page.getByRole('link', { name: 'Astrometry field definitions' }).getAttribute('href') === gaia.source.astrometryDocumentation && await page.getByRole('link', { name: 'IAU constellation perspective' }).getAttribute('href') === 'https://www.iau.org/IAU/IAU/Astronomy-FAQs/Constellations.aspx' && await page.getByText(/Radial velocity is zero only as an explicit model assumption/).isVisible() && await page.getByText(/display-space octree/).isVisible() && await page.getByText(/no synthetic aggregate stars or binary pages/i).isVisible() && await page.getByText(/not a Gaia crossmatch/).isVisible() && await page.getByText(/The faint six-source thread is an application-only visual guide, not an IAU constellation or physical association/).isVisible());
@@ -1070,6 +1102,9 @@ try {
     return { panelTop: panel.top, panelBottom: panel.bottom, panelLeft: panel.left, panelRight: panel.right, courseRight: course.right, timeTop: time.top, viewportWidth: innerWidth, viewportHeight: innerHeight };
   });
   check('desktop Gaia method stays bounded and clears the course action and time instrument', desktopGaiaMethodGeometry.panelTop >= 0 && desktopGaiaMethodGeometry.panelBottom <= desktopGaiaMethodGeometry.viewportHeight && desktopGaiaMethodGeometry.panelBottom <= desktopGaiaMethodGeometry.timeTop && desktopGaiaMethodGeometry.panelRight <= desktopGaiaMethodGeometry.viewportWidth && desktopGaiaMethodGeometry.panelLeft >= desktopGaiaMethodGeometry.courseRight, desktopGaiaMethodGeometry);
+  await page.locator('.milky-way-context').scrollIntoViewIfNeeded();
+  await shot(page, 'desktop-milky-way-context');
+  await page.locator('.gaia-survey-context').scrollIntoViewIfNeeded();
   await shot(page, 'desktop-gaia-method');
   await gaiaSelector.selectOption(BARNARD_SOURCE_ID);
   const barnardInspectorText = await page.locator('.gaia-inspector').textContent();
@@ -1863,15 +1898,22 @@ try {
   });
   check('mobile Gaia method clears the course, stays bounded, and suppresses the time instrument', mobileGaiaMethodGeometry.panelTop >= mobileGaiaMethodGeometry.courseBottom && mobileGaiaMethodGeometry.panelBottom <= mobileGaiaMethodGeometry.viewportHeight && mobileGaiaMethodGeometry.panelLeft >= 0 && mobileGaiaMethodGeometry.panelRight <= mobileGaiaMethodGeometry.viewportWidth && mobileGaiaMethodGeometry.timeDisplay === 'none', mobileGaiaMethodGeometry);
   await phone.waitForFunction(() => {
-    const image = document.querySelector('.gaia-survey-map img');
-    return image?.complete && image.naturalWidth === 1500 && image.naturalHeight === 750;
+    const survey = document.querySelector('.gaia-survey-map img');
+    const galaxy = document.querySelector('.milky-way-artwork img');
+    return survey?.complete && survey.naturalWidth === 1500 && survey.naturalHeight === 750 && galaxy?.complete && galaxy.naturalWidth === 1000 && galaxy.naturalHeight === 1000;
   });
   const mobileSurveyGeometry = await phone.evaluate(() => {
     const map = document.querySelector('.gaia-survey-map').getBoundingClientRect();
+    const galaxy = document.querySelector('.milky-way-artwork').getBoundingClientRect();
     const panel = document.querySelector('.gaia-method > div').getBoundingClientRect();
-    return { mapLeft: map.left, mapRight: map.right, panelLeft: panel.left, panelRight: panel.right, pointCount: document.querySelectorAll('.gaia-survey-selection-point').length };
+    const galaxyImage = document.querySelector('.milky-way-artwork img');
+    return { mapLeft: map.left, mapRight: map.right, panelLeft: panel.left, panelRight: panel.right, pointCount: document.querySelectorAll('.gaia-survey-selection-point').length, galaxyLeft: galaxy.left, galaxyRight: galaxy.right, galaxyWidth: galaxy.width, galaxyLoaded: galaxyImage.complete && galaxyImage.naturalWidth === 1000 && galaxyImage.naturalHeight === 1000, galaxyStatus: document.querySelector('.milky-way-context').dataset.status, creditTargets: [...document.querySelectorAll('.milky-way-credit a')].map((link) => link.getBoundingClientRect().height) };
   });
   check('mobile Gaia survey image and all 384 fixed points fit within the horizontally bounded method sheet', mobileSurveyGeometry.mapLeft >= mobileSurveyGeometry.panelLeft && mobileSurveyGeometry.mapRight <= mobileSurveyGeometry.panelRight && mobileSurveyGeometry.pointCount === 384, mobileSurveyGeometry);
+  check('mobile Milky Way artwork is complete, bounded, explicitly imagined, and has 44px credit links', mobileSurveyGeometry.galaxyLoaded && mobileSurveyGeometry.galaxyStatus === 'IMAGINED' && mobileSurveyGeometry.galaxyLeft >= mobileSurveyGeometry.panelLeft && mobileSurveyGeometry.galaxyRight <= mobileSurveyGeometry.panelRight && mobileSurveyGeometry.galaxyWidth > 200 && mobileSurveyGeometry.creditTargets.length === 2 && mobileSurveyGeometry.creditTargets.every((height) => height >= 44), mobileSurveyGeometry);
+  await phone.locator('.milky-way-context').scrollIntoViewIfNeeded();
+  await shot(phone, 'mobile-milky-way-context');
+  await phone.locator('.gaia-survey-context').scrollIntoViewIfNeeded();
   await shot(phone, 'mobile-gaia-method');
   await phone.getByRole('button', { name: 'Close catalogue and distance method' }).click();
   await phone.waitForFunction(() => getComputedStyle(document.querySelector('.gaia-time')).display !== 'none');
@@ -2146,10 +2188,18 @@ try {
   await quiet.waitForFunction(() => document.querySelector('.scene-canvas')?.dataset.gaiaObserver === 'sun');
   await quiet.getByText('Catalogue & distance method', { exact: true }).click();
   await quiet.waitForFunction(() => {
-    const image = document.querySelector('.gaia-survey-map img');
-    return image?.complete && image.naturalWidth === 1500 && image.naturalHeight === 750;
+    const survey = document.querySelector('.gaia-survey-map img');
+    const galaxy = document.querySelector('.milky-way-artwork img');
+    return survey?.complete && survey.naturalWidth === 1500 && survey.naturalHeight === 750 && galaxy?.complete && galaxy.naturalWidth === 1000 && galaxy.naturalHeight === 1000;
   });
   check('reduced-motion Gaia survey retains the fixed reference image and 384 points without CSS animation', await quiet.locator('.gaia-survey-selection-point').count() === 384 && await quiet.locator('.gaia-survey-context').evaluate((element) => getComputedStyle(element).animationName === 'none'));
+  check('reduced-motion Milky Way artwork retains its complete honest figure without animation or transition', await quiet.locator('.milky-way-context').evaluate((figure) => {
+    const image = figure.querySelector('img');
+    return figure.dataset.status === 'IMAGINED' && figure.dataset.solarSystemLocation === 'SOURCE_ANNOTATED' && image?.complete && image.naturalWidth === 1000 && image.naturalHeight === 1000 && getComputedStyle(figure).animationName === 'none' && getComputedStyle(image).transitionDuration === '0s' && /educated guesses from incomplete data/.test(figure.textContent ?? '');
+  }));
+  await quiet.locator('.milky-way-context').scrollIntoViewIfNeeded();
+  await shot(quiet, 'desktop-milky-way-context-reduced-motion');
+  await quiet.locator('.gaia-survey-context').scrollIntoViewIfNeeded();
   await shot(quiet, 'desktop-gaia-method-reduced-motion');
   await quiet.getByRole('button', { name: 'Close catalogue and distance method' }).click();
   await quiet.goto(`${base}/?view=atlas`, { waitUntil: 'networkidle' });
@@ -2273,10 +2323,18 @@ try {
   await shot(fallbackPage, 'desktop-static-gaia-selected-time');
   await fallbackPage.getByText('Catalogue & distance method', { exact: true }).click();
   await fallbackPage.waitForFunction(() => {
-    const image = document.querySelector('.gaia-survey-map img');
-    return image?.complete && image.naturalWidth === 1500 && image.naturalHeight === 750;
+    const survey = document.querySelector('.gaia-survey-map img');
+    const galaxy = document.querySelector('.milky-way-artwork img');
+    return survey?.complete && survey.naturalWidth === 1500 && survey.naturalHeight === 750 && galaxy?.complete && galaxy.naturalWidth === 1000 && galaxy.naturalHeight === 1000;
   });
   check('no-WebGL method retains the same fixed-reference ESA image and all 384 exact points', await fallbackPage.locator('.gaia-survey-map img').getAttribute('src') === '/images/gaia-edr3-source-density.jpg' && await fallbackPage.locator('.gaia-survey-selection-point').count() === 384);
+  check('no-WebGL method retains the complete local Milky Way artwork and equivalent imagined-view disclosure', await fallbackPage.locator('.milky-way-context').evaluate((figure) => {
+    const image = figure.querySelector('img');
+    return figure.dataset.status === 'IMAGINED' && figure.dataset.solarSystemLocation === 'SOURCE_ANNOTATED' && image?.getAttribute('src') === '/images/milky-way-gaia-2025-labelled.jpg' && image.complete && image.naturalWidth === 1000 && image.naturalHeight === 1000 && /nobody has photographed the Milky Way from outside/.test(figure.textContent ?? '') && document.querySelector('.static-neighbourhood') !== null;
+  }));
+  await fallbackPage.locator('.milky-way-context').scrollIntoViewIfNeeded();
+  await shot(fallbackPage, 'desktop-static-milky-way-context');
+  await fallbackPage.locator('.gaia-survey-context').scrollIntoViewIfNeeded();
   await shot(fallbackPage, 'desktop-static-gaia-method');
   await fallbackPage.getByLabel('Inspect by Gaia source ID').selectOption(BARNARD_SOURCE_ID);
   const staticInspectorText = await fallbackPage.locator('.gaia-inspector').textContent();

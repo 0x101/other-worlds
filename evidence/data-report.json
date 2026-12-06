@@ -1,5 +1,5 @@
 {
-  "validatedAt": "2026-12-05T19:56:35.974Z",
+  "validatedAt": "2026-12-06T19:19:17.226Z",
   "passed": true,
   "base": {
     "rows": 6473,
@@ -264,6 +264,20 @@
       "imageSha256": "bb68b93812afd4493b4eac8cf4f328813db74583636d2580b347dc56454cbba9",
       "license": "CC BY-SA 3.0 IGO",
       "fixedReference": true
+    },
+    "milkyWayContext": {
+      "status": "IMAGINED",
+      "created": "2025-01",
+      "retrievedAt": "2026-12-06T07:30:24Z",
+      "imageBytes": 263800,
+      "imageSha256": "0f61d00711f9989e717a66a85d5deff3f7106849300ebaf2c79e5e615245e344",
+      "credit": "ESA/Gaia/DPAC, Stefan Payne-Wardenaar",
+      "license": "CC BY-SA 3.0 IGO",
+      "solarSystemLocation": "SOURCE_ANNOTATED",
+      "observedExteriorPhotograph": false,
+      "completeStructureSolution": false,
+      "localLazyAsset": true,
+      "disconnectedView": false
     },
     "exactRawRuntimeMatch": true
   },

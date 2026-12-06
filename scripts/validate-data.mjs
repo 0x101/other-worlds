@@ -77,6 +77,17 @@ assert(gaiaWhere && !/\bg\.(?:ra|dec)\s*(?:[<>=]|BETWEEN)/i.test(gaiaWhere), 'Th
 const independentSurveyPoints = gaia.stars.map(independentGaiaSurveyPoint);
 assert(independentSurveyPoints.length === 384 && new Set(independentSurveyPoints.map((point) => point.sourceId)).size === 384 && independentSurveyPoints.every((point) => Number.isFinite(point.x) && Number.isFinite(point.y) && point.x >= 0 && point.x <= 1500 && point.y >= 0 && point.y <= 750), 'Independent Gaia survey projection did not conserve every exact source inside the image.');
 
+const milkyWay = await json('src/data/milky-way-context.json');
+const milkyWayImage = await readFile(path.join(root, 'public', milkyWay.image.src.slice(1)));
+assert(milkyWay.schema === 'other-worlds/milky-way-context-v1' && milkyWay.status === 'IMAGINED' && milkyWay.created === '2025-01', 'Milky Way artwork identity or imagined status changed.');
+assert(milkyWay.retrievedAt === '2026-12-06T07:30:24Z', 'Milky Way artwork retrieval instant changed.');
+assert(milkyWay.image.credit === 'ESA/Gaia/DPAC, Stefan Payne-Wardenaar' && milkyWay.image.license === 'CC BY-SA 3.0 IGO', 'Milky Way attribution or license changed.');
+assert(milkyWay.image.width === 1000 && milkyWay.image.height === 1000 && milkyWay.image.bytes === milkyWayImage.byteLength && milkyWay.image.sha256 === sha256(milkyWayImage), 'Milky Way artwork bytes, dimensions, or hash do not match the preserved asset.');
+assert(milkyWay.image.orientation === 'FACE_ON' && milkyWay.image.labels === 'SOURCE_RETAINED' && milkyWay.image.modification === 'NONE', 'Milky Way source labels or unmodified-image contract changed.');
+assert(milkyWay.subject.solarSystemLocation === 'SOURCE_ANNOTATED' && milkyWay.subject.gaiaInformedModel === true, 'Milky Way Solar System annotation or Gaia-model provenance changed.');
+assert(milkyWay.subject.observedExteriorPhotograph === false && milkyWay.subject.currentCameraFootprint === false && milkyWay.subject.selectedTimeRendering === false && milkyWay.subject.completeStructureSolution === false && milkyWay.subject.proceduralStarfield === false, 'Milky Way scientific limitations changed.');
+assert(milkyWay.integration.mount === 'GAIA_METHOD_ONLY' && milkyWay.integration.lazy === true && milkyWay.integration.newView === false && milkyWay.integration.newRenderer === false && milkyWay.integration.runtimeRemoteAsset === false, 'Milky Way integration boundary changed.');
+
 const solar = await json('src/data/solar-system.json');
 const solarBodies = [
   [Body.Mercury, 'Mercury'], [Body.Venus, 'Venus'], [Body.Earth, 'Earth'], [Body.Mars, 'Mars'],
@@ -363,6 +374,20 @@ const report = {
       imageSha256: sha256(gaiaSurveyImage),
       license: gaiaSurvey.image.license,
       fixedReference: true,
+    },
+    milkyWayContext: {
+      status: milkyWay.status,
+      created: milkyWay.created,
+      retrievedAt: milkyWay.retrievedAt,
+      imageBytes: milkyWayImage.byteLength,
+      imageSha256: sha256(milkyWayImage),
+      credit: milkyWay.image.credit,
+      license: milkyWay.image.license,
+      solarSystemLocation: milkyWay.subject.solarSystemLocation,
+      observedExteriorPhotograph: false,
+      completeStructureSolution: false,
+      localLazyAsset: true,
+      disconnectedView: false,
     },
     exactRawRuntimeMatch: true,
   },

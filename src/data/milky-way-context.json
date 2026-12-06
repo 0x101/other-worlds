@@ -1,0 +1,41 @@
+{
+  "schema": "other-worlds/milky-way-context-v1",
+  "title": "Gaia-informed exterior Milky Way artist impression",
+  "status": "IMAGINED",
+  "created": "2025-01",
+  "retrievedAt": "2026-12-06T07:30:24Z",
+  "image": {
+    "src": "/images/milky-way-gaia-2025-labelled.jpg",
+    "sourceUrl": "https://www.cosmos.esa.int/documents/29201/20118332/MilkyWay_25J14_40KPC_Top_D53_10K_Labels_Smallest.jpg/487683dc-0fd5-886d-8694-7e64ad8d7ee5?t=1736882723353",
+    "sourcePage": "https://www.cosmos.esa.int/web/gaia/milky-way",
+    "annotationPage": "https://www.esa.int/ESA_Multimedia/Images/2025/01/Milky_Way_map_by_Gaia_labelled",
+    "limitationsPage": "https://www.esa.int/Science_Exploration/Space_Science/Gaia/Last_starlight_for_ground-breaking_Gaia",
+    "credit": "ESA/Gaia/DPAC, Stefan Payne-Wardenaar",
+    "license": "CC BY-SA 3.0 IGO",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/igo/",
+    "width": 1000,
+    "height": 1000,
+    "bytes": 263800,
+    "sha256": "0f61d00711f9989e717a66a85d5deff3f7106849300ebaf2c79e5e615245e344",
+    "orientation": "FACE_ON",
+    "labels": "SOURCE_RETAINED",
+    "modification": "NONE"
+  },
+  "subject": {
+    "solarSystemLocation": "SOURCE_ANNOTATED",
+    "gaiaInformedModel": true,
+    "observedExteriorPhotograph": false,
+    "currentCameraFootprint": false,
+    "selectedTimeRendering": false,
+    "completeStructureSolution": false,
+    "proceduralStarfield": false,
+    "policy": "Artist impression informed by Gaia results. No spacecraft has photographed the whole Milky Way from outside; distant regions remain educated guesses based on incomplete data. The source Solar System annotation is retained without a new scientific pixel overlay."
+  },
+  "integration": {
+    "mount": "GAIA_METHOD_ONLY",
+    "lazy": true,
+    "newView": false,
+    "newRenderer": false,
+    "runtimeRemoteAsset": false
+  }
+}
