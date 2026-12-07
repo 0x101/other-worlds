@@ -7,10 +7,11 @@ import { useDialogFocus } from '../lib/useDialogFocus';
 interface JourneysPanelProps {
   catalogue: Catalogue;
   onSelect: (planet: PlanetRow) => void;
+  onStartStory: () => void;
   onClose: () => void;
 }
 
-export default function JourneysPanel({ catalogue, onSelect, onClose }: JourneysPanelProps) {
+export default function JourneysPanel({ catalogue, onSelect, onStartStory, onClose }: JourneysPanelProps) {
   const dialogRef = useDialogFocus<HTMLElement>(onClose);
   return (
     <div className="journey-layer">
@@ -20,7 +21,11 @@ export default function JourneysPanel({ catalogue, onSelect, onClose }: Journeys
           <div><span className="section-label">Curated journeys / real catalogue entries</span><h2 id="journeys-title">Follow a curiosity.</h2></div>
           <button className="icon-button" onClick={onClose} aria-label="Close curated journeys"><X size={20} /></button>
         </header>
-        <p className="journeys-intro">Three ways into the archive. No synthetic destinations, invented weather, or promises of habitability.</p>
+        <p className="journeys-intro">One authored shift in perspective, then three ways into the archive. No synthetic destinations, invented weather, or promises of habitability.</p>
+        <article className="authored-story">
+          <div><span className="section-label">Authored story / Gaia DR3 neighbourhood</span><h3>The End of Constellations</h3><p>Begin at the Sun, shift to Barnard’s Star, and look home again. The six retained stars are real; only their connecting thread is imagined.</p></div>
+          <button className="primary-button" onClick={onStartStory}>Begin the three-moment story <ArrowRight size={17} /></button>
+        </article>
         <div className="journey-list">
           {CURATED_JOURNEYS.map((journey) => {
             const worlds = journeyWorlds(catalogue, journey);

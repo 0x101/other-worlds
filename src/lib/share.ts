@@ -68,11 +68,15 @@ export function orbitalStudyModel(planet: PlanetRow, siblings: PlanetRow[]) {
   };
 }
 
-export function exactShareUrl(journey: JourneyState, template: ShareTemplate, currentHref: string): string {
+export function exactJourneyUrl(journey: JourneyState, currentHref: string): string {
   const url = new URL(currentHref);
-  url.search = journeySearch({ ...journey, shareTemplate: template, evidenceOpen: false });
+  url.search = journeySearch(journey);
   url.hash = '';
   return url.toString();
+}
+
+export function exactShareUrl(journey: JourneyState, template: ShareTemplate, currentHref: string): string {
+  return exactJourneyUrl({ ...journey, shareTemplate: template, evidenceOpen: false }, currentHref);
 }
 
 export function shareFilename(planet: PlanetRow, template: ShareTemplate): string {

@@ -112,6 +112,8 @@ export interface JourneyState {
   gaiaYearOffset: number;
   gaiaObserver: import('./lib/gaia').GaiaObserver;
   galacticFrame: boolean;
+  story: import('./lib/stories').StoryName | null;
+  storyStep: import('./lib/stories').StoryStep | null;
   planetName: string | null;
   origin: JourneyOrigin;
   filter: FilterName;

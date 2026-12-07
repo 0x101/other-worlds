@@ -855,3 +855,68 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .view-neighbourhood .neighbourhood-copy .gaia-method { margin-top: 6px; pointer-events: none; }
   .neighbourhood-copy .gaia-method summary, .neighbourhood-copy .gaia-method > div { pointer-events: auto; }
 }
+
+/* The End of Constellations: an authored layer over the same persistent Gaia scene. */
+.authored-story { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px; margin: 0 0 32px; padding: 22px; border: 1px solid var(--p-line); background: oklch(0.77 0.075 75 / .045); }
+.authored-story h3 { margin: 7px 0 8px; font-family: var(--font-display); font-size: 34px; font-weight: 400; line-height: 1; }
+.authored-story p { max-width: 70ch; margin: 0; color: var(--text-muted); font-size: 11px; line-height: 1.65; }
+.authored-story .primary-button { white-space: nowrap; }
+.neighbourhood-copy.story-active { width: min(500px, 42vw); }
+.neighbourhood-copy.story-active h1 { margin: 12px 0 14px; font-size: clamp(52px, 5.6vw, 84px); line-height: .92; }
+.neighbourhood-copy.story-active > p { max-width: 48ch; font-size: 12px; line-height: 1.55; }
+.story-controls { margin-top: 16px; }
+.story-moment-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--p-line); border-bottom: 1px solid var(--p-line); }
+.story-moment-nav button { min-width: 0; min-height: 48px; padding: 7px 9px; border-right: 1px solid var(--p-line); color: var(--p-faint); text-align: left; }
+.story-moment-nav button:last-child { border-right: 0; }
+.story-moment-nav button:hover, .story-moment-nav button[aria-current='step'] { color: var(--text); background: oklch(0.77 0.075 75 / .065); }
+.story-moment-nav button[aria-current='step'] { box-shadow: inset 0 -1px var(--p-accent); }
+.story-moment-nav span { display: block; color: var(--accent); font-size: 8px; letter-spacing: .12em; }
+.story-moment-nav small { display: block; margin-top: 3px; overflow: hidden; font-size: 8px; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+.expedition-actions.story-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 3px 12px; width: 100%; margin-top: 10px; }
+.story-actions .primary-button { grid-column: 1 / -1; width: 100%; min-height: 46px; }
+.story-actions .text-button { justify-content: center; min-width: 0; min-height: 44px; padding: 0 6px; font-size: 10px; text-align: center; }
+.story-controls[data-story-step='1'] .story-actions .primary-button { grid-column: auto; }
+.story-controls:not([data-story-step='1']) .story-actions .primary-button { grid-row: 1; }
+.story-controls:not([data-story-step='1']) .story-previous { grid-column: 1; grid-row: 2; }
+.story-controls:not([data-story-step='1']) .story-share-open { grid-column: 2; grid-row: 2; }
+.story-active .gaia-method { margin-top: 5px; }
+.story-active .gaia-method summary { min-height: 40px; }
+.story-share-preview { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 16px; padding: clamp(28px, 4vw, 64px); background: radial-gradient(circle at 70% 25%, oklch(0.77 0.075 75 / .09), transparent 48%), var(--p-ink); }
+.story-share-preview h3 { margin: 0; font-family: var(--font-display); font-size: clamp(42px, 5vw, 76px); font-weight: 400; line-height: .96; }
+.story-share-preview h3 em { color: var(--accent); font-weight: 400; }
+.story-share-preview p { max-width: 58ch; margin: 0; color: var(--text-muted); font-size: 12px; line-height: 1.7; }
+.story-share-preview small { color: var(--p-faint); font-size: 9px; line-height: 1.6; letter-spacing: .06em; text-transform: uppercase; }
+.story-share-controls { justify-content: center; }
+.story-share-controls .share-actions { grid-template-columns: 1fr; }
+.app[data-scene-manipulation='active'] .story-controls { opacity: 0; visibility: hidden; pointer-events: none; }
+
+@media (max-width: 900px) {
+  .authored-story { grid-template-columns: 1fr; gap: 16px; }
+  .authored-story .primary-button { justify-self: start; }
+  .neighbourhood-copy.story-active { width: 46vw; }
+  .neighbourhood-copy.story-active h1 { font-size: clamp(46px, 6vw, 64px); }
+}
+
+@media (max-width: 640px) {
+  .authored-story { margin-bottom: 24px; padding: 18px 0; border-right: 0; border-left: 0; }
+  .authored-story h3 { font-size: 30px; }
+  .authored-story .primary-button { width: 100%; white-space: normal; }
+  .view-neighbourhood .neighbourhood-copy.story-active { top: calc(82px + env(safe-area-inset-top)); width: auto; }
+  .neighbourhood-copy.story-active .back-button { min-height: 40px; margin-bottom: 0; }
+  .view-neighbourhood .neighbourhood-copy.story-active h1 { margin: 6px 0 8px; font-size: 38px; line-height: .92; }
+  .neighbourhood-copy.story-active > p { max-width: 39ch; font-size: 10px; line-height: 1.4; }
+  .story-controls { margin-top: 6px; pointer-events: auto; }
+  .story-moment-nav button { min-height: 44px; padding: 5px 6px; }
+  .story-moment-nav small { font-size: 7px; }
+  .view-neighbourhood .expedition-actions.story-actions { gap: 2px 6px; margin-top: 4px; pointer-events: auto; }
+  .neighbourhood-copy .story-actions .primary-button { min-height: 44px; padding: 0 8px; font-size: 10px; }
+  .neighbourhood-copy .story-actions .text-button { width: 100%; min-height: 44px; padding: 0 4px; font-size: 9px; }
+  .story-active .gaia-method { margin-top: 2px; }
+  .story-active .gaia-method summary { min-height: 40px; }
+  .neighbourhood-copy.gaia-inspection-active .story-controls { visibility: hidden; pointer-events: none; }
+  .story-share-preview { flex: 0 0 auto; gap: 10px; height: auto; min-height: 230px; max-height: 34dvh; padding: 22px; overflow-y: auto; }
+  .story-share-preview h3 { font-size: 36px; }
+  .story-share-preview p { font-size: 10px; line-height: 1.5; }
+  .story-share-preview small { font-size: 8px; }
+  .story-share-controls { justify-content: flex-start; }
+}

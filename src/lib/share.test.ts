@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { exactShareUrl, factsForTemplate, orbitalStudyModel, SHARE_TEMPLATE_SPECS, shareFacts, shareFilename } from './share';
+import { exactJourneyUrl, exactShareUrl, factsForTemplate, orbitalStudyModel, SHARE_TEMPLATE_SPECS, shareFacts, shareFilename } from './share';
 import { DEFAULT_JOURNEY } from './urlState';
 import { makePlanet } from '../test/fixtures';
 
@@ -59,6 +59,12 @@ describe('finished Share template mapping', () => {
     const url = exactShareUrl(journey, 'field-note', 'http://localhost:7100/?planet=old#fragment');
     expect(url).toBe('http://localhost:7100/?planet=K2-18+b&view=planet&az=0.400&el=-0.100&share=field-note');
     expect(shareFilename(makePlanet({ pl_name: 'K2-18 b' }), 'field-note')).toBe('k2-18-b-field-note.png');
+  });
+
+  it('reopens the exact story moment, canonical observer, selected time, and frame without a hash', () => {
+    const journey = { ...DEFAULT_JOURNEY, view: 'neighbourhood' as const, story: 'end-of-constellations' as const, storyStep: 2 as const, gaiaObserver: 'sun' as const, gaiaYearOffset: 1000, galacticFrame: true };
+    const url = exactJourneyUrl(journey, 'http://localhost:7100/?view=atlas#fragment');
+    expect(url).toBe('http://localhost:7100/?view=neighbourhood&story=end-of-constellations&storyStep=2&gaiaTime=1000&gaiaObserver=barnard&galacticFrame=1');
   });
 
   it('provides high-resolution dimensions and stable filenames for all templates', () => {

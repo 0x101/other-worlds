@@ -1,5 +1,5 @@
 {
-  "validatedAt": "2026-12-06T19:28:31.658Z",
+  "validatedAt": "2026-12-07T20:22:51.855Z",
   "mode": "preview",
   "baseUrl": "http://127.0.0.1:7105",
   "checks": [
@@ -108,7 +108,7 @@
       "pass": true,
       "details": {
         "sawGathering": true,
-        "peakScore": 0.827,
+        "peakScore": 0.75,
         "arrived": true,
         "collisions": [],
         "inside": true,
@@ -120,7 +120,7 @@
       "pass": true,
       "details": {
         "sawGathering": true,
-        "peakScore": 0.827,
+        "peakScore": 0.75,
         "arrived": true
       }
     },
@@ -316,8 +316,8 @@
           "fitDistance": 130.58643324428115,
           "position": [
             0,
-            10.451172785068357,
-            21.85997872334012
+            9.059196720421633,
+            19.945443804120735
           ],
           "target": [
             0,
@@ -341,8 +341,8 @@
           "fitDistance": 130.58643324428115,
           "position": [
             0,
-            42.828153762068325,
-            69.1294905468981
+            35.03737218146689,
+            57.53300029584814
           ],
           "target": [
             0,
@@ -456,7 +456,7 @@
           "homeCueTarget": "Earth",
           "raycastCount": "2",
           "hoverRaycastCount": "2",
-          "lastRaycastFrame": "481",
+          "lastRaycastFrame": "507",
           "hoverKey": "solar:Earth",
           "hoverKind": "solar",
           "hoverActionable": "true"
@@ -476,7 +476,7 @@
         "before": 2,
         "after": 3,
         "hoverAfter": 3,
-        "frame": 483
+        "frame": 511
       }
     },
     {
@@ -536,7 +536,7 @@
           "homeCueTarget": "Earth",
           "raycastCount": "4",
           "hoverRaycastCount": "4",
-          "lastRaycastFrame": "525",
+          "lastRaycastFrame": "553",
           "hoverKey": "solar:Earth",
           "hoverKind": "solar",
           "hoverActionable": "true"
@@ -872,11 +872,11 @@
       "pass": true,
       "details": {
         "rate": 0.25,
-        "elapsedSeconds": 1.216399999976158,
-        "expectedDays": 0.3040999999940395,
-        "actualDays": 0.30435,
+        "elapsedSeconds": 1.2073999999985099,
+        "expectedDays": 0.30184999999962747,
+        "actualDays": 0.30175,
         "toleranceDays": 0.08,
-        "readoutLagMs": 1540080,
+        "readoutLagMs": 1922400,
         "replacements": 0
       }
     },
@@ -885,11 +885,11 @@
       "pass": true,
       "details": {
         "rate": 1,
-        "elapsedSeconds": 1.213,
-        "expectedDays": 1.213,
-        "actualDays": 1.2132,
-        "toleranceDays": 0.30556,
-        "readoutLagMs": 1589760,
+        "elapsedSeconds": 1.213800000000745,
+        "expectedDays": 1.213800000000745,
+        "actualDays": 1.2131,
+        "toleranceDays": 0.3056560000000894,
+        "readoutLagMs": 6194880,
         "replacements": 0
       }
     },
@@ -898,11 +898,11 @@
       "pass": true,
       "details": {
         "rate": 7,
-        "elapsedSeconds": 1.2047000000178814,
-        "expectedDays": 8.43290000012517,
-        "actualDays": 8.4329,
-        "toleranceDays": 2.1319480000150204,
-        "readoutLagMs": 23163840,
+        "elapsedSeconds": 1.216699999999255,
+        "expectedDays": 8.516899999994784,
+        "actualDays": 8.5127,
+        "toleranceDays": 2.142027999999374,
+        "readoutLagMs": 31449600,
         "replacements": 0
       }
     },
@@ -911,11 +911,11 @@
       "pass": true,
       "details": {
         "rate": 30,
-        "elapsedSeconds": 1.2185,
-        "expectedDays": 36.555,
-        "actualDays": 36.525,
-        "toleranceDays": 9.186599999999999,
-        "readoutLagMs": 0,
+        "elapsedSeconds": 1.2143999999985098,
+        "expectedDays": 36.431999999955295,
+        "actualDays": 36.426,
+        "toleranceDays": 9.171839999994635,
+        "readoutLagMs": 92793600,
         "replacements": 0
       }
     },
@@ -924,11 +924,11 @@
       "pass": true,
       "details": {
         "rate": 365,
-        "elapsedSeconds": 1.2125,
-        "expectedDays": 442.56249999999994,
-        "actualDays": 442.4530000115741,
-        "toleranceDays": 111.5075,
-        "readoutLagMs": 1778630400,
+        "elapsedSeconds": 1.216,
+        "expectedDays": 443.84,
+        "actualDays": 443.84,
+        "toleranceDays": 111.6608,
+        "readoutLagMs": 0,
         "replacements": 0
       }
     },
@@ -936,53 +936,53 @@
       "name": "pause commits exactly one stable precise epoch and matching exact link",
       "pass": true,
       "details": {
-        "pausedEpoch": "2029-04-19T08:53:50.639Z",
+        "pausedEpoch": "2029-04-13T04:11:14.640Z",
         "historyBeforePlayback": 4,
         "historyAfterPause": 5,
         "playbackMeasurements": [
           {
             "rate": 0.25,
-            "elapsedSeconds": 1.216399999976158,
-            "expectedDays": 0.3040999999940395,
-            "actualDays": 0.30435,
+            "elapsedSeconds": 1.2073999999985099,
+            "expectedDays": 0.30184999999962747,
+            "actualDays": 0.30175,
             "toleranceDays": 0.08,
-            "readoutLagMs": 1540080,
+            "readoutLagMs": 1922400,
             "replacements": 0
           },
           {
             "rate": 1,
-            "elapsedSeconds": 1.213,
-            "expectedDays": 1.213,
-            "actualDays": 1.2132,
-            "toleranceDays": 0.30556,
-            "readoutLagMs": 1589760,
+            "elapsedSeconds": 1.213800000000745,
+            "expectedDays": 1.213800000000745,
+            "actualDays": 1.2131,
+            "toleranceDays": 0.3056560000000894,
+            "readoutLagMs": 6194880,
             "replacements": 0
           },
           {
             "rate": 7,
-            "elapsedSeconds": 1.2047000000178814,
-            "expectedDays": 8.43290000012517,
-            "actualDays": 8.4329,
-            "toleranceDays": 2.1319480000150204,
-            "readoutLagMs": 23163840,
+            "elapsedSeconds": 1.216699999999255,
+            "expectedDays": 8.516899999994784,
+            "actualDays": 8.5127,
+            "toleranceDays": 2.142027999999374,
+            "readoutLagMs": 31449600,
             "replacements": 0
           },
           {
             "rate": 30,
-            "elapsedSeconds": 1.2185,
-            "expectedDays": 36.555,
-            "actualDays": 36.525,
-            "toleranceDays": 9.186599999999999,
-            "readoutLagMs": 0,
+            "elapsedSeconds": 1.2143999999985098,
+            "expectedDays": 36.431999999955295,
+            "actualDays": 36.426,
+            "toleranceDays": 9.171839999994635,
+            "readoutLagMs": 92793600,
             "replacements": 0
           },
           {
             "rate": 365,
-            "elapsedSeconds": 1.2125,
-            "expectedDays": 442.56249999999994,
-            "actualDays": 442.4530000115741,
-            "toleranceDays": 111.5075,
-            "readoutLagMs": 1778630400,
+            "elapsedSeconds": 1.216,
+            "expectedDays": 443.84,
+            "actualDays": 443.84,
+            "toleranceDays": 111.6608,
+            "readoutLagMs": 0,
             "replacements": 0
           }
         ]
@@ -1008,17 +1008,17 @@
       "pass": true,
       "details": {
         "before": {
-          "x": -21.149608915310623,
-          "y": 79.86591505136349,
-          "z": 101.12724617922147,
+          "x": -21.149608915310697,
+          "y": 79.86591505136337,
+          "z": 101.12724617922156,
           "targetX": 0,
           "targetY": 0,
           "targetZ": 0
         },
         "after": {
-          "x": -21.149608915311333,
-          "y": 79.86591505136367,
-          "z": 101.12724617922119,
+          "x": -21.14960891531144,
+          "y": 79.8659150513635,
+          "z": 101.1272461792213,
           "targetX": 0,
           "targetY": 0,
           "targetZ": 0
@@ -1129,7 +1129,7 @@
         "nodes": 224,
         "leaves": 185,
         "visited": 224,
-        "updateMs": 0.4000000059604645,
+        "updateMs": 0.3999999985098839,
         "idCount": 373,
         "uniqueIds": 373,
         "camera": {
@@ -1187,7 +1187,7 @@
           "gaiaSpatialMaxDepth": "3",
           "gaiaSpatialVisitedNodes": "224",
           "gaiaSpatialCulledNodes": "10",
-          "gaiaSpatialUpdateMs": "0.4000000059604645",
+          "gaiaSpatialUpdateMs": "0.3999999985098839",
           "gaiaPatternSourceId": "114207651462714880",
           "gaiaPatternRaDeg": "41.068881780380366",
           "gaiaPatternDecDeg": "25.521751094351313",
@@ -1209,7 +1209,7 @@
           "ready": "true",
           "raycastCount": "1",
           "hoverRaycastCount": "1",
-          "lastRaycastFrame": "164",
+          "lastRaycastFrame": "159",
           "hoverKey": "gaia:1926461164913660160",
           "hoverKind": "gaia",
           "hoverActionable": "true",
@@ -1277,7 +1277,7 @@
           "gaiaSpatialMaxDepth": "3",
           "gaiaSpatialVisitedNodes": "224",
           "gaiaSpatialCulledNodes": "10",
-          "gaiaSpatialUpdateMs": "0.4000000059604645",
+          "gaiaSpatialUpdateMs": "0.3999999985098839",
           "gaiaPatternSourceId": "114207651462714880",
           "gaiaPatternRaDeg": "41.068881780380366",
           "gaiaPatternDecDeg": "25.521751094351313",
@@ -1299,7 +1299,7 @@
           "ready": "true",
           "raycastCount": "3",
           "hoverRaycastCount": "2",
-          "lastRaycastFrame": "225",
+          "lastRaycastFrame": "219",
           "hoverKey": "gaia:2395413147718069504",
           "hoverKind": "gaia",
           "hoverActionable": "true",
@@ -1358,7 +1358,7 @@
           "gaiaSpatialMaxDepth": "3",
           "gaiaSpatialVisitedNodes": "224",
           "gaiaSpatialCulledNodes": "10",
-          "gaiaSpatialUpdateMs": "0.4000000059604645",
+          "gaiaSpatialUpdateMs": "0.3999999985098839",
           "gaiaPatternSourceId": "114207651462714880",
           "gaiaPatternRaDeg": "41.068881780380366",
           "gaiaPatternDecDeg": "25.521751094351313",
@@ -1380,7 +1380,7 @@
           "ready": "true",
           "raycastCount": "4",
           "hoverRaycastCount": "3",
-          "lastRaycastFrame": "271",
+          "lastRaycastFrame": "263",
           "hoverKey": "host:TRAPPIST-1",
           "hoverKind": "host",
           "hoverActionable": "true"
@@ -1418,7 +1418,7 @@
         "nodes": 224,
         "leaves": 185,
         "visited": 224,
-        "updateMs": 0.9000000059604645,
+        "updateMs": 0.8000000007450581,
         "idCount": 384,
         "uniqueIds": 384,
         "camera": {
@@ -1443,7 +1443,7 @@
         "nodes": 224,
         "leaves": 185,
         "visited": 224,
-        "updateMs": 0.9000000059604645,
+        "updateMs": 0.8000000007450581,
         "idCount": 373,
         "uniqueIds": 373,
         "camera": {
@@ -1622,7 +1622,7 @@
       "pass": true,
       "details": {
         "sawGathering": true,
-        "peakScore": 0.984,
+        "peakScore": 0.985,
         "arrived": true
       }
     },
@@ -1631,7 +1631,7 @@
       "pass": true,
       "details": {
         "sawGathering": true,
-        "peakScore": 0.801,
+        "peakScore": 0.855,
         "arrived": true
       }
     },
@@ -1953,6 +1953,137 @@
       "details": []
     },
     {
+      "name": "desktop: authored story joins—not replaces—the three catalogue journeys",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: story begins at J2016.0 from the Sun on the persistent neighbourhood",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: story retains the method, source inspection, time controls, and route disclosures",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: moment two derives Barnard geometry without replacing scene, camera, time, or frame",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop story Barnard: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 960,
+        "scrollHeight": 960
+      }
+    },
+    {
+      "name": "desktop: story method stays clear of the route context and disclosure",
+      "pass": true,
+      "details": {
+        "method": {
+          "top": 793.921875,
+          "bottom": 833.921875,
+          "left": 46.078125,
+          "right": 476.078125
+        },
+        "context": {
+          "top": 901,
+          "bottom": 934,
+          "left": 46.078125,
+          "right": 938.875
+        },
+        "disclosure": {
+          "top": 895.21875,
+          "bottom": 924,
+          "left": 1035.375,
+          "right": 1395.375
+        },
+        "clearsContext": true,
+        "clearsDisclosure": true
+      }
+    },
+    {
+      "name": "desktop: Share preserves the exact moment URL without adding a template or changing scene",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: story Share contains reverse keyboard focus",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: story Share wraps forward focus to its close control",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: copied story link is the exact reopen URL",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop story Share: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 960,
+        "scrollHeight": 960
+      }
+    },
+    {
+      "name": "desktop: Escape closes story Share and restores its trigger",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: exact reopen restores moment two, observer, time, frame, and 383 sources",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: direct moment navigation restores the Sun, 384 sources, NASA hosts, and the original thread",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: Previous returns to the canonical Barnard moment",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: direct opening-moment navigation corrects the observer",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: final action returns to Earth and clears story state",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: manual observer change leaves the story without losing selected time or frame",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: Leave story keeps the same Barnard neighbourhood and selected state",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: place navigation leaves the story and reaches the real seven-world system",
+      "pass": true,
+      "details": null
+    },
+    {
       "name": "search selects the real planetary system",
       "pass": true,
       "details": null
@@ -1995,9 +2126,6 @@
           "hoverSuppressed": "true",
           "cameraPose": "0,11.14792286049977,17.980520742741568,0,0,0",
           "ready": "true",
-          "raycastCount": "2",
-          "hoverRaycastCount": "1",
-          "lastRaycastFrame": "181",
           "systemHomeStatus": "ready",
           "systemHomeDirection": "-0.9691158141328566,0.08791138259180598,0.23040426994395644",
           "systemHomeDistancePc": "12.42988881",
@@ -2132,9 +2260,6 @@
           "hoverSuppressed": "false",
           "cameraPose": "0,11.14792286049977,17.980520742741568,0,0,0",
           "ready": "true",
-          "raycastCount": "3",
-          "hoverRaycastCount": "2",
-          "lastRaycastFrame": "2098",
           "systemHomeStatus": "ready",
           "systemHomeDirection": "-0.9691158141328566,0.08791138259180598,0.23040426994395644",
           "systemHomeDistancePc": "12.42988881",
@@ -2157,6 +2282,9 @@
           "homeDistancePc": "12.42988881",
           "homeCueState": "offscreen",
           "homeCueTarget": "Sun",
+          "raycastCount": "1",
+          "hoverRaycastCount": "1",
+          "lastRaycastFrame": "381",
           "hoverKey": "planet:TRAPPIST-1 e",
           "hoverKind": "planet",
           "hoverActionable": "true"
@@ -2239,9 +2367,9 @@
           "fitRadius": 5.10025169650367,
           "fitDistance": 21.155975758253582,
           "position": [
-            -3.116949359405266,
-            15.002729058023663,
-            17.454340163412162
+            -3.1169493617738278,
+            15.002729060317519,
+            17.454340161017523
           ],
           "target": [
             0,
@@ -2270,9 +2398,9 @@
           "fitRadius": 5.10025169650367,
           "fitDistance": 21.155975758253582,
           "position": [
-            -3.116949359405266,
-            15.002729058023663,
-            17.454340163412162
+            -3.1169493617738278,
+            15.002729060317519,
+            17.454340161017523
           ],
           "target": [
             0,
@@ -2295,9 +2423,9 @@
           "fitRadius": 5.10025169650367,
           "fitDistance": 21.155975758253582,
           "position": [
-            -3.1169496157324366,
-            15.002729306267783,
-            17.454339904261822
+            -3.1169496145381967,
+            15.002729305111187,
+            17.45433990546922
           ],
           "target": [
             0,
@@ -2352,7 +2480,7 @@
     {
       "name": "direct camera manipulation remains on the world canvas and updates URL state",
       "pass": true,
-      "details": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.173&el=0.150"
+      "details": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.145"
     },
     {
       "name": "deep link reopens the same world and camera",
@@ -2383,15 +2511,15 @@
       "name": "portrait: copy exact link preserves world, camera, and template",
       "pass": true,
       "details": {
-        "clipboard": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.173&el=0.150&share=portrait",
-        "current": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.173&el=0.150&share=portrait"
+        "clipboard": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.145&share=portrait",
+        "current": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.145&share=portrait"
       }
     },
     {
       "name": "portrait: actual high-resolution PNG download has correct dimensions and content",
       "pass": true,
       "details": {
-        "bytes": 2749645,
+        "bytes": 2749275,
         "filename": "trappist-1-e-portrait.png",
         "width": 1800,
         "height": 2250
@@ -2401,15 +2529,15 @@
       "name": "field-note: copy exact link preserves world, camera, and template",
       "pass": true,
       "details": {
-        "clipboard": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.173&el=0.150&share=field-note",
-        "current": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.173&el=0.150&share=field-note"
+        "clipboard": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.145&share=field-note",
+        "current": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.145&share=field-note"
       }
     },
     {
       "name": "field-note: actual high-resolution PNG download has correct dimensions and content",
       "pass": true,
       "details": {
-        "bytes": 1125538,
+        "bytes": 1124755,
         "filename": "trappist-1-e-field-note.png",
         "width": 2400,
         "height": 1800
@@ -2419,15 +2547,15 @@
       "name": "orbital-study: copy exact link preserves world, camera, and template",
       "pass": true,
       "details": {
-        "clipboard": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.173&el=0.150&share=orbital-study",
-        "current": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.173&el=0.150&share=orbital-study"
+        "clipboard": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.145&share=orbital-study",
+        "current": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.145&share=orbital-study"
       }
     },
     {
       "name": "orbital-study: actual high-resolution PNG download has correct dimensions and content",
       "pass": true,
       "details": {
-        "bytes": 546040,
+        "bytes": 546050,
         "filename": "trappist-1-e-orbital-study.png",
         "width": 2200,
         "height": 2200
@@ -2437,8 +2565,8 @@
       "name": "Share closes with Escape back to the same world and camera",
       "pass": true,
       "details": {
-        "before": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.173&el=0.150",
-        "after": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.173&el=0.150"
+        "before": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.145",
+        "after": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.145"
       }
     },
     {
@@ -3426,7 +3554,7 @@
           "homeCueTarget": "Earth",
           "raycastCount": "1",
           "hoverRaycastCount": "1",
-          "lastRaycastFrame": "588",
+          "lastRaycastFrame": "593",
           "hoverKey": "solar:Earth",
           "hoverKind": "solar",
           "hoverActionable": "true"
@@ -4148,6 +4276,199 @@
       "details": []
     },
     {
+      "name": "mobile: authored story joins—not replaces—the three catalogue journeys",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: story begins at J2016.0 from the Sun on the persistent neighbourhood",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: story retains the method, source inspection, time controls, and route disclosures",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: moment two derives Barnard geometry without replacing scene, camera, time, or frame",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile story Barnard: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 375,
+        "scrollWidth": 375,
+        "height": 812,
+        "scrollHeight": 812
+      }
+    },
+    {
+      "name": "mobile: every story control is a bounded 44px touch target clear of time and disclosure",
+      "pass": true,
+      "details": {
+        "narrative": {
+          "top": 82,
+          "bottom": 508.90625,
+          "left": 22,
+          "right": 353,
+          "width": 331,
+          "height": 426.90625
+        },
+        "method": {
+          "top": 468.90625,
+          "bottom": 508.90625,
+          "left": 22,
+          "right": 353,
+          "width": 331,
+          "height": 40
+        },
+        "time": {
+          "top": 514.734375,
+          "bottom": 700,
+          "left": 16,
+          "right": 359,
+          "width": 343,
+          "height": 185.265625
+        },
+        "disclosure": {
+          "top": 724.40625,
+          "bottom": 750,
+          "left": 22,
+          "right": 353,
+          "width": 331,
+          "height": 25.59375
+        },
+        "controls": [
+          {
+            "label": "01From the Sun",
+            "width": 110.328125,
+            "height": 44,
+            "left": 22,
+            "right": 132.328125
+          },
+          {
+            "label": "02From Barnard’s Star",
+            "width": 110.328125,
+            "height": 44,
+            "left": 132.328125,
+            "right": 242.65625
+          },
+          {
+            "label": "03Home again",
+            "width": 110.34375,
+            "height": 44,
+            "left": 242.65625,
+            "right": 353
+          },
+          {
+            "label": "Previous moment",
+            "width": 162.5,
+            "height": 44,
+            "left": 22,
+            "right": 184.5
+          },
+          {
+            "label": "Look back from the Sun",
+            "width": 331,
+            "height": 44,
+            "left": 22,
+            "right": 353
+          },
+          {
+            "label": "Share this moment",
+            "width": 162.5,
+            "height": 44,
+            "left": 190.5,
+            "right": 353
+          }
+        ],
+        "width": 375
+      }
+    },
+    {
+      "name": "mobile: Share preserves the exact moment URL without adding a template or changing scene",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: story Share contains reverse keyboard focus",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: story Share wraps forward focus to its close control",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: mobile Share keeps its link and copy action tappable",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: blocked clipboard selects the exact story link for manual recovery",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile story Share: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 375,
+        "scrollWidth": 375,
+        "height": 812,
+        "scrollHeight": 812
+      }
+    },
+    {
+      "name": "mobile: Escape closes story Share and restores its trigger",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: exact reopen restores moment two, observer, time, frame, and 383 sources",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: direct moment navigation restores the Sun, 384 sources, NASA hosts, and the original thread",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: Previous returns to the canonical Barnard moment",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: direct opening-moment navigation corrects the observer",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: final action returns to Earth and clears story state",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: manual observer change leaves the story without losing selected time or frame",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: Leave story keeps the same Barnard neighbourhood and selected state",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: place navigation leaves the story and reaches the real seven-world system",
+      "pass": true,
+      "details": null
+    },
+    {
       "name": "mobile system: no page overflow",
       "pass": true,
       "details": {
@@ -4795,7 +5116,7 @@
           "homeCueTarget": "Earth",
           "raycastCount": "1",
           "hoverRaycastCount": "1",
-          "lastRaycastFrame": "566",
+          "lastRaycastFrame": "540",
           "hoverKey": "solar:Earth",
           "hoverKind": "solar",
           "hoverActionable": "true"
@@ -4868,12 +5189,12 @@
           "fitRadius": 26.26612725048145,
           "fitDistance": 179.94549306583892,
           "position": [
-            2.7513915086418543,
+            2.751391508641852,
             4.837054963249523,
             -0.8050009005402261
           ],
           "target": [
-            3.4850020814036857,
+            3.4850020814036835,
             -0.0009393414422643395,
             -7.2638624299998344
           ],
@@ -5175,6 +5496,137 @@
       "name": "reduced-motion Atlas: discovery map adds no network dependency",
       "pass": true,
       "details": []
+    },
+    {
+      "name": "reduced-motion: authored story joins—not replaces—the three catalogue journeys",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: story begins at J2016.0 from the Sun on the persistent neighbourhood",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: story retains the method, source inspection, time controls, and route disclosures",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: moment two derives Barnard geometry without replacing scene, camera, time, or frame",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion story Barnard: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1280,
+        "scrollWidth": 1280,
+        "height": 800,
+        "scrollHeight": 800
+      }
+    },
+    {
+      "name": "reduced-motion: story method stays clear of the route context and disclosure",
+      "pass": true,
+      "details": {
+        "method": {
+          "top": 672.84375,
+          "bottom": 712.84375,
+          "left": 40.953125,
+          "right": 470.953125
+        },
+        "context": {
+          "top": 741,
+          "bottom": 774,
+          "left": 40.953125,
+          "right": 834.546875
+        },
+        "disclosure": {
+          "top": 735.21875,
+          "bottom": 764,
+          "left": 880.328125,
+          "right": 1240.328125
+        },
+        "clearsContext": true,
+        "clearsDisclosure": true
+      }
+    },
+    {
+      "name": "reduced-motion: story has no CSS animation or timed playback",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: Share preserves the exact moment URL without adding a template or changing scene",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: story Share contains reverse keyboard focus",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: story Share wraps forward focus to its close control",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion story Share: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1280,
+        "scrollWidth": 1280,
+        "height": 800,
+        "scrollHeight": 800
+      }
+    },
+    {
+      "name": "reduced-motion: Escape closes story Share and restores its trigger",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: exact reopen restores moment two, observer, time, frame, and 383 sources",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: direct moment navigation restores the Sun, 384 sources, NASA hosts, and the original thread",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: Previous returns to the canonical Barnard moment",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: direct opening-moment navigation corrects the observer",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: final action returns to Earth and clears story state",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: manual observer change leaves the story without losing selected time or frame",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: Leave story keeps the same Barnard neighbourhood and selected state",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: place navigation leaves the story and reaches the real seven-world system",
+      "pass": true,
+      "details": null
     },
     {
       "name": "reduced-motion circumbinary system: no page overflow",
@@ -5718,6 +6170,132 @@
       "details": []
     },
     {
+      "name": "no-WebGL: authored story joins—not replaces—the three catalogue journeys",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: story begins at J2016.0 from the Sun on the persistent neighbourhood",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: story retains the method, source inspection, time controls, and route disclosures",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: moment two derives Barnard geometry without replacing scene, camera, time, or frame",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL story Barnard: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1280,
+        "scrollWidth": 1280,
+        "height": 800,
+        "scrollHeight": 800
+      }
+    },
+    {
+      "name": "no-WebGL: story method stays clear of the route context and disclosure",
+      "pass": true,
+      "details": {
+        "method": {
+          "top": 672.84375,
+          "bottom": 712.84375,
+          "left": 40.953125,
+          "right": 470.953125
+        },
+        "context": {
+          "top": 741,
+          "bottom": 774,
+          "left": 40.953125,
+          "right": 834.546875
+        },
+        "disclosure": {
+          "top": 735.21875,
+          "bottom": 764,
+          "left": 880.328125,
+          "right": 1240.328125
+        },
+        "clearsContext": true,
+        "clearsDisclosure": true
+      }
+    },
+    {
+      "name": "no-WebGL: Share preserves the exact moment URL without adding a template or changing scene",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: story Share contains reverse keyboard focus",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: story Share wraps forward focus to its close control",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL story Share: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1280,
+        "scrollWidth": 1280,
+        "height": 800,
+        "scrollHeight": 800
+      }
+    },
+    {
+      "name": "no-WebGL: Escape closes story Share and restores its trigger",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: exact reopen restores moment two, observer, time, frame, and 383 sources",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: direct moment navigation restores the Sun, 384 sources, NASA hosts, and the original thread",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: Previous returns to the canonical Barnard moment",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: direct opening-moment navigation corrects the observer",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: final action returns to Earth and clears story state",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: manual observer change leaves the story without losing selected time or frame",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: Leave story keeps the same Barnard neighbourhood and selected state",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: place navigation leaves the story and reaches the real seven-world system",
+      "pass": true,
+      "details": null
+    },
+    {
       "name": "catalogue failure shows an explicit error state",
       "pass": true,
       "details": null
@@ -5756,7 +6334,7 @@
       "ready": true,
       "view": "earth",
       "planet": null,
-      "fps": 43,
+      "fps": 49,
       "drawCalls": 2,
       "triangles": 20896,
       "systems": 4865,
@@ -5768,21 +6346,21 @@
       "gaiaObserver": "sun",
       "camera": {
         "x": 0,
-        "y": 0.6999670784496145,
-        "z": 11.108310672084253,
+        "y": 0.7139518996260642,
+        "z": 10.95358865633993,
         "targetX": 0,
         "targetY": 0,
         "targetZ": 0
       },
       "transitioning": true,
       "resources": 12,
-      "transferBytes": 2356854
+      "transferBytes": 2359596
     },
     "iss": {
       "ready": true,
       "view": "earth",
       "planet": null,
-      "fps": 37,
+      "fps": 42,
       "drawCalls": 5,
       "triangles": 22056,
       "systems": 4865,
@@ -5806,7 +6384,7 @@
       "ready": true,
       "view": "earth",
       "planet": null,
-      "fps": 42,
+      "fps": 45,
       "drawCalls": 5,
       "triangles": 22728,
       "systems": 4865,
@@ -5832,13 +6410,13 @@
       "before": 2,
       "after": 3,
       "hoverAfter": 3,
-      "frame": 483
+      "frame": 511
     },
     "solar": {
       "ready": true,
       "view": "solar",
       "planet": null,
-      "fps": 54,
+      "fps": 56,
       "drawCalls": 19,
       "triangles": 14754,
       "systems": 4865,
@@ -5849,16 +6427,16 @@
       "gaiaYearOffset": 0,
       "gaiaObserver": "sun",
       "camera": {
-        "x": -21.149608915311333,
-        "y": 79.86591505136367,
-        "z": 101.12724617922119,
+        "x": -21.14960891531144,
+        "y": 79.8659150513635,
+        "z": 101.1272461792213,
         "targetX": 0,
         "targetY": 0,
         "targetZ": 0
       },
       "transitioning": false
     },
-    "milkyWayMethodOpenMs": 151,
+    "milkyWayMethodOpenMs": 104,
     "neighbourhood": {
       "ready": true,
       "view": "neighbourhood",
@@ -5889,14 +6467,14 @@
         "full": 213,
         "reduced": 160,
         "nodes": 224,
-        "updateMs": 0.3999999761581421
+        "updateMs": 0.5
       }
     },
     "neighbourhoodBarnard": {
       "ready": true,
       "view": "neighbourhood",
       "planet": null,
-      "fps": 59,
+      "fps": 60,
       "drawCalls": 5,
       "triangles": 4,
       "systems": 4865,
@@ -5922,14 +6500,14 @@
         "full": 226,
         "reduced": 150,
         "nodes": 226,
-        "updateMs": 0.4000000059604645
+        "updateMs": 0.30000000074505806
       }
     },
     "lookback": {
       "ready": true,
       "view": "lookback",
       "planet": "TRAPPIST-1 e",
-      "fps": 57,
+      "fps": 60,
       "drawCalls": 3,
       "triangles": 722,
       "systems": 4865,
@@ -5964,9 +6542,9 @@
       "gaiaYearOffset": 0,
       "gaiaObserver": "sun",
       "camera": {
-        "x": -0.18594142757947352,
-        "y": 0.4500000000000045,
-        "z": 7.797783389240239,
+        "x": -0.1891786890593257,
+        "y": 0.4500000000000046,
+        "z": 7.797705523011696,
         "targetX": 0,
         "targetY": 0,
         "targetZ": 0
@@ -5976,7 +6554,7 @@
       "transferBytes": 4200
     },
     "discoveryFootprints": {
-      "openWallMs": 292,
+      "openWallMs": 125,
       "allRows": 6473,
       "maxCoordinateError": 2.2737367544323206e-13
     },
@@ -5984,7 +6562,7 @@
       "ready": true,
       "view": "planet",
       "planet": "TRAPPIST-1 e",
-      "fps": 23,
+      "fps": 25,
       "drawCalls": 4,
       "triangles": 26498,
       "systems": 4865,
@@ -6008,7 +6586,7 @@
       "ready": true,
       "view": "system",
       "planet": "Kepler-16 b",
-      "fps": 58,
+      "fps": 60,
       "drawCalls": 8,
       "triangles": 7188,
       "systems": 4865,
@@ -6032,7 +6610,7 @@
       "ready": true,
       "view": "system",
       "planet": "Kepler-16 b",
-      "fps": 42,
+      "fps": 48,
       "drawCalls": 8,
       "triangles": 5748,
       "systems": 4865,
@@ -6126,8 +6704,20 @@
     "desktop-static-solar-approach-earth.png",
     "desktop-static-solar-returned.png",
     "desktop-static-solar.png",
+    "desktop-static-story-barnard.png",
+    "desktop-static-story-home.png",
+    "desktop-static-story-share.png",
+    "desktop-static-story-sun.png",
     "desktop-static-system-circumbinary.png",
     "desktop-static-system-home-unknown.png",
+    "desktop-story-barnard.png",
+    "desktop-story-home.png",
+    "desktop-story-reduced-motion-barnard.png",
+    "desktop-story-reduced-motion-home.png",
+    "desktop-story-reduced-motion-share.png",
+    "desktop-story-reduced-motion-sun.png",
+    "desktop-story-share.png",
+    "desktop-story-sun.png",
     "desktop-system-circumbinary-reduced-motion.png",
     "desktop-system-circumbinary.png",
     "desktop-system-explored-home.png",
@@ -6160,6 +6750,10 @@
     "mobile-solar.png",
     "mobile-static-neighbourhood.png",
     "mobile-static-solar-approach.png",
+    "mobile-story-barnard.png",
+    "mobile-story-home.png",
+    "mobile-story-share.png",
+    "mobile-story-sun.png",
     "mobile-system-circumbinary.png",
     "responsive-1024-atlas.png",
     "responsive-768-atlas.png",

@@ -126,6 +126,173 @@ async function noOverflow(page, label) {
   check(`${label}: no page overflow`, dimensions.scrollWidth <= dimensions.width && dimensions.scrollHeight <= dimensions.height, dimensions);
 }
 
+async function exerciseConstellationsStory(page, label, { staticMode = false, mobile = false, capturePrefix = null } = {}) {
+  const activate = (locator) => mobile ? locator.tap() : locator.click();
+  const wait = async (view) => {
+    if (staticMode) await page.waitForFunction((expected) => document.querySelector('.app')?.dataset.view === expected && !document.querySelector('.loading-state'), view);
+    else await ready(page, view);
+  };
+  const capture = async (name) => { if (capturePrefix) await shot(page, `${capturePrefix}-${name}`); };
+  const scene = () => page.evaluate((isStatic) => {
+    if (isStatic) {
+      const svg = document.querySelector('.static-neighbourhood svg');
+      return {
+        sources: document.querySelectorAll('.static-neighbourhood .gaia-star').length,
+        nasa: document.querySelectorAll('.static-neighbourhood .nasa-exoplanet-host').length,
+        thread: document.querySelector('.static-neighbourhood .gaia-reference-thread')?.getAttribute('data-thread-display') ?? null,
+        observer: svg?.getAttribute('data-gaia-observer'),
+        frame: Boolean(document.querySelector('.static-neighbourhood .galactic-plane-guide')),
+        sameScene: window.__storyScene === svg,
+        camera: null,
+      };
+    }
+    const data = document.querySelector('.scene-canvas')?.dataset;
+    return {
+      sources: Number(data?.gaiaCatalogueCount),
+      nasa: data?.nasaHostNames ? JSON.parse(data.nasaHostNames).length : 0,
+      thread: data?.gaiaReferenceThread ?? null,
+      observer: data?.gaiaObserver,
+      frame: data?.galacticFrame === 'on',
+      sameScene: window.__storyScene === document.querySelector('.scene-canvas canvas'),
+      camera: { ...window.__OTHER_WORLDS__?.camera },
+    };
+  }, staticMode);
+  const rememberScene = () => page.evaluate((isStatic) => {
+    window.__storyScene = isStatic ? document.querySelector('.static-neighbourhood svg') : document.querySelector('.scene-canvas canvas');
+  }, staticMode);
+
+  await wait('atlas');
+  await activate(page.getByRole('button', { name: 'Follow a curated journey' }));
+  await page.getByRole('dialog').waitFor();
+  check(`${label}: authored story joins—not replaces—the three catalogue journeys`, await page.locator('.authored-story').isVisible() && await page.locator('.journey-list article').count() === 3 && await page.locator('.journey-list article').first().locator('.journey-stops button').count() === 7);
+  await activate(page.getByRole('button', { name: 'Begin the three-moment story' }));
+  await wait('neighbourhood');
+  await rememberScene();
+  const opening = await scene();
+  check(`${label}: story begins at J2016.0 from the Sun on the persistent neighbourhood`, new URL(page.url()).search === '?view=neighbourhood&story=end-of-constellations&storyStep=1' && opening.sources === 384 && opening.nasa === 96 && opening.observer === 'sun' && !opening.frame && opening.sameScene && await page.locator('.app').getAttribute('data-story') === 'end-of-constellations' && await page.locator('.neighbourhood-copy > p').textContent().then((text) => text?.includes('only the connecting lines are imagined')));
+  check(`${label}: story retains the method, source inspection, time controls, and route disclosures`, await page.getByText('Catalogue & distance method', { exact: true }).isVisible() && await page.locator('.gaia-time').isVisible() && await page.locator('.expedition-disclosure').isVisible() && await page.getByRole('button', { name: /Play/ }).count() === 0);
+  await capture('sun');
+
+  await activate(page.getByRole('button', { name: 'Next 1,000 years' }));
+  await page.waitForFunction(() => new URL(location.href).searchParams.get('gaiaTime') === '1000');
+  await activate(page.getByRole('button', { name: 'Show the Galactic frame guides' }));
+  await page.waitForFunction(() => new URL(location.href).searchParams.get('galacticFrame') === '1');
+  const beforeShift = await scene();
+  await activate(page.getByRole('button', { name: 'Shift to Barnard’s Star' }));
+  await wait('neighbourhood');
+  await page.waitForFunction(() => document.querySelector('.app')?.dataset.storyStep === '2');
+  const shifted = await scene();
+  check(`${label}: moment two derives Barnard geometry without replacing scene, camera, time, or frame`, new URL(page.url()).search === '?view=neighbourhood&story=end-of-constellations&storyStep=2&gaiaTime=1000&gaiaObserver=barnard&galacticFrame=1' && shifted.sources === 383 && shifted.nasa === 0 && shifted.observer === 'barnard' && shifted.frame && shifted.thread !== beforeShift.thread && shifted.sameScene && (staticMode || Object.keys(beforeShift.camera).every((key) => Math.abs(shifted.camera[key] - beforeShift.camera[key]) < 0.000001)) && await page.locator('.neighbourhood-copy > p').textContent().then((text) => text?.includes('vector is subtracted')));
+  await noOverflow(page, `${label} story Barnard`);
+  if (mobile) {
+    const geometry = await page.evaluate(() => {
+      const box = (selector) => {
+        const rect = document.querySelector(selector).getBoundingClientRect();
+        return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right, width: rect.width, height: rect.height };
+      };
+      return {
+        narrative: box('.neighbourhood-copy'),
+        method: box('.neighbourhood-copy .gaia-method'),
+        time: box('.gaia-time'),
+        disclosure: box('.expedition-disclosure'),
+        controls: [...document.querySelectorAll('.story-controls button')].map((element) => {
+          const rect = element.getBoundingClientRect();
+          return { label: element.textContent, width: rect.width, height: rect.height, left: rect.left, right: rect.right };
+        }),
+        width: innerWidth,
+      };
+    });
+    check(`${label}: every story control is a bounded 44px touch target clear of time and disclosure`, geometry.narrative.bottom <= geometry.time.top + 1 && geometry.method.bottom <= geometry.time.top + 1 && geometry.time.bottom <= geometry.disclosure.top + 1 && geometry.controls.length === 6 && geometry.controls.every((control) => control.width >= 44 && control.height >= 44 && control.left >= 0 && control.right <= geometry.width), geometry);
+  } else {
+    const geometry = await page.evaluate(() => {
+      const box = (selector) => {
+        const rect = document.querySelector(selector).getBoundingClientRect();
+        return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right };
+      };
+      const method = box('.neighbourhood-copy .gaia-method');
+      const context = box('.scene-context');
+      const disclosure = box('.expedition-disclosure');
+      const overlaps = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
+      return { method, context, disclosure, clearsContext: !overlaps(method, context), clearsDisclosure: !overlaps(method, disclosure) };
+    });
+    check(`${label}: story method stays clear of the route context and disclosure`, geometry.clearsContext && geometry.clearsDisclosure, geometry);
+  }
+  await capture('barnard');
+  if (label.includes('reduced-motion')) check(`${label}: story has no CSS animation or timed playback`, await page.locator('.story-controls').evaluate((element) => getComputedStyle(element).animationName === 'none') && await page.locator('.journey-wipe').evaluate((element) => getComputedStyle(element).display === 'none') && await page.getByRole('button', { name: /Play/ }).count() === 0);
+
+  const shareTrigger = page.getByRole('button', { name: 'Share this moment' });
+  await activate(shareTrigger);
+  await page.getByRole('dialog', { name: 'Share this perspective.' }).waitFor();
+  // Bounding rectangles include intro-arrive's transient .98 scale; measure
+  // actual touch targets only after the dialog's entrance transform settles.
+  await page.locator('.story-share-dialog').evaluate(async (dialog) => {
+    await Promise.all(dialog.getAnimations().map((animation) => animation.finished));
+  });
+  const shareInput = page.locator('#story-exact-link');
+  const sharedUrl = await shareInput.inputValue();
+  check(`${label}: Share preserves the exact moment URL without adding a template or changing scene`, sharedUrl === page.url() && !sharedUrl.includes('share=') && (await scene()).sameScene && await page.locator('.story-share-preview').textContent().then((text) => text?.includes('Derived observer')));
+  await page.keyboard.press('Shift+Tab');
+  check(`${label}: story Share contains reverse keyboard focus`, await page.evaluate(() => document.querySelector('.story-share-dialog')?.contains(document.activeElement) && document.activeElement?.textContent?.includes('Copy exact story link')));
+  await page.keyboard.press('Tab');
+  check(`${label}: story Share wraps forward focus to its close control`, await page.locator('.story-share-dialog').getByRole('button', { name: 'Close story sharing' }).evaluate((element) => document.activeElement === element));
+  if (mobile) {
+    check(`${label}: mobile Share keeps its link and copy action tappable`, await shareInput.evaluate((element) => element.getBoundingClientRect().height >= 44) && await page.getByRole('button', { name: 'Copy exact story link' }).evaluate((element) => element.getBoundingClientRect().height >= 44));
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => Promise.reject(new Error('Clipboard blocked for story validation')) } }));
+    await activate(page.getByRole('button', { name: 'Copy exact story link' }));
+    check(`${label}: blocked clipboard selects the exact story link for manual recovery`, await shareInput.evaluate((element) => document.activeElement === element && element.selectionStart === 0 && element.selectionEnd === element.value.length));
+  } else if (label === 'desktop') {
+    await page.getByRole('button', { name: 'Copy exact story link' }).click();
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    check(`${label}: copied story link is the exact reopen URL`, copied === sharedUrl && copied.includes('storyStep=2') && copied.includes('gaiaObserver=barnard') && copied.includes('gaiaTime=1000') && copied.includes('galacticFrame=1'));
+  }
+  await noOverflow(page, `${label} story Share`);
+  await capture('share');
+  await page.keyboard.press('Escape');
+  check(`${label}: Escape closes story Share and restores its trigger`, await page.getByRole('dialog').count() === 0 && await shareTrigger.evaluate((element) => document.activeElement === element));
+
+  await page.goto(sharedUrl, { waitUntil: 'networkidle' });
+  await wait('neighbourhood');
+  await rememberScene();
+  const reopened = await scene();
+  check(`${label}: exact reopen restores moment two, observer, time, frame, and 383 sources`, page.url() === sharedUrl && reopened.sources === 383 && reopened.nasa === 0 && reopened.observer === 'barnard' && reopened.frame && await page.locator('.story-controls').getAttribute('data-story-step') === '2' && await page.locator('.gaia-time output').textContent() === 'J2016.0 + 1,000 Julian years · TCB');
+  const reopenedCamera = reopened.camera;
+  await activate(page.getByRole('button', { name: 'Moment 3: Home again' }));
+  await wait('neighbourhood');
+  const home = await scene();
+  check(`${label}: direct moment navigation restores the Sun, 384 sources, NASA hosts, and the original thread`, new URL(page.url()).search === '?view=neighbourhood&story=end-of-constellations&storyStep=3&gaiaTime=1000&galacticFrame=1' && home.sources === 384 && home.nasa === 96 && home.observer === 'sun' && home.thread === beforeShift.thread && home.sameScene && (staticMode || Object.keys(reopenedCamera).every((key) => Math.abs(home.camera[key] - reopenedCamera[key]) < 0.000001)));
+  await capture('home');
+  await activate(page.getByRole('button', { name: 'Previous moment' }));
+  await page.waitForFunction(() => document.querySelector('.app')?.dataset.storyStep === '2');
+  check(`${label}: Previous returns to the canonical Barnard moment`, (await scene()).observer === 'barnard' && new URL(page.url()).searchParams.get('gaiaObserver') === 'barnard');
+  await activate(page.getByRole('button', { name: 'Moment 1: From the Sun' }));
+  await page.waitForFunction(() => document.querySelector('.app')?.dataset.storyStep === '1');
+  check(`${label}: direct opening-moment navigation corrects the observer`, (await scene()).observer === 'sun' && !page.url().includes('gaiaObserver='));
+  await activate(page.getByRole('button', { name: 'Moment 3: Home again' }));
+  await page.waitForFunction(() => document.querySelector('.app')?.dataset.storyStep === '3');
+  await activate(page.getByRole('button', { name: 'Return to Earth', exact: true }));
+  await wait('earth');
+  check(`${label}: final action returns to Earth and clears story state`, !page.url().includes('story=') && await page.locator('.app').getAttribute('data-story') === null && await page.getByRole('button', { name: 'Leave Earth' }).isVisible());
+
+  await page.goto(sharedUrl, { waitUntil: 'networkidle' });
+  await wait('neighbourhood');
+  await activate(page.getByRole('button', { name: 'Return to the Sun observer' }));
+  await page.waitForFunction(() => document.querySelector('.scene-canvas, .static-neighbourhood svg') && !document.querySelector('.app')?.dataset.story);
+  check(`${label}: manual observer change leaves the story without losing selected time or frame`, !page.url().includes('story=') && !page.url().includes('gaiaObserver=') && page.url().includes('gaiaTime=1000') && page.url().includes('galacticFrame=1') && (await scene()).observer === 'sun');
+  await page.goto(sharedUrl, { waitUntil: 'networkidle' });
+  await wait('neighbourhood');
+  await activate(page.getByRole('button', { name: 'Leave the story' }));
+  check(`${label}: Leave story keeps the same Barnard neighbourhood and selected state`, !page.url().includes('story=') && page.url().includes('gaiaObserver=barnard') && page.url().includes('gaiaTime=1000') && page.url().includes('galacticFrame=1') && (await scene()).observer === 'barnard' && await page.getByRole('button', { name: 'Plot course for TRAPPIST-1' }).isVisible());
+
+  await page.goto(`${base}/?view=neighbourhood&story=end-of-constellations&storyStep=1`, { waitUntil: 'networkidle' });
+  await wait('neighbourhood');
+  await activate(page.getByText('Catalogue & distance method', { exact: true }));
+  await page.getByLabel('Visit a NASA host').selectOption('TRAPPIST-1');
+  await wait('system');
+  check(`${label}: place navigation leaves the story and reaches the real seven-world system`, !page.url().includes('story=') && page.url().includes('planet=TRAPPIST-1+b') && await page.locator('.sibling-rail button').count() === 7 && await page.locator('.app').getAttribute('data-story') === null);
+  await page.goto(`${base}/?view=atlas`, { waitUntil: 'networkidle' });
+  await wait('atlas');
+}
+
 async function exerciseDiscoveryMap(page, label, { thorough = false, capturePrefix = null } = {}) {
   const trigger = page.getByRole('button', { name: 'Map discovery footprints', exact: true });
   const beforeUrl = page.url();
@@ -1348,6 +1515,7 @@ try {
   check('closing journeys restores trigger focus', await journeysTrigger.evaluate((element) => document.activeElement === element));
 
   await exerciseDiscoveryMap(page, 'desktop Atlas', { thorough: true, capturePrefix: 'desktop-discovery' });
+  await exerciseConstellationsStory(page, 'desktop', { capturePrefix: 'desktop-story' });
 
   await page.getByLabel('Search planets or host stars').fill('TRAPPIST-1 e');
   await page.locator('.search-results button').filter({ hasText: 'TRAPPIST-1 e' }).first().click();
@@ -1981,6 +2149,7 @@ try {
   await noOverflow(phone, 'mobile atlas');
   await shot(phone, 'mobile-atlas');
   await exerciseDiscoveryMap(phone, 'mobile Atlas', { capturePrefix: 'mobile-discovery' });
+  await exerciseConstellationsStory(phone, 'mobile', { mobile: true, capturePrefix: 'mobile-story' });
   await phone.getByLabel('Search planets or host stars').fill('K2-18 b');
   await phone.locator('.search-results button').filter({ hasText: 'K2-18 b' }).first().click();
   await ready(phone, 'system');
@@ -2205,6 +2374,7 @@ try {
   await quiet.goto(`${base}/?view=atlas`, { waitUntil: 'networkidle' });
   await ready(quiet, 'atlas');
   await exerciseDiscoveryMap(quiet, 'reduced-motion Atlas', { capturePrefix: 'desktop-discovery-reduced-motion' });
+  await exerciseConstellationsStory(quiet, 'reduced-motion', { capturePrefix: 'desktop-story-reduced-motion' });
   await quiet.goto(`${base}/?planet=Kepler-16+b&view=system&from=atlas`, { waitUntil: 'networkidle' });
   await ready(quiet, 'system');
   await noOverflow(quiet, 'reduced-motion circumbinary system');
@@ -2417,6 +2587,7 @@ try {
   await fallbackPage.goto(`${base}/?view=atlas`, { waitUntil: 'networkidle' });
   await fallbackPage.locator('.static-atlas').waitFor();
   await exerciseDiscoveryMap(fallbackPage, 'no-WebGL Atlas', { capturePrefix: 'desktop-static-discovery' });
+  await exerciseConstellationsStory(fallbackPage, 'no-WebGL', { staticMode: true, capturePrefix: 'desktop-static-story' });
   await fallbackContext.close();
 
   const errorContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });

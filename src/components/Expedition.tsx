@@ -6,6 +6,8 @@ import { GAIA_BY_ID, GAIA_NEIGHBOURHOOD, formatGaiaTime, gaiaObserverViewAt, gai
 import { GALACTIC_FRAME, icrsToGalactic } from '../lib/galactic';
 import { DEFAULT_ISS_EPOCH } from '../lib/iss';
 import { DEFAULT_MOON_EPOCH } from '../lib/moon';
+import { storyMoment, type StoryStep } from '../lib/stories';
+import StoryMomentControls from './StoryMomentControls';
 import SolarTimeControls from './SolarTimeControls';
 import GaiaTimeControls from './GaiaTimeControls';
 import GaiaSurveyContext from './GaiaSurveyContext';
@@ -25,6 +27,7 @@ interface ExpeditionProps {
   gaiaYearOffset: number;
   gaiaObserver: GaiaObserver;
   galacticFrame: boolean;
+  storyStep: StoryStep | null;
   solarPlaying: boolean;
   solarPlaybackRate: number;
   reducedMotion: boolean;
@@ -39,6 +42,9 @@ interface ExpeditionProps {
   onGaiaYearOffset: (offset: number) => void;
   onGaiaObserver: (observer: GaiaObserver) => void;
   onGalacticFrame: (on: boolean) => void;
+  onStoryStep: (step: StoryStep) => void;
+  onStoryExit: () => void;
+  onStoryShare: () => void;
   onSolarPlayingChange: (playing: boolean) => void;
   onSolarPlaybackRateChange: (rate: number) => void;
 }
@@ -56,7 +62,7 @@ function Context({ view, gaiaObserver = 'sun', galacticFrame = false }: { view: 
   );
 }
 
-export default function Expedition({ catalogue, view, planet, gaiaStar, solarEpoch, solarApproach, issEpoch, moonEpoch, gaiaYearOffset, gaiaObserver, galacticFrame, solarPlaying, solarPlaybackRate, reducedMotion, staticMode, onView, onSelect, onGaiaSelect, onSolarApproach, onSolarEpoch, onIssEpoch, onMoonEpoch, onGaiaYearOffset, onGaiaObserver, onGalacticFrame, onSolarPlayingChange, onSolarPlaybackRateChange }: ExpeditionProps) {
+export default function Expedition({ catalogue, view, planet, gaiaStar, solarEpoch, solarApproach, issEpoch, moonEpoch, gaiaYearOffset, gaiaObserver, galacticFrame, storyStep, solarPlaying, solarPlaybackRate, reducedMotion, staticMode, onView, onSelect, onGaiaSelect, onSolarApproach, onSolarEpoch, onIssEpoch, onMoonEpoch, onGaiaYearOffset, onGaiaObserver, onGalacticFrame, onStoryStep, onStoryExit, onStoryShare, onSolarPlayingChange, onSolarPlaybackRateChange }: ExpeditionProps) {
   const [gaiaMethodOpen, setGaiaMethodOpen] = useState(false);
   useEffect(() => setGaiaMethodOpen(false), [view]);
   if (view === 'earth') {
@@ -128,20 +134,21 @@ export default function Expedition({ catalogue, view, planet, gaiaStar, solarEpo
     const hosts = nearbyHosts(catalogue);
     const destination = catalogue.byName.get(GOLDEN_PLANET);
     const shifted = gaiaObserver === 'barnard';
+    const moment = storyStep ? storyMoment(storyStep) : null;
     const stars = gaiaVisibleStars(gaiaObserver);
     const selectedGaiaState = gaiaStar ? gaiaObserverViewAt(gaiaStar, gaiaYearOffset, gaiaObserver) : null;
     const selectedGaiaGalactic = galacticFrame && selectedGaiaState ? icrsToGalactic(selectedGaiaState.ra, selectedGaiaState.dec) : null;
     return (
       <>
-        <section className={`expedition-copy neighbourhood-copy${shifted ? ' gaia-observer-active' : ''}${gaiaStar ? ' gaia-inspection-active' : ''}`}>
-          <button className="back-button" onClick={() => onView('solar')}><ArrowLeft size={16} />Back to the Solar System</button>
-          <span className="section-label">{shifted ? 'Barnard’s Star observer' : 'Gaia DR3 neighbourhood'} / {gaiaYearOffset === 0 ? 'J2016.0' : formatGaiaTime(gaiaYearOffset)}</span>
-          <h1>{shifted ? <>Same stars.<br /><em>New perspective.</em></> : <>Other suns.<br /><em>Real directions.</em></>}</h1>
-          <p>{shifted ? <>{stars.length} sources. Six real stars: an illustrative thread. NASA hosts are hidden; the Sun is home.</> : <>{stars.length} nearby stars with high-confidence Gaia astrometry. Larger lights mark {hosts.length} exoplanet hosts from the preserved NASA snapshot.</>}</p>
-          <div className="expedition-actions">
+        <section className={`expedition-copy neighbourhood-copy${shifted ? ' gaia-observer-active' : ''}${gaiaStar ? ' gaia-inspection-active' : ''}${moment ? ' story-active' : ''}`} data-story-step={moment?.step}>
+          <button className="back-button story-exit" onClick={() => moment ? onStoryExit() : onView('solar')}><ArrowLeft size={16} />{moment ? 'Leave the story' : 'Back to the Solar System'}</button>
+          <span className="section-label">{moment ? `The End of Constellations / moment ${moment.step} of 3 · ${formatGaiaTime(gaiaYearOffset)}` : `${shifted ? 'Barnard’s Star observer' : 'Gaia DR3 neighbourhood'} / ${gaiaYearOffset === 0 ? 'J2016.0' : formatGaiaTime(gaiaYearOffset)}`}</span>
+          <h1>{moment ? <>{moment.title[0]}<br /><em>{moment.title[1]}</em></> : shifted ? <>Same stars.<br /><em>New perspective.</em></> : <>Other suns.<br /><em>Real directions.</em></>}</h1>
+          <p>{moment ? moment.body : shifted ? <>{stars.length} sources. Six real stars: an illustrative thread. NASA hosts are hidden; the Sun is home.</> : <>{stars.length} nearby stars with high-confidence Gaia astrometry. Larger lights mark {hosts.length} exoplanet hosts from the preserved NASA snapshot.</>}</p>
+          {moment ? <StoryMomentControls step={moment.step} onStep={onStoryStep} onShare={onStoryShare} onHome={() => onView('earth')} /> : <div className="expedition-actions">
             {destination && <button className="primary-button" aria-label="Plot course for TRAPPIST-1" onClick={() => onSelect(destination)}><span className="neighbourhood-label-full">Plot course for TRAPPIST-1</span><span className="neighbourhood-label-compact">Visit TRAPPIST-1</span><ArrowRight size={18} /></button>}
             <button className="text-button" aria-label="Open the full exoplanet atlas" onClick={() => onView('atlas')}><span className="neighbourhood-label-full">Open the full exoplanet atlas</span><span className="neighbourhood-label-compact">Atlas</span><ArrowUpRight size={15} /></button>
-          </div>
+          </div>}
           <details className="gaia-method" onToggle={(event) => setGaiaMethodOpen(event.currentTarget.open)}>
             <summary>Catalogue &amp; distance method</summary>
             <div>

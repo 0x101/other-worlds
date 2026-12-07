@@ -4,6 +4,7 @@ import { normalizeIssEpoch } from './iss';
 import { normalizeMoonEpoch } from './moon';
 import { normalizeGaiaObserver, normalizeGaiaYearOffset } from './gaia';
 import { normalizeGalacticFrame } from './galactic';
+import { END_OF_CONSTELLATIONS, normalizeStoryStep, storyObserver } from './stories';
 
 const VIEWS: ViewName[] = ['earth', 'solar', 'neighbourhood', 'atlas', 'system', 'planet', 'lookback'];
 const FILTERS: FilterName[] = ['all', 'rocky', 'giants', 'temperate', 'transiting', 'nearby'];
@@ -18,6 +19,8 @@ export const DEFAULT_JOURNEY: JourneyState = {
   gaiaYearOffset: 0,
   gaiaObserver: 'sun',
   galacticFrame: false,
+  story: null,
+  storyStep: null,
   planetName: null,
   origin: 'neighbourhood',
   filter: 'all',
@@ -52,14 +55,19 @@ export function parseJourney(search: string): JourneyState {
   const requestedShare = shareParam && SHARE_TEMPLATES.includes(shareParam) ? shareParam : legacyStudio ? 'portrait' : null;
   const shareTemplate = planetName && (view === 'planet' || view === 'system') ? requestedShare : null;
   const issEpoch = view === 'earth' && params.has('iss') ? normalizeIssEpoch(params.get('iss')) : null;
+  const requestedStoryStep = params.get('story') === END_OF_CONSTELLATIONS ? normalizeStoryStep(params.get('storyStep')) : null;
+  const storyStep = view === 'neighbourhood' ? requestedStoryStep : null;
+  const story = storyStep === null ? null : END_OF_CONSTELLATIONS;
   return {
     view,
     solarEpoch: view === 'solar' ? normalizeSolarEpoch(params.get('epoch')) : DEFAULT_SOLAR_EPOCH,
     issEpoch,
     moonEpoch: view === 'earth' && issEpoch === null && params.has('moon') ? normalizeMoonEpoch(params.get('moon')) : null,
     gaiaYearOffset: view === 'neighbourhood' ? normalizeGaiaYearOffset(params.get('gaiaTime')) : 0,
-    gaiaObserver: view === 'neighbourhood' ? normalizeGaiaObserver(params.get('gaiaObserver')) : 'sun',
+    gaiaObserver: storyStep ? storyObserver(storyStep) : view === 'neighbourhood' ? normalizeGaiaObserver(params.get('gaiaObserver')) : 'sun',
     galacticFrame: view === 'neighbourhood' && normalizeGalacticFrame(params.get('galacticFrame')),
+    story,
+    storyStep,
     planetName: planetName && (view === 'system' || view === 'planet' || view === 'lookback') ? planetName : null,
     origin: params.get('from') === 'atlas' ? 'atlas' : 'neighbourhood',
     filter: filterParam && FILTERS.includes(filterParam) ? filterParam : 'all',
@@ -76,13 +84,21 @@ export function parseJourney(search: string): JourneyState {
 
 export function journeySearch(state: JourneyState): string {
   const params = new URLSearchParams();
+  const requestedStep = state.story === END_OF_CONSTELLATIONS && state.storyStep !== null ? normalizeStoryStep(String(state.storyStep)) : null;
+  const storyStep = state.view === 'neighbourhood' ? requestedStep : null;
+  const story = storyStep === null ? null : END_OF_CONSTELLATIONS;
+  const gaiaObserver = storyStep ? storyObserver(storyStep) : normalizeGaiaObserver(state.gaiaObserver);
   if (state.planetName) params.set('planet', state.planetName);
   if (state.view !== 'earth') params.set('view', state.view);
+  if (story) {
+    params.set('story', story);
+    params.set('storyStep', String(storyStep));
+  }
   if (state.view === 'solar' && state.solarEpoch !== DEFAULT_SOLAR_EPOCH) params.set('epoch', normalizeSolarEpoch(state.solarEpoch));
   if (state.view === 'earth' && state.issEpoch !== null) params.set('iss', normalizeIssEpoch(state.issEpoch));
   if (state.view === 'earth' && state.issEpoch === null && state.moonEpoch !== null) params.set('moon', normalizeMoonEpoch(state.moonEpoch));
   if (state.view === 'neighbourhood' && state.gaiaYearOffset !== 0) params.set('gaiaTime', String(normalizeGaiaYearOffset(String(state.gaiaYearOffset))));
-  if (state.view === 'neighbourhood' && state.gaiaObserver !== 'sun') params.set('gaiaObserver', normalizeGaiaObserver(state.gaiaObserver));
+  if (state.view === 'neighbourhood' && gaiaObserver !== 'sun') params.set('gaiaObserver', gaiaObserver);
   if (state.view === 'neighbourhood' && state.galacticFrame) params.set('galacticFrame', '1');
   if (state.planetName && state.origin === 'atlas') params.set('from', 'atlas');
   if (state.filter !== 'all') params.set('filter', state.filter);

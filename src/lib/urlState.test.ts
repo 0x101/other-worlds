@@ -141,4 +141,34 @@ import { DEFAULT_JOURNEY, journeySearch, parseJourney } from './urlState';
     expect(journeySearch({ ...selected, view: 'solar' })).toBe('?view=solar');
     expect(journeySearch({ ...selected, galacticFrame: false })).toBe('?view=neighbourhood');
   });
+
+  it('round-trips all three story moments with exact selected time and frame', () => {
+    for (const storyStep of [1, 2, 3] as const) {
+      const selected = { ...DEFAULT_JOURNEY, view: 'neighbourhood' as const, story: 'end-of-constellations' as const, storyStep, gaiaYearOffset: 1000, gaiaObserver: storyStep === 2 ? 'barnard' as const : 'sun' as const, galacticFrame: true };
+      expect(parseJourney(journeySearch(selected))).toEqual(selected);
+      expect(journeySearch(selected)).toContain(`story=end-of-constellations&storyStep=${storyStep}`);
+      expect(journeySearch(selected)).toContain('gaiaTime=1000');
+      expect(journeySearch(selected)).toContain('galacticFrame=1');
+    }
+  });
+
+  it('defaults an omitted story step and fails malformed or misplaced story state closed', () => {
+    expect(parseJourney('?view=neighbourhood&story=end-of-constellations')).toMatchObject({ story: 'end-of-constellations', storyStep: 1, gaiaObserver: 'sun' });
+    for (const search of [
+      '?view=neighbourhood&story=end-of-constellations&storyStep=',
+      '?view=neighbourhood&story=end-of-constellations&storyStep=0',
+      '?view=neighbourhood&story=end-of-constellations&storyStep=4',
+      '?view=neighbourhood&story=end-of-constellations&storyStep=01',
+      '?view=neighbourhood&story=unknown&storyStep=2',
+      '?view=neighbourhood&storyStep=2',
+      '?view=solar&story=end-of-constellations&storyStep=2',
+    ]) expect(parseJourney(search)).toMatchObject({ story: null, storyStep: null });
+  });
+
+  it('makes the canonical observer agree with each serialized story moment', () => {
+    expect(journeySearch({ ...DEFAULT_JOURNEY, view: 'neighbourhood', story: 'end-of-constellations', storyStep: 2, gaiaObserver: 'sun' })).toBe('?view=neighbourhood&story=end-of-constellations&storyStep=2&gaiaObserver=barnard');
+    expect(parseJourney('?view=neighbourhood&story=end-of-constellations&storyStep=2&gaiaObserver=sun')).toMatchObject({ storyStep: 2, gaiaObserver: 'barnard' });
+    expect(journeySearch({ ...DEFAULT_JOURNEY, view: 'neighbourhood', story: 'end-of-constellations', storyStep: 3, gaiaObserver: 'barnard' })).toBe('?view=neighbourhood&story=end-of-constellations&storyStep=3');
+    expect(parseJourney('?view=neighbourhood&story=end-of-constellations&storyStep=3&gaiaObserver=barnard')).toMatchObject({ storyStep: 3, gaiaObserver: 'sun' });
+  });
 });
