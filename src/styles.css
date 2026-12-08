@@ -856,23 +856,28 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .neighbourhood-copy .gaia-method summary, .neighbourhood-copy .gaia-method > div { pointer-events: auto; }
 }
 
-/* The End of Constellations: an authored layer over the same persistent Gaia scene. */
+/* Authored stories: one narrative and exact-state layer over the persistent journey. */
 .authored-story { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px; margin: 0 0 32px; padding: 22px; border: 1px solid var(--p-line); background: oklch(0.77 0.075 75 / .045); }
 .authored-story h3 { margin: 7px 0 8px; font-family: var(--font-display); font-size: 34px; font-weight: 400; line-height: 1; }
 .authored-story p { max-width: 70ch; margin: 0; color: var(--text-muted); font-size: 11px; line-height: 1.65; }
 .authored-story .primary-button { white-space: nowrap; }
-.neighbourhood-copy.story-active { width: min(500px, 42vw); }
-.neighbourhood-copy.story-active h1 { margin: 12px 0 14px; font-size: clamp(52px, 5.6vw, 84px); line-height: .92; }
-.neighbourhood-copy.story-active > p { max-width: 48ch; font-size: 12px; line-height: 1.55; }
+.expedition-copy.story-active { width: min(500px, 42vw); }
+.expedition-copy.story-active h1, .world-intro.story-active h1 { margin: 12px 0 14px; font-size: clamp(52px, 5.6vw, 84px); line-height: .92; }
+.expedition-copy.story-active > p, .world-intro.story-active > p { max-width: 48ch; font-size: 12px; line-height: 1.55; }
+.world-intro.story-active { width: min(470px, 40vw); }
+.system-actions .story-controls { width: min(440px, 42vw); margin-top: 0; }
+.app[data-story][data-view='system'] .sibling-rail { left: 3.2vw; right: auto; max-width: calc(100vw - 540px); transform: none; }
 .story-controls { margin-top: 16px; }
 .story-moment-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--p-line); border-bottom: 1px solid var(--p-line); }
+.story-controls[data-story-count='5'] .story-moment-nav { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.story-controls[data-story-count='5'] .story-moment-nav small { font-size: 7px; }
 .story-moment-nav button { min-width: 0; min-height: 48px; padding: 7px 9px; border-right: 1px solid var(--p-line); color: var(--p-faint); text-align: left; }
 .story-moment-nav button:last-child { border-right: 0; }
 .story-moment-nav button:hover, .story-moment-nav button[aria-current='step'] { color: var(--text); background: oklch(0.77 0.075 75 / .065); }
 .story-moment-nav button[aria-current='step'] { box-shadow: inset 0 -1px var(--p-accent); }
 .story-moment-nav span { display: block; color: var(--accent); font-size: 8px; letter-spacing: .12em; }
 .story-moment-nav small { display: block; margin-top: 3px; overflow: hidden; font-size: 8px; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
-.expedition-actions.story-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 3px 12px; width: 100%; margin-top: 10px; }
+.story-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 3px 12px; width: 100%; margin-top: 10px; }
 .story-actions .primary-button { grid-column: 1 / -1; width: 100%; min-height: 46px; }
 .story-actions .text-button { justify-content: center; min-width: 0; min-height: 44px; padding: 0 6px; font-size: 10px; text-align: center; }
 .story-controls[data-story-step='1'] .story-actions .primary-button { grid-column: auto; }
@@ -893,8 +898,8 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 @media (max-width: 900px) {
   .authored-story { grid-template-columns: 1fr; gap: 16px; }
   .authored-story .primary-button { justify-self: start; }
-  .neighbourhood-copy.story-active { width: 46vw; }
-  .neighbourhood-copy.story-active h1 { font-size: clamp(46px, 6vw, 64px); }
+  .expedition-copy.story-active { width: 46vw; }
+  .expedition-copy.story-active h1, .world-intro.story-active h1 { font-size: clamp(46px, 6vw, 64px); }
 }
 
 @media (max-width: 640px) {
@@ -904,13 +909,13 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .view-neighbourhood .neighbourhood-copy.story-active { top: calc(82px + env(safe-area-inset-top)); width: auto; }
   .neighbourhood-copy.story-active .back-button { min-height: 40px; margin-bottom: 0; }
   .view-neighbourhood .neighbourhood-copy.story-active h1 { margin: 6px 0 8px; font-size: 38px; line-height: .92; }
-  .neighbourhood-copy.story-active > p { max-width: 39ch; font-size: 10px; line-height: 1.4; }
+  .expedition-copy.story-active > p, .world-intro.story-active > p { max-width: 39ch; font-size: 10px; line-height: 1.4; }
   .story-controls { margin-top: 6px; pointer-events: auto; }
   .story-moment-nav button { min-height: 44px; padding: 5px 6px; }
   .story-moment-nav small { font-size: 7px; }
-  .view-neighbourhood .expedition-actions.story-actions { gap: 2px 6px; margin-top: 4px; pointer-events: auto; }
-  .neighbourhood-copy .story-actions .primary-button { min-height: 44px; padding: 0 8px; font-size: 10px; }
-  .neighbourhood-copy .story-actions .text-button { width: 100%; min-height: 44px; padding: 0 4px; font-size: 9px; }
+  .view-neighbourhood .story-actions { gap: 2px 6px; margin-top: 4px; pointer-events: auto; }
+  .story-active .story-actions .primary-button { min-height: 44px; padding: 0 8px; font-size: 10px; }
+  .story-active .story-actions .text-button, .system-actions .story-actions .text-button { width: 100%; min-height: 44px; padding: 0 4px; font-size: 9px; }
   .story-active .gaia-method { margin-top: 2px; }
   .story-active .gaia-method summary { min-height: 40px; }
   .neighbourhood-copy.gaia-inspection-active .story-controls { visibility: hidden; pointer-events: none; }
@@ -919,4 +924,22 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .story-share-preview p { font-size: 10px; line-height: 1.5; }
   .story-share-preview small { font-size: 8px; }
   .story-share-controls { justify-content: flex-start; }
+  .view-earth .expedition-copy.story-active, .view-solar .expedition-copy.story-active, .view-lookback .expedition-copy.story-active { top: calc(82px + env(safe-area-inset-top)); width: auto; }
+  :is(.earth-copy, .solar-copy, .lookback-copy).story-active .back-button { min-height: 40px; margin-bottom: 0; }
+  :is(.earth-copy, .solar-copy, .lookback-copy).story-active h1, .view-system .world-intro.story-active h1 { margin: 6px 0 8px; font-size: 38px; line-height: .92; }
+  .view-solar .story-active .back-button { position: absolute; top: 0; right: 0; max-width: none; margin: 0; }
+  .view-solar .story-active .section-label { max-width: 56%; font-size: 9px; letter-spacing: .12em; }
+  .view-solar .story-active h1 { margin: 2px 0 4px; font-size: 30px; }
+  .view-solar .story-active .story-controls { margin-top: 2px; }
+  .story-active .story-actions { gap: 2px 6px; margin-top: 4px; }
+  .earth-copy .you-are-here-open { grid-column: 1 / -1; }
+  .view-system .world-intro.story-active { top: calc(96px + env(safe-area-inset-top)); width: calc(100% - 44px); }
+  .view-system .world-intro.story-active .world-facts { gap: 16px; margin-top: 12px; padding-top: 10px; }
+  .app[data-story='you-are-here'][data-view='system'] .system-fingerprint { display: none; }
+  .system-actions .story-controls { width: 100%; }
+  .view-system .story-system-actions { gap: 4px; }
+  .app[data-story][data-view='system'] .sibling-rail { left: 16px; right: 16px; bottom: calc(216px + env(safe-area-inset-bottom)); max-width: none; }
+  .view-lookback .expedition-copy.story-active { animation: none; }
+  .view-lookback .story-active .story-controls { position: fixed; z-index: 15; left: 22px; right: 22px; bottom: calc(84px + env(safe-area-inset-bottom)); margin: 0; }
+  .app[data-story='you-are-here'][data-view='lookback'] .home-marker { top: 50%; transform: translate(-50%, 25px); }
 }

@@ -67,6 +67,12 @@ describe('finished Share template mapping', () => {
     expect(url).toBe('http://localhost:7100/?view=neighbourhood&story=end-of-constellations&storyStep=2&gaiaTime=1000&gaiaObserver=barnard&galacticFrame=1');
   });
 
+  it('reopens the exact You Are Here look-back destination without a hash or detached Share template', () => {
+    const journey = { ...DEFAULT_JOURNEY, view: 'lookback' as const, story: 'you-are-here' as const, storyStep: 5 as const, planetName: 'K2-18 b' };
+    const url = exactJourneyUrl(journey, 'http://localhost:7100/?view=atlas#fragment');
+    expect(url).toBe('http://localhost:7100/?planet=TRAPPIST-1+e&view=lookback&story=you-are-here&storyStep=5');
+  });
+
   it('provides high-resolution dimensions and stable filenames for all templates', () => {
     for (const template of ['portrait', 'field-note', 'orbital-study'] as const) {
       expect(SHARE_TEMPLATE_SPECS[template].width).toBeGreaterThanOrEqual(1800);

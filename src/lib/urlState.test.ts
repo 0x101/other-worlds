@@ -171,4 +171,38 @@ import { DEFAULT_JOURNEY, journeySearch, parseJourney } from './urlState';
     expect(journeySearch({ ...DEFAULT_JOURNEY, view: 'neighbourhood', story: 'end-of-constellations', storyStep: 3, gaiaObserver: 'barnard' })).toBe('?view=neighbourhood&story=end-of-constellations&storyStep=3');
     expect(parseJourney('?view=neighbourhood&story=end-of-constellations&storyStep=3&gaiaObserver=barnard')).toMatchObject({ storyStep: 3, gaiaObserver: 'sun' });
   });
+
+  it('round-trips every You Are Here place with applicable selected context', () => {
+    const moments = [
+      { ...DEFAULT_JOURNEY, story: 'you-are-here' as const, storyStep: 1 as const },
+      { ...DEFAULT_JOURNEY, view: 'solar' as const, story: 'you-are-here' as const, storyStep: 2 as const, solarEpoch: '2027-01-02T03:04:05.006Z' },
+      { ...DEFAULT_JOURNEY, view: 'neighbourhood' as const, story: 'you-are-here' as const, storyStep: 3 as const, gaiaYearOffset: 1000, galacticFrame: true },
+      { ...DEFAULT_JOURNEY, view: 'system' as const, story: 'you-are-here' as const, storyStep: 4 as const, planetName: 'TRAPPIST-1 e' },
+      { ...DEFAULT_JOURNEY, view: 'lookback' as const, story: 'you-are-here' as const, storyStep: 5 as const, planetName: 'TRAPPIST-1 e' },
+    ];
+    for (const selected of moments) expect(parseJourney(journeySearch(selected))).toEqual(selected);
+    expect(journeySearch(moments[0])).toBe('?story=you-are-here&storyStep=1');
+    expect(journeySearch(moments[1])).toBe('?view=solar&story=you-are-here&storyStep=2&epoch=2027-01-02T03%3A04%3A05.006Z');
+    expect(journeySearch(moments[2])).toBe('?view=neighbourhood&story=you-are-here&storyStep=3&gaiaTime=1000&galacticFrame=1');
+    expect(journeySearch(moments[3])).toBe('?planet=TRAPPIST-1+e&view=system&story=you-are-here&storyStep=4');
+    expect(journeySearch(moments[4])).toBe('?planet=TRAPPIST-1+e&view=lookback&story=you-are-here&storyStep=5');
+  });
+
+  it('canonicalizes the You Are Here destination and Sun observer instead of trusting contradictions', () => {
+    expect(parseJourney('?planet=K2-18+b&view=system&story=you-are-here&storyStep=4')).toMatchObject({ view: 'system', story: 'you-are-here', storyStep: 4, planetName: 'TRAPPIST-1 e' });
+    expect(parseJourney('?view=lookback&story=you-are-here&storyStep=5')).toMatchObject({ view: 'lookback', planetName: 'TRAPPIST-1 e' });
+    expect(journeySearch({ ...DEFAULT_JOURNEY, view: 'system', story: 'you-are-here', storyStep: 4, planetName: 'K2-18 b', origin: 'atlas' })).toBe('?planet=TRAPPIST-1+e&view=system&story=you-are-here&storyStep=4');
+    expect(parseJourney('?view=neighbourhood&story=you-are-here&storyStep=3&gaiaObserver=barnard')).toMatchObject({ storyStep: 3, gaiaObserver: 'sun' });
+  });
+
+  it('defaults the You Are Here opening and fails malformed or misplaced story state closed', () => {
+    expect(parseJourney('?story=you-are-here')).toMatchObject({ view: 'earth', story: 'you-are-here', storyStep: 1, planetName: null });
+    for (const search of [
+      '?view=earth&story=you-are-here&storyStep=2',
+      '?view=solar&story=you-are-here&storyStep=6',
+      '?view=neighbourhood&story=you-are-here&storyStep=03',
+      '?view=system&story=you-are-here&storyStep=4&storyStep=5',
+      '?view=lookback&story=unknown&storyStep=5',
+    ]) expect(parseJourney(search).story).toBeNull();
+  });
 });

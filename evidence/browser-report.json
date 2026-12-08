@@ -1,12 +1,12 @@
 {
-  "validatedAt": "2026-12-07T20:22:51.855Z",
+  "validatedAt": "2026-12-08T20:17:28.340Z",
   "mode": "preview",
-  "baseUrl": "http://127.0.0.1:7105",
+  "baseUrl": "http://127.0.0.1:7106",
   "checks": [
     {
       "name": "local validation server starts on requested host and port",
       "pass": true,
-      "details": "http://127.0.0.1:7105"
+      "details": "http://127.0.0.1:7106"
     },
     {
       "name": "cold start opens Earth with a You Are Here frame",
@@ -108,7 +108,7 @@
       "pass": true,
       "details": {
         "sawGathering": true,
-        "peakScore": 0.75,
+        "peakScore": 0.901,
         "arrived": true,
         "collisions": [],
         "inside": true,
@@ -120,7 +120,7 @@
       "pass": true,
       "details": {
         "sawGathering": true,
-        "peakScore": 0.75,
+        "peakScore": 0.901,
         "arrived": true
       }
     },
@@ -316,8 +316,8 @@
           "fitDistance": 130.58643324428115,
           "position": [
             0,
-            9.059196720421633,
-            19.945443804120735
+            11.022615638558234,
+            22.647131649703518
           ],
           "target": [
             0,
@@ -341,8 +341,8 @@
           "fitDistance": 130.58643324428115,
           "position": [
             0,
-            35.03737218146689,
-            57.53300029584814
+            42.16404924986165,
+            68.12662395514532
           ],
           "target": [
             0,
@@ -456,7 +456,7 @@
           "homeCueTarget": "Earth",
           "raycastCount": "2",
           "hoverRaycastCount": "2",
-          "lastRaycastFrame": "507",
+          "lastRaycastFrame": "505",
           "hoverKey": "solar:Earth",
           "hoverKind": "solar",
           "hoverActionable": "true"
@@ -476,7 +476,7 @@
         "before": 2,
         "after": 3,
         "hoverAfter": 3,
-        "frame": 511
+        "frame": 509
       }
     },
     {
@@ -536,7 +536,7 @@
           "homeCueTarget": "Earth",
           "raycastCount": "4",
           "hoverRaycastCount": "4",
-          "lastRaycastFrame": "553",
+          "lastRaycastFrame": "551",
           "hoverKey": "solar:Earth",
           "hoverKind": "solar",
           "hoverActionable": "true"
@@ -872,11 +872,11 @@
       "pass": true,
       "details": {
         "rate": 0.25,
-        "elapsedSeconds": 1.2073999999985099,
-        "expectedDays": 0.30184999999962747,
-        "actualDays": 0.30175,
+        "elapsedSeconds": 1.207699999988079,
+        "expectedDays": 0.30192499999701977,
+        "actualDays": 0.30195,
         "toleranceDays": 0.08,
-        "readoutLagMs": 1922400,
+        "readoutLagMs": 0,
         "replacements": 0
       }
     },
@@ -885,11 +885,11 @@
       "pass": true,
       "details": {
         "rate": 1,
-        "elapsedSeconds": 1.213800000000745,
-        "expectedDays": 1.213800000000745,
-        "actualDays": 1.2131,
-        "toleranceDays": 0.3056560000000894,
-        "readoutLagMs": 6194880,
+        "elapsedSeconds": 1.2192000000029801,
+        "expectedDays": 1.2192000000029801,
+        "actualDays": 1.2202,
+        "toleranceDays": 0.3063040000003576,
+        "readoutLagMs": 3369600,
         "replacements": 0
       }
     },
@@ -898,11 +898,11 @@
       "pass": true,
       "details": {
         "rate": 7,
-        "elapsedSeconds": 1.216699999999255,
-        "expectedDays": 8.516899999994784,
-        "actualDays": 8.5127,
-        "toleranceDays": 2.142027999999374,
-        "readoutLagMs": 31449600,
+        "elapsedSeconds": 1.2030999999940395,
+        "expectedDays": 8.421699999958276,
+        "actualDays": 8.414,
+        "toleranceDays": 2.1306039999949933,
+        "readoutLagMs": 44815680,
         "replacements": 0
       }
     },
@@ -911,11 +911,11 @@
       "pass": true,
       "details": {
         "rate": 30,
-        "elapsedSeconds": 1.2143999999985098,
-        "expectedDays": 36.431999999955295,
-        "actualDays": 36.426,
-        "toleranceDays": 9.171839999994635,
-        "readoutLagMs": 92793600,
+        "elapsedSeconds": 1.2107999999970198,
+        "expectedDays": 36.3239999999106,
+        "actualDays": 36.243,
+        "toleranceDays": 9.15887999998927,
+        "readoutLagMs": 210470400,
         "replacements": 0
       }
     },
@@ -924,11 +924,11 @@
       "pass": true,
       "details": {
         "rate": 365,
-        "elapsedSeconds": 1.216,
-        "expectedDays": 443.84,
-        "actualDays": 443.84,
-        "toleranceDays": 111.6608,
-        "readoutLagMs": 0,
+        "elapsedSeconds": 1.2080999999940396,
+        "expectedDays": 440.95649999782444,
+        "actualDays": 441.285,
+        "toleranceDays": 111.31477999973893,
+        "readoutLagMs": 1223596800,
         "replacements": 0
       }
     },
@@ -936,53 +936,53 @@
       "name": "pause commits exactly one stable precise epoch and matching exact link",
       "pass": true,
       "details": {
-        "pausedEpoch": "2029-04-13T04:11:14.640Z",
+        "pausedEpoch": "2029-04-28T16:38:08.160Z",
         "historyBeforePlayback": 4,
         "historyAfterPause": 5,
         "playbackMeasurements": [
           {
             "rate": 0.25,
-            "elapsedSeconds": 1.2073999999985099,
-            "expectedDays": 0.30184999999962747,
-            "actualDays": 0.30175,
+            "elapsedSeconds": 1.207699999988079,
+            "expectedDays": 0.30192499999701977,
+            "actualDays": 0.30195,
             "toleranceDays": 0.08,
-            "readoutLagMs": 1922400,
+            "readoutLagMs": 0,
             "replacements": 0
           },
           {
             "rate": 1,
-            "elapsedSeconds": 1.213800000000745,
-            "expectedDays": 1.213800000000745,
-            "actualDays": 1.2131,
-            "toleranceDays": 0.3056560000000894,
-            "readoutLagMs": 6194880,
+            "elapsedSeconds": 1.2192000000029801,
+            "expectedDays": 1.2192000000029801,
+            "actualDays": 1.2202,
+            "toleranceDays": 0.3063040000003576,
+            "readoutLagMs": 3369600,
             "replacements": 0
           },
           {
             "rate": 7,
-            "elapsedSeconds": 1.216699999999255,
-            "expectedDays": 8.516899999994784,
-            "actualDays": 8.5127,
-            "toleranceDays": 2.142027999999374,
-            "readoutLagMs": 31449600,
+            "elapsedSeconds": 1.2030999999940395,
+            "expectedDays": 8.421699999958276,
+            "actualDays": 8.414,
+            "toleranceDays": 2.1306039999949933,
+            "readoutLagMs": 44815680,
             "replacements": 0
           },
           {
             "rate": 30,
-            "elapsedSeconds": 1.2143999999985098,
-            "expectedDays": 36.431999999955295,
-            "actualDays": 36.426,
-            "toleranceDays": 9.171839999994635,
-            "readoutLagMs": 92793600,
+            "elapsedSeconds": 1.2107999999970198,
+            "expectedDays": 36.3239999999106,
+            "actualDays": 36.243,
+            "toleranceDays": 9.15887999998927,
+            "readoutLagMs": 210470400,
             "replacements": 0
           },
           {
             "rate": 365,
-            "elapsedSeconds": 1.216,
-            "expectedDays": 443.84,
-            "actualDays": 443.84,
-            "toleranceDays": 111.6608,
-            "readoutLagMs": 0,
+            "elapsedSeconds": 1.2080999999940396,
+            "expectedDays": 440.95649999782444,
+            "actualDays": 441.285,
+            "toleranceDays": 111.31477999973893,
+            "readoutLagMs": 1223596800,
             "replacements": 0
           }
         ]
@@ -1008,17 +1008,17 @@
       "pass": true,
       "details": {
         "before": {
-          "x": -21.149608915310697,
-          "y": 79.86591505136337,
-          "z": 101.12724617922156,
+          "x": -21.14960891531043,
+          "y": 79.86591505136323,
+          "z": 101.12724617922171,
           "targetX": 0,
           "targetY": 0,
           "targetZ": 0
         },
         "after": {
-          "x": -21.14960891531144,
-          "y": 79.8659150513635,
-          "z": 101.1272461792213,
+          "x": -21.149608915311337,
+          "y": 79.86591505136344,
+          "z": 101.12724617922136,
           "targetX": 0,
           "targetY": 0,
           "targetZ": 0
@@ -1129,7 +1129,7 @@
         "nodes": 224,
         "leaves": 185,
         "visited": 224,
-        "updateMs": 0.3999999985098839,
+        "updateMs": 0.3999999910593033,
         "idCount": 373,
         "uniqueIds": 373,
         "camera": {
@@ -1187,7 +1187,7 @@
           "gaiaSpatialMaxDepth": "3",
           "gaiaSpatialVisitedNodes": "224",
           "gaiaSpatialCulledNodes": "10",
-          "gaiaSpatialUpdateMs": "0.3999999985098839",
+          "gaiaSpatialUpdateMs": "0.3999999910593033",
           "gaiaPatternSourceId": "114207651462714880",
           "gaiaPatternRaDeg": "41.068881780380366",
           "gaiaPatternDecDeg": "25.521751094351313",
@@ -1209,7 +1209,7 @@
           "ready": "true",
           "raycastCount": "1",
           "hoverRaycastCount": "1",
-          "lastRaycastFrame": "159",
+          "lastRaycastFrame": "155",
           "hoverKey": "gaia:1926461164913660160",
           "hoverKind": "gaia",
           "hoverActionable": "true",
@@ -1277,7 +1277,7 @@
           "gaiaSpatialMaxDepth": "3",
           "gaiaSpatialVisitedNodes": "224",
           "gaiaSpatialCulledNodes": "10",
-          "gaiaSpatialUpdateMs": "0.3999999985098839",
+          "gaiaSpatialUpdateMs": "0.3999999910593033",
           "gaiaPatternSourceId": "114207651462714880",
           "gaiaPatternRaDeg": "41.068881780380366",
           "gaiaPatternDecDeg": "25.521751094351313",
@@ -1299,7 +1299,7 @@
           "ready": "true",
           "raycastCount": "3",
           "hoverRaycastCount": "2",
-          "lastRaycastFrame": "219",
+          "lastRaycastFrame": "213",
           "hoverKey": "gaia:2395413147718069504",
           "hoverKind": "gaia",
           "hoverActionable": "true",
@@ -1358,7 +1358,7 @@
           "gaiaSpatialMaxDepth": "3",
           "gaiaSpatialVisitedNodes": "224",
           "gaiaSpatialCulledNodes": "10",
-          "gaiaSpatialUpdateMs": "0.3999999985098839",
+          "gaiaSpatialUpdateMs": "0.3999999910593033",
           "gaiaPatternSourceId": "114207651462714880",
           "gaiaPatternRaDeg": "41.068881780380366",
           "gaiaPatternDecDeg": "25.521751094351313",
@@ -1380,7 +1380,7 @@
           "ready": "true",
           "raycastCount": "4",
           "hoverRaycastCount": "3",
-          "lastRaycastFrame": "263",
+          "lastRaycastFrame": "259",
           "hoverKey": "host:TRAPPIST-1",
           "hoverKind": "host",
           "hoverActionable": "true"
@@ -1418,7 +1418,7 @@
         "nodes": 224,
         "leaves": 185,
         "visited": 224,
-        "updateMs": 0.8000000007450581,
+        "updateMs": 0.8999999910593033,
         "idCount": 384,
         "uniqueIds": 384,
         "camera": {
@@ -1443,7 +1443,7 @@
         "nodes": 224,
         "leaves": 185,
         "visited": 224,
-        "updateMs": 0.8000000007450581,
+        "updateMs": 0.7000000029802322,
         "idCount": 373,
         "uniqueIds": 373,
         "camera": {
@@ -1631,7 +1631,7 @@
       "pass": true,
       "details": {
         "sawGathering": true,
-        "peakScore": 0.855,
+        "peakScore": 0.781,
         "arrived": true
       }
     },
@@ -1953,7 +1953,7 @@
       "details": []
     },
     {
-      "name": "desktop: authored story joins—not replaces—the three catalogue journeys",
+      "name": "desktop: two authored stories join—not replace—the three catalogue journeys",
       "pass": true,
       "details": null
     },
@@ -2084,6 +2084,161 @@
       "details": null
     },
     {
+      "name": "desktop: Earth offers the authored You Are Here route",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: opening is the exact Earth moment on the persistent scene",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop You Are Here Earth: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 960,
+        "scrollHeight": 960
+      }
+    },
+    {
+      "name": "desktop: moment two retains the selected-epoch Solar instrument and eight real bodies",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: Solar epoch remains exact inside the authored moment",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop You Are Here Solar: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 960,
+        "scrollHeight": 960
+      }
+    },
+    {
+      "name": "desktop: moment three enters the real Sun-observer neighbourhood on the same canvas",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: Gaia selected time and Galactic frame remain exact within the story",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop You Are Here neighbourhood: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 960,
+        "scrollHeight": 960
+      }
+    },
+    {
+      "name": "desktop: moment four arrives at the real seven-world TRAPPIST-1 system",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop You Are Here system: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 960,
+        "scrollHeight": 960
+      }
+    },
+    {
+      "name": "desktop: final moment preserves archive direction and schematic—not observed—truth",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop You Are Here look-back: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 960,
+        "scrollHeight": 960
+      }
+    },
+    {
+      "name": "desktop: look-back Share is the exact canonical story URL",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: You Are Here Share contains reverse keyboard focus",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: copied You Are Here link exactly restores look-back home",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop You Are Here Share: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 960,
+        "scrollHeight": 960
+      }
+    },
+    {
+      "name": "desktop: Escape restores the You Are Here Share trigger",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: exact reopen restores the canonical TRAPPIST-1 look-back",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: Previous returns to the same real system without replacing the canvas",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: Leave story retains ordinary look-back and its route to the portrait",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: final action returns home and clears the remote story destination",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: exact Solar story reopen restores the selected UTC epoch",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: ordinary sibling navigation exits the story without a contradictory canonical planet",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: misplaced story state fails closed to ordinary Earth",
+      "pass": true,
+      "details": null
+    },
+    {
       "name": "search selects the real planetary system",
       "pass": true,
       "details": null
@@ -2091,7 +2246,7 @@
     {
       "name": "system URL is shareable",
       "pass": true,
-      "details": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=system&from=atlas&q=TRAPPIST-1+e"
+      "details": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=system&from=atlas&q=TRAPPIST-1+e"
     },
     {
       "name": "all seven TRAPPIST-1 worlds have DOM alternatives",
@@ -2284,7 +2439,7 @@
           "homeCueTarget": "Sun",
           "raycastCount": "1",
           "hoverRaycastCount": "1",
-          "lastRaycastFrame": "381",
+          "lastRaycastFrame": "541",
           "hoverKey": "planet:TRAPPIST-1 e",
           "hoverKind": "planet",
           "hoverActionable": "true"
@@ -2367,9 +2522,9 @@
           "fitRadius": 5.10025169650367,
           "fitDistance": 21.155975758253582,
           "position": [
-            -3.1169493617738278,
-            15.002729060317519,
-            17.454340161017523
+            -3.116949182805121,
+            15.002728886992408,
+            17.454340341957447
           ],
           "target": [
             0,
@@ -2398,9 +2553,9 @@
           "fitRadius": 5.10025169650367,
           "fitDistance": 21.155975758253582,
           "position": [
-            -3.1169493617738278,
-            15.002729060317519,
-            17.454340161017523
+            -3.116949182805121,
+            15.002728886992408,
+            17.454340341957447
           ],
           "target": [
             0,
@@ -2423,9 +2578,9 @@
           "fitRadius": 5.10025169650367,
           "fitDistance": 21.155975758253582,
           "position": [
-            -3.1169496145381967,
-            15.002729305111187,
-            17.45433990546922
+            -3.1169496081632904,
+            15.00272929893728,
+            17.454339911914424
           ],
           "target": [
             0,
@@ -2480,7 +2635,7 @@
     {
       "name": "direct camera manipulation remains on the world canvas and updates URL state",
       "pass": true,
-      "details": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.145"
+      "details": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.164&el=0.145"
     },
     {
       "name": "deep link reopens the same world and camera",
@@ -2511,15 +2666,15 @@
       "name": "portrait: copy exact link preserves world, camera, and template",
       "pass": true,
       "details": {
-        "clipboard": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.145&share=portrait",
-        "current": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.145&share=portrait"
+        "clipboard": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.164&el=0.145&share=portrait",
+        "current": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.164&el=0.145&share=portrait"
       }
     },
     {
       "name": "portrait: actual high-resolution PNG download has correct dimensions and content",
       "pass": true,
       "details": {
-        "bytes": 2749275,
+        "bytes": 2749220,
         "filename": "trappist-1-e-portrait.png",
         "width": 1800,
         "height": 2250
@@ -2529,15 +2684,15 @@
       "name": "field-note: copy exact link preserves world, camera, and template",
       "pass": true,
       "details": {
-        "clipboard": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.145&share=field-note",
-        "current": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.145&share=field-note"
+        "clipboard": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.164&el=0.145&share=field-note",
+        "current": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.164&el=0.145&share=field-note"
       }
     },
     {
       "name": "field-note: actual high-resolution PNG download has correct dimensions and content",
       "pass": true,
       "details": {
-        "bytes": 1124755,
+        "bytes": 1124303,
         "filename": "trappist-1-e-field-note.png",
         "width": 2400,
         "height": 1800
@@ -2547,15 +2702,15 @@
       "name": "orbital-study: copy exact link preserves world, camera, and template",
       "pass": true,
       "details": {
-        "clipboard": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.145&share=orbital-study",
-        "current": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.145&share=orbital-study"
+        "clipboard": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.164&el=0.145&share=orbital-study",
+        "current": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.164&el=0.145&share=orbital-study"
       }
     },
     {
       "name": "orbital-study: actual high-resolution PNG download has correct dimensions and content",
       "pass": true,
       "details": {
-        "bytes": 546050,
+        "bytes": 545520,
         "filename": "trappist-1-e-orbital-study.png",
         "width": 2200,
         "height": 2200
@@ -2565,8 +2720,8 @@
       "name": "Share closes with Escape back to the same world and camera",
       "pass": true,
       "details": {
-        "before": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.145",
-        "after": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.145"
+        "before": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.164&el=0.145",
+        "after": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.164&el=0.145"
       }
     },
     {
@@ -2587,7 +2742,7 @@
     {
       "name": "migrated exact link removes all legacy Studio parameters",
       "pass": true,
-      "details": "http://127.0.0.1:7105/?planet=TRAPPIST-1+e&view=planet&az=0.000&el=0.080&share=portrait"
+      "details": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=planet&az=0.000&el=0.080&share=portrait"
     },
     {
       "name": "system view contains a seven-world orbital fingerprint",
@@ -3134,16 +3289,16 @@
         "fov": 54,
         "frame": {
           "left": 16,
-          "top": 478,
+          "top": 526,
           "right": 359,
           "bottom": 691.609375
         },
         "fitRadius": 2.2,
-        "fitDistance": 20.136603321480507,
+        "fitDistance": 25.911057803887022,
         "position": [
           0,
-          1.206027300403449,
-          20.100455006724136
+          1.5518726070590352,
+          25.864543450983906
         ],
         "target": [
           0,
@@ -3153,10 +3308,10 @@
         "transitioning": "false",
         "centerHit": "CANVAS",
         "globe": {
-          "left": 105.97544514828603,
-          "right": 269.02455485171396,
-          "top": 503.1336501342678,
-          "bottom": 666.5429739030559
+          "left": 124.30440082949953,
+          "right": 250.69559917050046,
+          "top": 545.4214610992626,
+          "bottom": 672.1603244452754
         }
       }
     },
@@ -3166,13 +3321,13 @@
       "details": {
         "before": [
           0,
-          1.206027300403449,
-          20.100455006724136
+          1.5518726070590352,
+          25.864543450983906
         ],
         "after": [
           0,
-          0.7224077498344988,
-          12.040129163908308
+          0.929568342043572,
+          15.49280570072619
         ]
       }
     },
@@ -3185,16 +3340,16 @@
         "fov": 54,
         "frame": {
           "left": 16,
-          "top": 478,
+          "top": 526,
           "right": 359,
           "bottom": 691.609375
         },
         "fitRadius": 2.2,
-        "fitDistance": 20.136603321480507,
+        "fitDistance": 25.911057803887022,
         "position": [
           0,
-          1.206027300403449,
-          20.100455006724136
+          1.5518726070590352,
+          25.864543450983906
         ],
         "target": [
           0,
@@ -3554,7 +3709,7 @@
           "homeCueTarget": "Earth",
           "raycastCount": "1",
           "hoverRaycastCount": "1",
-          "lastRaycastFrame": "593",
+          "lastRaycastFrame": "592",
           "hoverKey": "solar:Earth",
           "hoverKind": "solar",
           "hoverActionable": "true"
@@ -4276,7 +4431,7 @@
       "details": []
     },
     {
-      "name": "mobile: authored story joins—not replaces—the three catalogue journeys",
+      "name": "mobile: two authored stories join—not replace—the three catalogue journeys",
       "pass": true,
       "details": null
     },
@@ -4465,6 +4620,757 @@
     },
     {
       "name": "mobile: place navigation leaves the story and reaches the real seven-world system",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: Earth offers the authored You Are Here route",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: opening is the exact Earth moment on the persistent scene",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile You Are Here Earth: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 375,
+        "scrollWidth": 375,
+        "height": 812,
+        "scrollHeight": 812
+      }
+    },
+    {
+      "name": "mobile: earth story controls are 44px and clear the scientific instruments",
+      "pass": true,
+      "details": {
+        "controls": [
+          {
+            "label": "Moment 1: Earth",
+            "top": 286.90625,
+            "bottom": 330.90625,
+            "left": 22,
+            "right": 88.1875,
+            "width": 66.1875,
+            "height": 44
+          },
+          {
+            "label": "Moment 2: Solar System",
+            "top": 286.90625,
+            "bottom": 330.90625,
+            "left": 88.1875,
+            "right": 154.390625,
+            "width": 66.203125,
+            "height": 44
+          },
+          {
+            "label": "Moment 3: Nearby suns",
+            "top": 286.90625,
+            "bottom": 330.90625,
+            "left": 154.390625,
+            "right": 220.59375,
+            "width": 66.203125,
+            "height": 44
+          },
+          {
+            "label": "Moment 4: TRAPPIST-1",
+            "top": 286.90625,
+            "bottom": 330.90625,
+            "left": 220.59375,
+            "right": 286.796875,
+            "width": 66.203125,
+            "height": 44
+          },
+          {
+            "label": "Moment 5: Looking home",
+            "top": 286.90625,
+            "bottom": 330.90625,
+            "left": 286.796875,
+            "right": 352.984375,
+            "width": 66.1875,
+            "height": 44
+          },
+          {
+            "label": "See our Solar System",
+            "top": 335.90625,
+            "bottom": 379.90625,
+            "left": 22,
+            "right": 184.5,
+            "width": 162.5,
+            "height": 44
+          },
+          {
+            "label": "Share this moment",
+            "top": 335.90625,
+            "bottom": 379.90625,
+            "left": 190.5,
+            "right": 353,
+            "width": 162.5,
+            "height": 44
+          }
+        ],
+        "storyControls": {
+          "top": 285.90625,
+          "bottom": 379.90625,
+          "left": 22,
+          "right": 353,
+          "width": 331,
+          "height": 94
+        },
+        "narrative": {
+          "top": 82,
+          "bottom": 379.90625,
+          "left": 22,
+          "right": 353,
+          "width": 331,
+          "height": 297.90625
+        },
+        "time": null,
+        "sibling": null,
+        "actions": null,
+        "disclosure": null,
+        "credit": {
+          "top": 703.609375,
+          "bottom": 718,
+          "left": 22,
+          "right": 353,
+          "width": 331,
+          "height": 14.390625
+        },
+        "home": null,
+        "fingerprint": null,
+        "fingerprintVisible": false,
+        "safeFrameHeight": 299.609375,
+        "width": 375
+      }
+    },
+    {
+      "name": "mobile: moment two retains the selected-epoch Solar instrument and eight real bodies",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: Solar epoch remains exact inside the authored moment",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile You Are Here Solar: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 375,
+        "scrollWidth": 375,
+        "height": 812,
+        "scrollHeight": 812
+      }
+    },
+    {
+      "name": "mobile: solar story controls are 44px and clear the scientific instruments",
+      "pass": true,
+      "details": {
+        "controls": [
+          {
+            "label": "Moment 1: Earth",
+            "top": 201.6875,
+            "bottom": 245.6875,
+            "left": 22,
+            "right": 88.1875,
+            "width": 66.1875,
+            "height": 44
+          },
+          {
+            "label": "Moment 2: Solar System",
+            "top": 201.6875,
+            "bottom": 245.6875,
+            "left": 88.1875,
+            "right": 154.390625,
+            "width": 66.203125,
+            "height": 44
+          },
+          {
+            "label": "Moment 3: Nearby suns",
+            "top": 201.6875,
+            "bottom": 245.6875,
+            "left": 154.390625,
+            "right": 220.59375,
+            "width": 66.203125,
+            "height": 44
+          },
+          {
+            "label": "Moment 4: TRAPPIST-1",
+            "top": 201.6875,
+            "bottom": 245.6875,
+            "left": 220.59375,
+            "right": 286.796875,
+            "width": 66.203125,
+            "height": 44
+          },
+          {
+            "label": "Moment 5: Looking home",
+            "top": 201.6875,
+            "bottom": 245.6875,
+            "left": 286.796875,
+            "right": 352.984375,
+            "width": 66.1875,
+            "height": 44
+          },
+          {
+            "label": "Previous moment",
+            "top": 296.6875,
+            "bottom": 340.6875,
+            "left": 22,
+            "right": 184.5,
+            "width": 162.5,
+            "height": 44
+          },
+          {
+            "label": "Travel to nearby suns",
+            "top": 248.6875,
+            "bottom": 292.6875,
+            "left": 22,
+            "right": 353,
+            "width": 331,
+            "height": 44
+          },
+          {
+            "label": "Share this moment",
+            "top": 296.6875,
+            "bottom": 340.6875,
+            "left": 190.5,
+            "right": 353,
+            "width": 162.5,
+            "height": 44
+          }
+        ],
+        "storyControls": {
+          "top": 200.6875,
+          "bottom": 340.6875,
+          "left": 22,
+          "right": 353,
+          "width": 331,
+          "height": 140
+        },
+        "narrative": {
+          "top": 82,
+          "bottom": 340.6875,
+          "left": 22,
+          "right": 353,
+          "width": 331,
+          "height": 258.6875
+        },
+        "time": {
+          "top": 476.203125,
+          "bottom": 648,
+          "left": 16,
+          "right": 359,
+          "width": 343,
+          "height": 171.796875
+        },
+        "sibling": null,
+        "actions": null,
+        "disclosure": {
+          "top": 724.40625,
+          "bottom": 750,
+          "left": 22,
+          "right": 353,
+          "width": 331,
+          "height": 25.59375
+        },
+        "credit": null,
+        "home": null,
+        "fingerprint": null,
+        "fingerprintVisible": false,
+        "safeFrameHeight": 111.203125,
+        "width": 375
+      }
+    },
+    {
+      "name": "mobile: moment three enters the real Sun-observer neighbourhood on the same canvas",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: Gaia selected time and Galactic frame remain exact within the story",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile You Are Here neighbourhood: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 375,
+        "scrollWidth": 375,
+        "height": 812,
+        "scrollHeight": 812
+      }
+    },
+    {
+      "name": "mobile: neighbourhood story controls are 44px and clear the scientific instruments",
+      "pass": true,
+      "details": {
+        "controls": [
+          {
+            "label": "Moment 1: Earth",
+            "top": 309.90625,
+            "bottom": 353.90625,
+            "left": 22,
+            "right": 88.1875,
+            "width": 66.1875,
+            "height": 44
+          },
+          {
+            "label": "Moment 2: Solar System",
+            "top": 309.90625,
+            "bottom": 353.90625,
+            "left": 88.1875,
+            "right": 154.390625,
+            "width": 66.203125,
+            "height": 44
+          },
+          {
+            "label": "Moment 3: Nearby suns",
+            "top": 309.90625,
+            "bottom": 353.90625,
+            "left": 154.390625,
+            "right": 220.59375,
+            "width": 66.203125,
+            "height": 44
+          },
+          {
+            "label": "Moment 4: TRAPPIST-1",
+            "top": 309.90625,
+            "bottom": 353.90625,
+            "left": 220.59375,
+            "right": 286.796875,
+            "width": 66.203125,
+            "height": 44
+          },
+          {
+            "label": "Moment 5: Looking home",
+            "top": 309.90625,
+            "bottom": 353.90625,
+            "left": 286.796875,
+            "right": 352.984375,
+            "width": 66.1875,
+            "height": 44
+          },
+          {
+            "label": "Previous moment",
+            "top": 404.90625,
+            "bottom": 448.90625,
+            "left": 22,
+            "right": 184.5,
+            "width": 162.5,
+            "height": 44
+          },
+          {
+            "label": "Approach TRAPPIST-1",
+            "top": 357.5476379394531,
+            "bottom": 401.54766845703125,
+            "left": 22,
+            "right": 353,
+            "width": 331,
+            "height": 44.000030517578125
+          },
+          {
+            "label": "Share this moment",
+            "top": 404.90625,
+            "bottom": 448.90625,
+            "left": 190.5,
+            "right": 353,
+            "width": 162.5,
+            "height": 44
+          }
+        ],
+        "storyControls": {
+          "top": 308.90625,
+          "bottom": 448.90625,
+          "left": 22,
+          "right": 353,
+          "width": 331,
+          "height": 140
+        },
+        "narrative": {
+          "top": 82,
+          "bottom": 494.90625,
+          "left": 22,
+          "right": 353,
+          "width": 331,
+          "height": 412.90625
+        },
+        "time": {
+          "top": 514.734375,
+          "bottom": 700,
+          "left": 16,
+          "right": 359,
+          "width": 343,
+          "height": 185.265625
+        },
+        "sibling": null,
+        "actions": null,
+        "disclosure": {
+          "top": 711.609375,
+          "bottom": 750,
+          "left": 22,
+          "right": 353,
+          "width": 331,
+          "height": 38.390625
+        },
+        "credit": null,
+        "home": null,
+        "fingerprint": null,
+        "fingerprintVisible": false,
+        "safeFrameHeight": null,
+        "width": 375
+      }
+    },
+    {
+      "name": "mobile: moment four arrives at the real seven-world TRAPPIST-1 system",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile You Are Here system: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 375,
+        "scrollWidth": 375,
+        "height": 812,
+        "scrollHeight": 812
+      }
+    },
+    {
+      "name": "mobile: system story controls are 44px and clear the scientific instruments",
+      "pass": true,
+      "details": {
+        "controls": [
+          {
+            "label": "Moment 1: Earth",
+            "top": 611.21875,
+            "bottom": 655.21875,
+            "left": 20,
+            "right": 87,
+            "width": 67,
+            "height": 44
+          },
+          {
+            "label": "Moment 2: Solar System",
+            "top": 611.21875,
+            "bottom": 655.21875,
+            "left": 87,
+            "right": 154,
+            "width": 67,
+            "height": 44
+          },
+          {
+            "label": "Moment 3: Nearby suns",
+            "top": 611.21875,
+            "bottom": 655.21875,
+            "left": 154,
+            "right": 221,
+            "width": 67,
+            "height": 44
+          },
+          {
+            "label": "Moment 4: TRAPPIST-1",
+            "top": 611.21875,
+            "bottom": 655.21875,
+            "left": 221,
+            "right": 288,
+            "width": 67,
+            "height": 44
+          },
+          {
+            "label": "Moment 5: Looking home",
+            "top": 611.21875,
+            "bottom": 655.21875,
+            "left": 288,
+            "right": 355,
+            "width": 67,
+            "height": 44
+          },
+          {
+            "label": "Previous moment",
+            "top": 715.21875,
+            "bottom": 759.21875,
+            "left": 20,
+            "right": 181.5,
+            "width": 161.5,
+            "height": 44
+          },
+          {
+            "label": "Look back toward home",
+            "top": 666.21875,
+            "bottom": 712.21875,
+            "left": 20,
+            "right": 355,
+            "width": 335,
+            "height": 46
+          },
+          {
+            "label": "Share this moment",
+            "top": 715.21875,
+            "bottom": 759.21875,
+            "left": 193.5,
+            "right": 355,
+            "width": 161.5,
+            "height": 44
+          }
+        ],
+        "storyControls": {
+          "top": 610.21875,
+          "bottom": 759.21875,
+          "left": 20,
+          "right": 355,
+          "width": 335,
+          "height": 149
+        },
+        "narrative": {
+          "top": 96,
+          "bottom": 408.28125,
+          "left": 22,
+          "right": 353,
+          "width": 331,
+          "height": 312.28125
+        },
+        "time": null,
+        "sibling": {
+          "top": 552,
+          "bottom": 596,
+          "left": 16,
+          "right": 359,
+          "width": 343,
+          "height": 44
+        },
+        "actions": {
+          "top": 610.21875,
+          "bottom": 792,
+          "left": 20,
+          "right": 355,
+          "width": 335,
+          "height": 181.78125
+        },
+        "disclosure": null,
+        "credit": null,
+        "home": null,
+        "fingerprint": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0,
+          "width": 0,
+          "height": 0
+        },
+        "fingerprintVisible": false,
+        "safeFrameHeight": 120,
+        "width": 375
+      }
+    },
+    {
+      "name": "mobile: final moment preserves archive direction and schematic—not observed—truth",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile You Are Here look-back: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 375,
+        "scrollWidth": 375,
+        "height": 812,
+        "scrollHeight": 812
+      }
+    },
+    {
+      "name": "mobile: lookback story controls are 44px and clear the scientific instruments",
+      "pass": true,
+      "details": {
+        "controls": [
+          {
+            "label": "Moment 1: Earth",
+            "top": 589,
+            "bottom": 633,
+            "left": 22,
+            "right": 88.1875,
+            "width": 66.1875,
+            "height": 44
+          },
+          {
+            "label": "Moment 2: Solar System",
+            "top": 589,
+            "bottom": 633,
+            "left": 88.1875,
+            "right": 154.390625,
+            "width": 66.203125,
+            "height": 44
+          },
+          {
+            "label": "Moment 3: Nearby suns",
+            "top": 589,
+            "bottom": 633,
+            "left": 154.390625,
+            "right": 220.59375,
+            "width": 66.203125,
+            "height": 44
+          },
+          {
+            "label": "Moment 4: TRAPPIST-1",
+            "top": 589,
+            "bottom": 633,
+            "left": 220.59375,
+            "right": 286.796875,
+            "width": 66.203125,
+            "height": 44
+          },
+          {
+            "label": "Moment 5: Looking home",
+            "top": 589,
+            "bottom": 633,
+            "left": 286.796875,
+            "right": 352.984375,
+            "width": 66.1875,
+            "height": 44
+          },
+          {
+            "label": "Previous moment",
+            "top": 684,
+            "bottom": 728,
+            "left": 22,
+            "right": 184.5,
+            "width": 162.5,
+            "height": 44
+          },
+          {
+            "label": "Return to Earth",
+            "top": 638,
+            "bottom": 682,
+            "left": 22,
+            "right": 353,
+            "width": 331,
+            "height": 44
+          },
+          {
+            "label": "Share this moment",
+            "top": 684,
+            "bottom": 728,
+            "left": 190.5,
+            "right": 353,
+            "width": 162.5,
+            "height": 44
+          }
+        ],
+        "storyControls": {
+          "top": 588,
+          "bottom": 728,
+          "left": 22,
+          "right": 353,
+          "width": 331,
+          "height": 140
+        },
+        "narrative": {
+          "top": 82,
+          "bottom": 311.90625,
+          "left": 22,
+          "right": 353,
+          "width": 331,
+          "height": 229.90625
+        },
+        "time": null,
+        "sibling": null,
+        "actions": null,
+        "disclosure": {
+          "top": 737.203125,
+          "bottom": 750,
+          "left": 22,
+          "right": 353,
+          "width": 331,
+          "height": 12.796875
+        },
+        "credit": null,
+        "home": {
+          "top": 431,
+          "bottom": 468,
+          "left": 123.6875,
+          "right": 251.3125,
+          "width": 127.625,
+          "height": 37
+        },
+        "fingerprint": null,
+        "fingerprintVisible": false,
+        "safeFrameHeight": null,
+        "width": 375
+      }
+    },
+    {
+      "name": "mobile: look-back Share is the exact canonical story URL",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: You Are Here Share contains reverse keyboard focus",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: mobile story Share keeps exact link and copy action tappable",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: blocked clipboard selects the You Are Here link for manual recovery",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile You Are Here Share: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 375,
+        "scrollWidth": 375,
+        "height": 812,
+        "scrollHeight": 812
+      }
+    },
+    {
+      "name": "mobile: Escape restores the You Are Here Share trigger",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: exact reopen restores the canonical TRAPPIST-1 look-back",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: Previous returns to the same real system without replacing the canvas",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: Leave story retains ordinary look-back and its route to the portrait",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: final action returns home and clears the remote story destination",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: exact Solar story reopen restores the selected UTC epoch",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: ordinary sibling navigation exits the story without a contradictory canonical planet",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: misplaced story state fails closed to ordinary Earth",
       "pass": true,
       "details": null
     },
@@ -5116,7 +6022,7 @@
           "homeCueTarget": "Earth",
           "raycastCount": "1",
           "hoverRaycastCount": "1",
-          "lastRaycastFrame": "540",
+          "lastRaycastFrame": "499",
           "hoverKey": "solar:Earth",
           "hoverKind": "solar",
           "hoverActionable": "true"
@@ -5189,12 +6095,12 @@
           "fitRadius": 26.26612725048145,
           "fitDistance": 179.94549306583892,
           "position": [
-            2.751391508641852,
+            2.7513915086418526,
             4.837054963249523,
             -0.8050009005402261
           ],
           "target": [
-            3.4850020814036835,
+            3.485002081403684,
             -0.0009393414422643395,
             -7.2638624299998344
           ],
@@ -5498,7 +6404,7 @@
       "details": []
     },
     {
-      "name": "reduced-motion: authored story joins—not replaces—the three catalogue journeys",
+      "name": "reduced-motion: two authored stories join—not replace—the three catalogue journeys",
       "pass": true,
       "details": null
     },
@@ -5629,6 +6535,161 @@
       "details": null
     },
     {
+      "name": "reduced-motion: Earth offers the authored You Are Here route",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: opening is the exact Earth moment on the persistent scene",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion You Are Here Earth: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1280,
+        "scrollWidth": 1280,
+        "height": 800,
+        "scrollHeight": 800
+      }
+    },
+    {
+      "name": "reduced-motion: moment two retains the selected-epoch Solar instrument and eight real bodies",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: Solar epoch remains exact inside the authored moment",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: Solar story has explicit steps without timed playback",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion You Are Here Solar: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1280,
+        "scrollWidth": 1280,
+        "height": 800,
+        "scrollHeight": 800
+      }
+    },
+    {
+      "name": "reduced-motion: moment three enters the real Sun-observer neighbourhood on the same canvas",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: Gaia selected time and Galactic frame remain exact within the story",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion You Are Here neighbourhood: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1280,
+        "scrollWidth": 1280,
+        "height": 800,
+        "scrollHeight": 800
+      }
+    },
+    {
+      "name": "reduced-motion: moment four arrives at the real seven-world TRAPPIST-1 system",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion You Are Here system: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1280,
+        "scrollWidth": 1280,
+        "height": 800,
+        "scrollHeight": 800
+      }
+    },
+    {
+      "name": "reduced-motion: final moment preserves archive direction and schematic—not observed—truth",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion You Are Here look-back: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1280,
+        "scrollWidth": 1280,
+        "height": 800,
+        "scrollHeight": 800
+      }
+    },
+    {
+      "name": "reduced-motion: look-back Share is the exact canonical story URL",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: You Are Here Share contains reverse keyboard focus",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion You Are Here Share: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1280,
+        "scrollWidth": 1280,
+        "height": 800,
+        "scrollHeight": 800
+      }
+    },
+    {
+      "name": "reduced-motion: Escape restores the You Are Here Share trigger",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: exact reopen restores the canonical TRAPPIST-1 look-back",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: Previous returns to the same real system without replacing the canvas",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: Leave story retains ordinary look-back and its route to the portrait",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: final action returns home and clears the remote story destination",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: exact Solar story reopen restores the selected UTC epoch",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: ordinary sibling navigation exits the story without a contradictory canonical planet",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: misplaced story state fails closed to ordinary Earth",
+      "pass": true,
+      "details": null
+    },
+    {
       "name": "reduced-motion circumbinary system: no page overflow",
       "pass": true,
       "details": {
@@ -5662,7 +6723,7 @@
       "name": "reduced-motion exports a full-resolution Field Note PNG",
       "pass": true,
       "details": {
-        "bytes": 1176937
+        "bytes": 1177373
       }
     },
     {
@@ -6043,7 +7104,7 @@
       "name": "no-WebGL static renderer exports a high-resolution Orbital Study PNG",
       "pass": true,
       "details": {
-        "bytes": 543150
+        "bytes": 542760
       }
     },
     {
@@ -6170,7 +7231,7 @@
       "details": []
     },
     {
-      "name": "no-WebGL: authored story joins—not replaces—the three catalogue journeys",
+      "name": "no-WebGL: two authored stories join—not replace—the three catalogue journeys",
       "pass": true,
       "details": null
     },
@@ -6296,6 +7357,161 @@
       "details": null
     },
     {
+      "name": "no-WebGL: Earth offers the authored You Are Here route",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: opening is the exact Earth moment on the persistent scene",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL You Are Here Earth: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1280,
+        "scrollWidth": 1280,
+        "height": 800,
+        "scrollHeight": 800
+      }
+    },
+    {
+      "name": "no-WebGL: moment two retains the selected-epoch Solar instrument and eight real bodies",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: Solar epoch remains exact inside the authored moment",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: Solar story has explicit steps without timed playback",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL You Are Here Solar: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1280,
+        "scrollWidth": 1280,
+        "height": 800,
+        "scrollHeight": 800
+      }
+    },
+    {
+      "name": "no-WebGL: moment three enters the real Sun-observer neighbourhood on the same canvas",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: Gaia selected time and Galactic frame remain exact within the story",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL You Are Here neighbourhood: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1280,
+        "scrollWidth": 1280,
+        "height": 800,
+        "scrollHeight": 800
+      }
+    },
+    {
+      "name": "no-WebGL: moment four arrives at the real seven-world TRAPPIST-1 system",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL You Are Here system: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1280,
+        "scrollWidth": 1280,
+        "height": 800,
+        "scrollHeight": 800
+      }
+    },
+    {
+      "name": "no-WebGL: final moment preserves archive direction and schematic—not observed—truth",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL You Are Here look-back: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1280,
+        "scrollWidth": 1280,
+        "height": 800,
+        "scrollHeight": 800
+      }
+    },
+    {
+      "name": "no-WebGL: look-back Share is the exact canonical story URL",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: You Are Here Share contains reverse keyboard focus",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL You Are Here Share: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1280,
+        "scrollWidth": 1280,
+        "height": 800,
+        "scrollHeight": 800
+      }
+    },
+    {
+      "name": "no-WebGL: Escape restores the You Are Here Share trigger",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: exact reopen restores the canonical TRAPPIST-1 look-back",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: Previous returns to the same real system without replacing the canvas",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: Leave story retains ordinary look-back and its route to the portrait",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: final action returns home and clears the remote story destination",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: exact Solar story reopen restores the selected UTC epoch",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: ordinary sibling navigation exits the story without a contradictory canonical planet",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: misplaced story state fails closed to ordinary Earth",
+      "pass": true,
+      "details": null
+    },
+    {
       "name": "catalogue failure shows an explicit error state",
       "pass": true,
       "details": null
@@ -6334,7 +7550,7 @@
       "ready": true,
       "view": "earth",
       "planet": null,
-      "fps": 49,
+      "fps": 44,
       "drawCalls": 2,
       "triangles": 20896,
       "systems": 4865,
@@ -6346,21 +7562,21 @@
       "gaiaObserver": "sun",
       "camera": {
         "x": 0,
-        "y": 0.7139518996260642,
-        "z": 10.95358865633993,
+        "y": 0.7016532197744905,
+        "z": 11.090247673188713,
         "targetX": 0,
         "targetY": 0,
         "targetZ": 0
       },
       "transitioning": true,
       "resources": 12,
-      "transferBytes": 2359596
+      "transferBytes": 2361611
     },
     "iss": {
       "ready": true,
       "view": "earth",
       "planet": null,
-      "fps": 42,
+      "fps": 40,
       "drawCalls": 5,
       "triangles": 22056,
       "systems": 4865,
@@ -6384,7 +7600,7 @@
       "ready": true,
       "view": "earth",
       "planet": null,
-      "fps": 45,
+      "fps": 44,
       "drawCalls": 5,
       "triangles": 22728,
       "systems": 4865,
@@ -6410,13 +7626,13 @@
       "before": 2,
       "after": 3,
       "hoverAfter": 3,
-      "frame": 511
+      "frame": 509
     },
     "solar": {
       "ready": true,
       "view": "solar",
       "planet": null,
-      "fps": 56,
+      "fps": 55,
       "drawCalls": 19,
       "triangles": 14754,
       "systems": 4865,
@@ -6427,21 +7643,21 @@
       "gaiaYearOffset": 0,
       "gaiaObserver": "sun",
       "camera": {
-        "x": -21.14960891531144,
-        "y": 79.8659150513635,
-        "z": 101.1272461792213,
+        "x": -21.149608915311337,
+        "y": 79.86591505136344,
+        "z": 101.12724617922136,
         "targetX": 0,
         "targetY": 0,
         "targetZ": 0
       },
       "transitioning": false
     },
-    "milkyWayMethodOpenMs": 104,
+    "milkyWayMethodOpenMs": 170,
     "neighbourhood": {
       "ready": true,
       "view": "neighbourhood",
       "planet": null,
-      "fps": 60,
+      "fps": 59,
       "drawCalls": 5,
       "triangles": 2,
       "systems": 4865,
@@ -6467,14 +7683,14 @@
         "full": 213,
         "reduced": 160,
         "nodes": 224,
-        "updateMs": 0.5
+        "updateMs": 0.30000001192092896
       }
     },
     "neighbourhoodBarnard": {
       "ready": true,
       "view": "neighbourhood",
       "planet": null,
-      "fps": 60,
+      "fps": 59,
       "drawCalls": 5,
       "triangles": 4,
       "systems": 4865,
@@ -6500,7 +7716,7 @@
         "full": 226,
         "reduced": 150,
         "nodes": 226,
-        "updateMs": 0.30000000074505806
+        "updateMs": 0.4000000059604645
       }
     },
     "lookback": {
@@ -6542,9 +7758,9 @@
       "gaiaYearOffset": 0,
       "gaiaObserver": "sun",
       "camera": {
-        "x": -0.1891786890593257,
-        "y": 0.4500000000000046,
-        "z": 7.797705523011696,
+        "x": -0.18756824226473812,
+        "y": 0.4500000000000045,
+        "z": 7.797744427364556,
         "targetX": 0,
         "targetY": 0,
         "targetZ": 0
@@ -6554,7 +7770,7 @@
       "transferBytes": 4200
     },
     "discoveryFootprints": {
-      "openWallMs": 125,
+      "openWallMs": 131,
       "allRows": 6473,
       "maxCoordinateError": 2.2737367544323206e-13
     },
@@ -6610,7 +7826,7 @@
       "ready": true,
       "view": "system",
       "planet": "Kepler-16 b",
-      "fps": 48,
+      "fps": 47,
       "drawCalls": 8,
       "triangles": 5748,
       "systems": 4865,
@@ -6710,6 +7926,12 @@
     "desktop-static-story-sun.png",
     "desktop-static-system-circumbinary.png",
     "desktop-static-system-home-unknown.png",
+    "desktop-static-you-are-here-earth.png",
+    "desktop-static-you-are-here-lookback.png",
+    "desktop-static-you-are-here-neighbourhood.png",
+    "desktop-static-you-are-here-share.png",
+    "desktop-static-you-are-here-solar.png",
+    "desktop-static-you-are-here-system.png",
     "desktop-story-barnard.png",
     "desktop-story-home.png",
     "desktop-story-reduced-motion-barnard.png",
@@ -6727,6 +7949,18 @@
     "desktop-system-manipulating.png",
     "desktop-system-memory-restored.png",
     "desktop-system.png",
+    "desktop-you-are-here-earth.png",
+    "desktop-you-are-here-lookback.png",
+    "desktop-you-are-here-neighbourhood.png",
+    "desktop-you-are-here-reduced-motion-earth.png",
+    "desktop-you-are-here-reduced-motion-lookback.png",
+    "desktop-you-are-here-reduced-motion-neighbourhood.png",
+    "desktop-you-are-here-reduced-motion-share.png",
+    "desktop-you-are-here-reduced-motion-solar.png",
+    "desktop-you-are-here-reduced-motion-system.png",
+    "desktop-you-are-here-share.png",
+    "desktop-you-are-here-solar.png",
+    "desktop-you-are-here-system.png",
     "mobile-atlas.png",
     "mobile-discovery-all.png",
     "mobile-earth-iss.png",
@@ -6755,6 +7989,12 @@
     "mobile-story-share.png",
     "mobile-story-sun.png",
     "mobile-system-circumbinary.png",
+    "mobile-you-are-here-earth.png",
+    "mobile-you-are-here-lookback.png",
+    "mobile-you-are-here-neighbourhood.png",
+    "mobile-you-are-here-share.png",
+    "mobile-you-are-here-solar.png",
+    "mobile-you-are-here-system.png",
     "responsive-1024-atlas.png",
     "responsive-768-atlas.png",
     "share-trappist-1-e-field-note.png",

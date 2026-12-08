@@ -1,55 +1,164 @@
 import type { GaiaObserver } from './gaia';
+import type { ViewName } from '../types';
 
 export const END_OF_CONSTELLATIONS = 'end-of-constellations' as const;
-export type StoryName = typeof END_OF_CONSTELLATIONS;
-export type StoryStep = 1 | 2 | 3;
+export const YOU_ARE_HERE = 'you-are-here' as const;
+export const STORY_NAMES = [YOU_ARE_HERE, END_OF_CONSTELLATIONS] as const;
+export type StoryName = typeof STORY_NAMES[number];
+export type StoryStep = 1 | 2 | 3 | 4 | 5;
+export type StoryPlace = Extract<ViewName, 'earth' | 'solar' | 'neighbourhood' | 'system' | 'lookback'>;
 
 export interface StoryMoment {
   step: StoryStep;
+  view: StoryPlace;
   observer: GaiaObserver;
+  planetName?: string;
   shortLabel: string;
+  placeLabel: string;
   title: readonly [string, string];
   body: string;
   action: string;
+  evidence: string;
 }
 
-export const END_OF_CONSTELLATIONS_MOMENTS: readonly StoryMoment[] = [
-  {
-    step: 1,
-    observer: 'sun',
-    shortLabel: 'From the Sun',
-    title: ['A pattern', 'made from home.'],
-    body: 'A faint thread joins six retained Gaia DR3 sources. Their identities and positions are measured or derived; only the connecting lines are imagined. This is not an IAU constellation, official stick figure, or physical association.',
-    action: 'Shift to Barnard’s Star',
-  },
-  {
-    step: 2,
-    observer: 'barnard',
-    shortLabel: 'From Barnard’s Star',
-    title: ['Same stars.', 'The pattern dissolves.'],
-    body: 'The observer changes; the catalogue does not. Barnard’s selected-time vector is subtracted from every other retained source, deriving new directions and model-relative distances. The Sun becomes home in the distance, and the independent NASA host lights are hidden.',
-    action: 'Look back from the Sun',
-  },
-  {
-    step: 3,
-    observer: 'sun',
-    shortLabel: 'Home again',
-    title: ['The lines', 'were never fixed.'],
-    body: 'Back at the Sun, the same guide returns. The IAU defines constellation areas, not official stick figures: our thread was always a viewpoint, not an object in space. The bounded sample remains incomplete, and no observed sky from another world is claimed.',
-    action: 'Return to Earth',
-  },
-];
-
-export function storyMoment(step: StoryStep): StoryMoment {
-  return END_OF_CONSTELLATIONS_MOMENTS[step - 1];
+export interface StoryDefinition {
+  name: StoryName;
+  title: string;
+  description: string;
+  action: string;
+  moments: readonly StoryMoment[];
 }
 
-export function normalizeStoryStep(value: string | null): StoryStep | null {
+const GAIA_THREAD_EVIDENCE = 'Real retained Gaia sources · derived scene geometry · imagined connecting thread';
+
+export const STORIES: Record<StoryName, StoryDefinition> = {
+  [YOU_ARE_HERE]: {
+    name: YOU_ARE_HERE,
+    title: 'You Are Here',
+    description: 'Begin on Earth, cross our Solar System and Gaia neighbourhood, reach TRAPPIST-1, then turn toward home.',
+    action: 'Begin the five-moment story',
+    moments: [
+      {
+        step: 1,
+        view: 'earth',
+        observer: 'sun',
+        shortLabel: 'Earth',
+        placeLabel: 'Earth / local portrait',
+        title: ['You are', 'here.'],
+        body: 'One rocky world around one ordinary star. This NASA Blue Marble composite is not a live cloud view; the enlarged local portrait makes home the beginning, not a footnote.',
+        action: 'See our Solar System',
+        evidence: 'NASA Blue Marble composite · enlarged local portrait · not a live cloud view',
+      },
+      {
+        step: 2,
+        view: 'solar',
+        observer: 'sun',
+        shortLabel: 'Solar System',
+        placeLabel: 'Sun / selected UTC epoch',
+        title: ['One star.', 'Eight worlds.'],
+        body: 'Eight planet centres derived for one explicit UTC instant. Enlarged bodies; logarithmic distances. No live, light-time- or aberration-corrected sky.',
+        action: 'Travel to nearby suns',
+        evidence: 'Derived selected-epoch geometry · enlarged bodies · logarithmic distances',
+      },
+      {
+        step: 3,
+        view: 'neighbourhood',
+        observer: 'sun',
+        shortLabel: 'Nearby suns',
+        placeLabel: 'Sun / Gaia DR3 neighbourhood',
+        title: ['Our star', 'among others.'],
+        body: '384 retained Gaia DR3 sources give home a measurable neighbourhood. Larger lights mark 96 independent NASA exoplanet hosts, not a Gaia crossmatch. Display distances are compressed; this bounded sample is not a complete census.',
+        action: 'Approach TRAPPIST-1',
+        evidence: 'Measured Gaia astrometry · derived display geometry · independent NASA hosts',
+      },
+      {
+        step: 4,
+        view: 'system',
+        observer: 'sun',
+        planetName: 'TRAPPIST-1 e',
+        shortLabel: 'TRAPPIST-1',
+        placeLabel: 'TRAPPIST-1 / NASA archive system',
+        title: ['Another sun.', 'Seven worlds.'],
+        body: 'TRAPPIST-1 e is our selected destination among seven catalogued worlds. Archive orbit fields shape the display; radii are compressed and phases illustrative. The same journey carries us here—there is no separate viewer.',
+        action: 'Look back toward home',
+        evidence: 'NASA archive orbit fields · compressed radii · illustrative phases',
+      },
+      {
+        step: 5,
+        view: 'lookback',
+        observer: 'sun',
+        planetName: 'TRAPPIST-1 e',
+        shortLabel: 'Looking home',
+        placeLabel: 'TRAPPIST-1 / facing the Sun',
+        title: ['Home is', 'a direction.'],
+        body: 'The archive geometry reverses the host direction to find the Sun. Earth remains unresolved. Distance is compressed and this is a schematic look-back, not an observed view from another world.',
+        action: 'Return to Earth',
+        evidence: 'Archive direction and distance · compressed schematic · not an observed view',
+      },
+    ],
+  },
+  [END_OF_CONSTELLATIONS]: {
+    name: END_OF_CONSTELLATIONS,
+    title: 'The End of Constellations',
+    description: 'Begin at the Sun, shift to Barnard’s Star, and look home again. The six retained stars are real; only their connecting thread is imagined.',
+    action: 'Begin the three-moment story',
+    moments: [
+      {
+        step: 1,
+        view: 'neighbourhood',
+        observer: 'sun',
+        shortLabel: 'From the Sun',
+        placeLabel: 'Sun observer',
+        title: ['A pattern', 'made from home.'],
+        body: 'A faint thread joins six retained Gaia DR3 sources. Their identities and positions are measured or derived; only the connecting lines are imagined. This is not an IAU constellation, official stick figure, or physical association.',
+        action: 'Shift to Barnard’s Star',
+        evidence: GAIA_THREAD_EVIDENCE,
+      },
+      {
+        step: 2,
+        view: 'neighbourhood',
+        observer: 'barnard',
+        shortLabel: 'From Barnard’s Star',
+        placeLabel: 'Derived observer / Barnard’s Star',
+        title: ['Same stars.', 'The pattern dissolves.'],
+        body: 'The observer changes; the catalogue does not. Barnard’s selected-time vector is subtracted from every other retained source, deriving new directions and model-relative distances. The Sun becomes home in the distance, and the independent NASA host lights are hidden.',
+        action: 'Look back from the Sun',
+        evidence: GAIA_THREAD_EVIDENCE,
+      },
+      {
+        step: 3,
+        view: 'neighbourhood',
+        observer: 'sun',
+        shortLabel: 'Home again',
+        placeLabel: 'Sun observer',
+        title: ['The lines', 'were never fixed.'],
+        body: 'Back at the Sun, the same guide returns. The IAU defines constellation areas, not official stick figures: our thread was always a viewpoint, not an object in space. The bounded sample remains incomplete, and no observed sky from another world is claimed.',
+        action: 'Return to Earth',
+        evidence: GAIA_THREAD_EVIDENCE,
+      },
+    ],
+  },
+};
+
+export function normalizeStoryName(value: string | null): StoryName | null {
+  return STORY_NAMES.find((name) => name === value) ?? null;
+}
+
+export function storyDefinition(name: StoryName): StoryDefinition {
+  return STORIES[name];
+}
+
+export function storyMoment(name: StoryName, step: StoryStep): StoryMoment {
+  return STORIES[name].moments[step - 1];
+}
+
+export function normalizeStoryStep(name: StoryName, value: string | null): StoryStep | null {
   if (value === null) return 1;
-  if (value === '1' || value === '2' || value === '3') return Number(value) as StoryStep;
-  return null;
+  if (!/^[1-5]$/.test(value)) return null;
+  const step = Number(value) as StoryStep;
+  return step <= STORIES[name].moments.length ? step : null;
 }
 
-export function storyObserver(step: StoryStep): GaiaObserver {
-  return storyMoment(step).observer;
+export function storyObserver(name: StoryName, step: StoryStep): GaiaObserver {
+  return storyMoment(name, step).observer;
 }

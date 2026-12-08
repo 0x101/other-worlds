@@ -1,17 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { END_OF_CONSTELLATIONS_MOMENTS, normalizeStoryStep, storyMoment, storyObserver } from './stories';
+import { END_OF_CONSTELLATIONS, STORIES, YOU_ARE_HERE, normalizeStoryName, normalizeStoryStep, storyMoment, storyObserver } from './stories';
+
+const END_OF_CONSTELLATIONS_MOMENTS = STORIES[END_OF_CONSTELLATIONS].moments;
+const YOU_ARE_HERE_MOMENTS = STORIES[YOU_ARE_HERE].moments;
 
 describe('The End of Constellations authored story', () => {
   it('defines exactly three canonical Sun → Barnard → Sun moments', () => {
     expect(END_OF_CONSTELLATIONS_MOMENTS.map((moment) => moment.step)).toEqual([1, 2, 3]);
+    expect(END_OF_CONSTELLATIONS_MOMENTS.map((moment) => moment.view)).toEqual(['neighbourhood', 'neighbourhood', 'neighbourhood']);
     expect(END_OF_CONSTELLATIONS_MOMENTS.map((moment) => moment.observer)).toEqual(['sun', 'barnard', 'sun']);
-    for (const step of [1, 2, 3] as const) expect(storyObserver(step)).toBe(storyMoment(step).observer);
+    for (const step of [1, 2, 3] as const) expect(storyObserver(END_OF_CONSTELLATIONS, step)).toBe(storyMoment(END_OF_CONSTELLATIONS, step).observer);
   });
 
   it('defaults only an omitted step to the opening and rejects malformed steps', () => {
-    expect(normalizeStoryStep(null)).toBe(1);
-    expect([1, 2, 3].map((step) => normalizeStoryStep(String(step)))).toEqual([1, 2, 3]);
-    for (const invalid of ['', '0', '4', '01', '+1', '1.0', 'barnard', ' 1']) expect(normalizeStoryStep(invalid)).toBeNull();
+    expect(normalizeStoryStep(END_OF_CONSTELLATIONS, null)).toBe(1);
+    expect([1, 2, 3].map((step) => normalizeStoryStep(END_OF_CONSTELLATIONS, String(step)))).toEqual([1, 2, 3]);
+    for (const invalid of ['', '0', '4', '01', '+1', '1.0', 'barnard', ' 1']) expect(normalizeStoryStep(END_OF_CONSTELLATIONS, invalid)).toBeNull();
   });
 
   it('keeps measured/derived source geometry distinct from the imagined unofficial thread', () => {
@@ -20,9 +24,38 @@ describe('The End of Constellations authored story', () => {
       expect(moment.body.toLowerCase()).not.toContain('observed surface');
       expect(moment.body.toLowerCase()).not.toContain('live sky');
     }
-    expect(storyMoment(1).body).toContain('only the connecting lines are imagined');
-    expect(storyMoment(1).body).toContain('not an IAU constellation');
-    expect(storyMoment(2).body).toContain('vector is subtracted');
-    expect(storyMoment(3).body).toContain('not official stick figures');
+    expect(storyMoment(END_OF_CONSTELLATIONS, 1).body).toContain('only the connecting lines are imagined');
+    expect(storyMoment(END_OF_CONSTELLATIONS, 1).body).toContain('not an IAU constellation');
+    expect(storyMoment(END_OF_CONSTELLATIONS, 2).body).toContain('vector is subtracted');
+    expect(storyMoment(END_OF_CONSTELLATIONS, 3).body).toContain('not official stick figures');
+  });
+});
+
+describe('You Are Here authored story', () => {
+  it('defines five explicit places from Earth to schematic look-back home', () => {
+    expect(YOU_ARE_HERE_MOMENTS.map((moment) => moment.step)).toEqual([1, 2, 3, 4, 5]);
+    expect(YOU_ARE_HERE_MOMENTS.map((moment) => moment.view)).toEqual(['earth', 'solar', 'neighbourhood', 'system', 'lookback']);
+    expect(YOU_ARE_HERE_MOMENTS.map((moment) => moment.observer)).toEqual(['sun', 'sun', 'sun', 'sun', 'sun']);
+    expect(YOU_ARE_HERE_MOMENTS.slice(3).map((moment) => moment.planetName)).toEqual(['TRAPPIST-1 e', 'TRAPPIST-1 e']);
+    expect(YOU_ARE_HERE_MOMENTS.at(-1)?.action).toBe('Return to Earth');
+  });
+
+  it('validates its own step bound and exact story name without accepting another story’s route', () => {
+    expect(normalizeStoryName('you-are-here')).toBe(YOU_ARE_HERE);
+    expect(normalizeStoryName('end-of-constellations')).toBe(END_OF_CONSTELLATIONS);
+    expect(normalizeStoryName('You-Are-Here')).toBeNull();
+    expect(normalizeStoryStep(YOU_ARE_HERE, null)).toBe(1);
+    expect([1, 2, 3, 4, 5].map((step) => normalizeStoryStep(YOU_ARE_HERE, String(step)))).toEqual([1, 2, 3, 4, 5]);
+    for (const invalid of ['0', '6', '04', ' 1', '1.0', 'earth']) expect(normalizeStoryStep(YOU_ARE_HERE, invalid)).toBeNull();
+  });
+
+  it('keeps each place’s measured, derived, and imagined limits attached to the narrative', () => {
+    expect(storyMoment(YOU_ARE_HERE, 1).body).toContain('not a live cloud view');
+    expect(storyMoment(YOU_ARE_HERE, 2).body).toContain('No live, light-time- or aberration-corrected sky');
+    expect(storyMoment(YOU_ARE_HERE, 3).body).toContain('not a Gaia crossmatch');
+    expect(storyMoment(YOU_ARE_HERE, 3).body).toContain('not a complete census');
+    expect(storyMoment(YOU_ARE_HERE, 4).body).toContain('phases illustrative');
+    expect(storyMoment(YOU_ARE_HERE, 5).body).toContain('not an observed view');
+    for (const moment of YOU_ARE_HERE_MOMENTS) expect(moment.evidence.length).toBeGreaterThan(30);
   });
 });

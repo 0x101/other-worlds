@@ -6,7 +6,7 @@ import { GAIA_BY_ID, GAIA_NEIGHBOURHOOD, formatGaiaTime, gaiaObserverViewAt, gai
 import { GALACTIC_FRAME, icrsToGalactic } from '../lib/galactic';
 import { DEFAULT_ISS_EPOCH } from '../lib/iss';
 import { DEFAULT_MOON_EPOCH } from '../lib/moon';
-import { storyMoment, type StoryStep } from '../lib/stories';
+import { storyDefinition, storyMoment, type StoryName, type StoryStep } from '../lib/stories';
 import StoryMomentControls from './StoryMomentControls';
 import SolarTimeControls from './SolarTimeControls';
 import GaiaTimeControls from './GaiaTimeControls';
@@ -27,6 +27,7 @@ interface ExpeditionProps {
   gaiaYearOffset: number;
   gaiaObserver: GaiaObserver;
   galacticFrame: boolean;
+  story: StoryName | null;
   storyStep: StoryStep | null;
   solarPlaying: boolean;
   solarPlaybackRate: number;
@@ -42,6 +43,7 @@ interface ExpeditionProps {
   onGaiaYearOffset: (offset: number) => void;
   onGaiaObserver: (observer: GaiaObserver) => void;
   onGalacticFrame: (on: boolean) => void;
+  onStoryStart: () => void;
   onStoryStep: (step: StoryStep) => void;
   onStoryExit: () => void;
   onStoryShare: () => void;
@@ -62,26 +64,30 @@ function Context({ view, gaiaObserver = 'sun', galacticFrame = false }: { view: 
   );
 }
 
-export default function Expedition({ catalogue, view, planet, gaiaStar, solarEpoch, solarApproach, issEpoch, moonEpoch, gaiaYearOffset, gaiaObserver, galacticFrame, storyStep, solarPlaying, solarPlaybackRate, reducedMotion, staticMode, onView, onSelect, onGaiaSelect, onSolarApproach, onSolarEpoch, onIssEpoch, onMoonEpoch, onGaiaYearOffset, onGaiaObserver, onGalacticFrame, onStoryStep, onStoryExit, onStoryShare, onSolarPlayingChange, onSolarPlaybackRateChange }: ExpeditionProps) {
+export default function Expedition({ catalogue, view, planet, gaiaStar, solarEpoch, solarApproach, issEpoch, moonEpoch, gaiaYearOffset, gaiaObserver, galacticFrame, story, storyStep, solarPlaying, solarPlaybackRate, reducedMotion, staticMode, onView, onSelect, onGaiaSelect, onSolarApproach, onSolarEpoch, onIssEpoch, onMoonEpoch, onGaiaYearOffset, onGaiaObserver, onGalacticFrame, onStoryStart, onStoryStep, onStoryExit, onStoryShare, onSolarPlayingChange, onSolarPlaybackRateChange }: ExpeditionProps) {
   const [gaiaMethodOpen, setGaiaMethodOpen] = useState(false);
+  const moment = story && storyStep ? storyMoment(story, storyStep) : null;
+  const definition = story ? storyDefinition(story) : null;
   useEffect(() => setGaiaMethodOpen(false), [view]);
   if (view === 'earth') {
     return (
       <>
-        <section className="expedition-copy earth-copy">
-          <span className="section-label">You are here / Earth</span>
-          <h1>This is<br /><em>home.</em></h1>
-          <p>One rocky world around one ordinary star.<br />Every journey outward begins here.</p>
-          <div className="expedition-actions">
+        <section className={`expedition-copy earth-copy${moment ? ' story-active' : ''}`} data-story-step={moment?.step}>
+          {moment && <button className="back-button story-exit" onClick={onStoryExit}><ArrowLeft size={16} />Leave the story</button>}
+          <span className="section-label">{moment && definition ? `${definition.title} / moment ${moment.step} of ${definition.moments.length}` : 'You are here / Earth'}</span>
+          <h1>{moment ? <>{moment.title[0]}<br /><em>{moment.title[1]}</em></> : <>This is<br /><em>home.</em></>}</h1>
+          <p>{moment ? moment.body : <>One rocky world around one ordinary star.<br />Every journey outward begins here.</>}</p>
+          {moment && story ? <StoryMomentControls story={story} step={moment.step} onStep={onStoryStep} onShare={onStoryShare} onHome={() => onView('earth')} /> : <div className="expedition-actions">
             <button className="primary-button" onClick={() => onView('solar')}>Leave Earth <ArrowRight size={18} /></button>
             {!issEpoch && !moonEpoch && (
               <>
+                <button className="text-button you-are-here-open" onClick={onStoryStart}>Begin You Are Here <ArrowUpRight size={15} /></button>
                 <button className="text-button iss-open" onClick={() => onIssEpoch(DEFAULT_ISS_EPOCH)}>Meet the ISS <ArrowUpRight size={15} /></button>
                 <button className="text-button moon-open" onClick={() => onMoonEpoch(DEFAULT_MOON_EPOCH)}>Meet the Moon <ArrowUpRight size={15} /></button>
               </>
             )}
             <button className="text-button" onClick={() => onView('atlas')}>Explore the exoplanet atlas <ArrowUpRight size={15} /></button>
-          </div>
+          </div>}
         </section>
         {issEpoch && <IssExpedition epoch={issEpoch} staticMode={staticMode} onEpoch={onIssEpoch} onClose={() => onIssEpoch(null)} />}
         {moonEpoch && <MoonExpedition epoch={moonEpoch} staticMode={staticMode} onEpoch={onMoonEpoch} onClose={() => onMoonEpoch(null)} />}
@@ -95,14 +101,14 @@ export default function Expedition({ catalogue, view, planet, gaiaStar, solarEpo
     const bodies = solarDisplayBodies(solarEpoch);
     return (
       <>
-        <section className="expedition-copy solar-copy">
-          <button className="back-button" onClick={() => onView('earth')}><ArrowLeft size={16} />Back to Earth</button>
-          <span className="section-label">Our Solar System / selected epoch</span>
-          <h1>A family<br />of <em>worlds.</em></h1>
-          <p>Eight planets at your chosen instant.<br />{staticMode ? 'Still view · choose an instant below.' : 'Drag to change your viewpoint.'}</p>
-          <div className="expedition-actions">
+        <section className={`expedition-copy solar-copy${moment ? ' story-active' : ''}`} data-story-step={moment?.step}>
+          <button className={`back-button${moment ? ' story-exit' : ''}`} onClick={() => moment ? onStoryExit() : onView('earth')}><ArrowLeft size={16} />{moment ? 'Leave the story' : 'Back to Earth'}</button>
+          <span className="section-label">{moment && definition ? `${definition.title} / moment ${moment.step} of ${definition.moments.length}` : 'Our Solar System / selected epoch'}</span>
+          <h1>{moment ? <>{moment.title[0]}<br /><em>{moment.title[1]}</em></> : <>A family<br />of <em>worlds.</em></>}</h1>
+          <p>{moment ? moment.body : <>Eight planets at your chosen instant.<br />{staticMode ? 'Still view · choose an instant below.' : 'Drag to change your viewpoint.'}</>}</p>
+          {moment && story ? <StoryMomentControls story={story} step={moment.step} onStep={onStoryStep} onShare={onStoryShare} onHome={() => onView('earth')} /> : <div className="expedition-actions">
             <button className="primary-button" aria-label="Travel to nearby suns" onClick={() => onView('neighbourhood')}><span className="solar-course-full">Travel to nearby suns</span><span className="solar-course-compact">Nearby suns</span><ArrowRight size={18} /></button>
-          </div>
+          </div>}
         </section>
         <SolarTimeControls epoch={solarEpoch} playing={solarPlaying} rate={solarPlaybackRate} reducedMotion={reducedMotion} staticMode={staticMode} onEpoch={onSolarEpoch} onPlayingChange={onSolarPlayingChange} onRateChange={onSolarPlaybackRateChange} />
         <ol className="solar-worlds" aria-label="Planets in the selected-epoch Solar System model; activate one to approach">
@@ -134,7 +140,6 @@ export default function Expedition({ catalogue, view, planet, gaiaStar, solarEpo
     const hosts = nearbyHosts(catalogue);
     const destination = catalogue.byName.get(GOLDEN_PLANET);
     const shifted = gaiaObserver === 'barnard';
-    const moment = storyStep ? storyMoment(storyStep) : null;
     const stars = gaiaVisibleStars(gaiaObserver);
     const selectedGaiaState = gaiaStar ? gaiaObserverViewAt(gaiaStar, gaiaYearOffset, gaiaObserver) : null;
     const selectedGaiaGalactic = galacticFrame && selectedGaiaState ? icrsToGalactic(selectedGaiaState.ra, selectedGaiaState.dec) : null;
@@ -142,10 +147,10 @@ export default function Expedition({ catalogue, view, planet, gaiaStar, solarEpo
       <>
         <section className={`expedition-copy neighbourhood-copy${shifted ? ' gaia-observer-active' : ''}${gaiaStar ? ' gaia-inspection-active' : ''}${moment ? ' story-active' : ''}`} data-story-step={moment?.step}>
           <button className="back-button story-exit" onClick={() => moment ? onStoryExit() : onView('solar')}><ArrowLeft size={16} />{moment ? 'Leave the story' : 'Back to the Solar System'}</button>
-          <span className="section-label">{moment ? `The End of Constellations / moment ${moment.step} of 3 · ${formatGaiaTime(gaiaYearOffset)}` : `${shifted ? 'Barnard’s Star observer' : 'Gaia DR3 neighbourhood'} / ${gaiaYearOffset === 0 ? 'J2016.0' : formatGaiaTime(gaiaYearOffset)}`}</span>
+          <span className="section-label">{moment && definition ? `${definition.title} / moment ${moment.step} of ${definition.moments.length} · ${formatGaiaTime(gaiaYearOffset)}` : `${shifted ? 'Barnard’s Star observer' : 'Gaia DR3 neighbourhood'} / ${gaiaYearOffset === 0 ? 'J2016.0' : formatGaiaTime(gaiaYearOffset)}`}</span>
           <h1>{moment ? <>{moment.title[0]}<br /><em>{moment.title[1]}</em></> : shifted ? <>Same stars.<br /><em>New perspective.</em></> : <>Other suns.<br /><em>Real directions.</em></>}</h1>
           <p>{moment ? moment.body : shifted ? <>{stars.length} sources. Six real stars: an illustrative thread. NASA hosts are hidden; the Sun is home.</> : <>{stars.length} nearby stars with high-confidence Gaia astrometry. Larger lights mark {hosts.length} exoplanet hosts from the preserved NASA snapshot.</>}</p>
-          {moment ? <StoryMomentControls step={moment.step} onStep={onStoryStep} onShare={onStoryShare} onHome={() => onView('earth')} /> : <div className="expedition-actions">
+          {moment && story ? <StoryMomentControls story={story} step={moment.step} onStep={onStoryStep} onShare={onStoryShare} onHome={() => onView('earth')} /> : <div className="expedition-actions">
             {destination && <button className="primary-button" aria-label="Plot course for TRAPPIST-1" onClick={() => onSelect(destination)}><span className="neighbourhood-label-full">Plot course for TRAPPIST-1</span><span className="neighbourhood-label-compact">Visit TRAPPIST-1</span><ArrowRight size={18} /></button>}
             <button className="text-button" aria-label="Open the full exoplanet atlas" onClick={() => onView('atlas')}><span className="neighbourhood-label-full">Open the full exoplanet atlas</span><span className="neighbourhood-label-compact">Atlas</span><ArrowUpRight size={15} /></button>
           </div>}
@@ -211,15 +216,15 @@ export default function Expedition({ catalogue, view, planet, gaiaStar, solarEpo
     if (!geometry) return null;
     return (
       <>
-        <section className="expedition-copy lookback-copy">
-          <button className="back-button" onClick={() => onView('planet')}><ArrowLeft size={16} />Resume {planet.pl_name}</button>
-          <span className="section-label">Looking back / {planet.hostname}</span>
-          <h1>Home is<br /><em>a direction.</em></h1>
-          <p>From {planet.hostname}, the Sun lies {geometry.distancePc.toFixed(2)} pc away in the catalogue’s geometry. Earth is far too small to resolve.</p>
-          <div className="expedition-actions">
+        <section className={`expedition-copy lookback-copy${moment ? ' story-active' : ''}`} data-story-step={moment?.step}>
+          <button className={`back-button${moment ? ' story-exit' : ''}`} onClick={() => moment ? onStoryExit() : onView('planet')}><ArrowLeft size={16} />{moment ? 'Leave the story' : `Resume ${planet.pl_name}`}</button>
+          <span className="section-label">{moment && definition ? `${definition.title} / moment ${moment.step} of ${definition.moments.length} · ${planet.hostname}` : `Looking back / ${planet.hostname}`}</span>
+          <h1>{moment ? <>{moment.title[0]}<br /><em>{moment.title[1]}</em></> : <>Home is<br /><em>a direction.</em></>}</h1>
+          <p>{moment ? <>{moment.body}<br />Published Earth–system distance: {geometry.distancePc.toFixed(2)} pc.</> : <>From {planet.hostname}, the Sun lies {geometry.distancePc.toFixed(2)} pc away in the catalogue’s geometry. Earth is far too small to resolve.</>}</p>
+          {moment && story ? <StoryMomentControls story={story} step={moment.step} onStep={onStoryStep} onShare={onStoryShare} onHome={() => onView('earth')} /> : <div className="expedition-actions">
             <button className="primary-button" onClick={() => onView('earth')}><Home size={17} />Return to Earth</button>
             <button className="text-button" onClick={() => onView('planet')}>Resume the portrait <ArrowRight size={15} /></button>
-          </div>
+          </div>}
         </section>
         <div className="home-marker" aria-hidden="true"><span />Sun and Earth<span>unresolved at this scale</span></div>
         <div className="expedition-disclosure">Schematic look-back · archive direction · distance compressed · not an observed view</div>

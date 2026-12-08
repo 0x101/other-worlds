@@ -164,7 +164,7 @@ async function exerciseConstellationsStory(page, label, { staticMode = false, mo
   await wait('atlas');
   await activate(page.getByRole('button', { name: 'Follow a curated journey' }));
   await page.getByRole('dialog').waitFor();
-  check(`${label}: authored story joins—not replaces—the three catalogue journeys`, await page.locator('.authored-story').isVisible() && await page.locator('.journey-list article').count() === 3 && await page.locator('.journey-list article').first().locator('.journey-stops button').count() === 7);
+  check(`${label}: two authored stories join—not replace—the three catalogue journeys`, await page.locator('.authored-story').count() === 2 && await page.locator('.journey-list article').count() === 3 && await page.locator('.journey-list article').first().locator('.journey-stops button').count() === 7);
   await activate(page.getByRole('button', { name: 'Begin the three-moment story' }));
   await wait('neighbourhood');
   await rememberScene();
@@ -290,6 +290,174 @@ async function exerciseConstellationsStory(page, label, { staticMode = false, mo
   await wait('system');
   check(`${label}: place navigation leaves the story and reaches the real seven-world system`, !page.url().includes('story=') && page.url().includes('planet=TRAPPIST-1+b') && await page.locator('.sibling-rail button').count() === 7 && await page.locator('.app').getAttribute('data-story') === null);
   await page.goto(`${base}/?view=atlas`, { waitUntil: 'networkidle' });
+  await wait('atlas');
+}
+
+async function exerciseYouAreHereStory(page, label, { staticMode = false, mobile = false, capturePrefix = null } = {}) {
+  const activate = (locator) => mobile ? locator.tap() : locator.click();
+  const wait = async (view) => {
+    if (staticMode) await page.waitForFunction((expected) => document.querySelector('.app')?.dataset.view === expected && !document.querySelector('.loading-state'), view);
+    else await ready(page, view);
+  };
+  const capture = async (name) => { if (capturePrefix) await shot(page, `${capturePrefix}-${name}`); };
+  const rememberCanvas = () => page.evaluate(() => { window.__youAreHereCanvas = document.querySelector('.scene-canvas canvas'); });
+  const sameScene = () => page.evaluate((isStatic) => isStatic
+    ? Boolean(document.querySelector('[data-testid="static-scene"]')) && !document.querySelector('.scene-canvas canvas')
+    : Boolean(window.__youAreHereCanvas && window.__youAreHereCanvas === document.querySelector('.scene-canvas canvas')), staticMode);
+  const neighbourhood = () => page.evaluate((isStatic) => {
+    if (isStatic) return {
+      sources: document.querySelectorAll('.static-neighbourhood .gaia-star').length,
+      nasa: document.querySelectorAll('.static-neighbourhood .nasa-exoplanet-host').length,
+      observer: document.querySelector('.static-neighbourhood svg')?.getAttribute('data-gaia-observer'),
+      frame: Boolean(document.querySelector('.static-neighbourhood .galactic-plane-guide')),
+    };
+    const data = document.querySelector('.scene-canvas')?.dataset;
+    return { sources: Number(data?.gaiaCatalogueCount), nasa: data?.nasaHostNames ? JSON.parse(data.nasaHostNames).length : 0, observer: data?.gaiaObserver, frame: data?.galacticFrame === 'on' };
+  }, staticMode);
+  const geometryCheck = async (view) => {
+    if (!mobile) return;
+    const geometry = await page.evaluate((currentView) => {
+      const box = (selector) => {
+        const element = document.querySelector(selector);
+        if (!element) return null;
+        const rect = element.getBoundingClientRect();
+        return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right, width: rect.width, height: rect.height };
+      };
+      const controls = [...document.querySelectorAll('.story-controls button')].map((element) => {
+        const rect = element.getBoundingClientRect();
+        return { label: element.getAttribute('aria-label') ?? element.textContent, top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right, width: rect.width, height: rect.height };
+      });
+      const fingerprint = document.querySelector('.system-fingerprint');
+      const safeFrame = document.querySelector('.scene-canvas')?.getAttribute('data-safe-frame')?.split(',').map(Number) ?? null;
+      return {
+        controls,
+        storyControls: box('.story-controls'),
+        narrative: box(currentView === 'system' ? '.world-intro' : `.${currentView}-copy`),
+        time: box(currentView === 'solar' ? '.solar-time' : '.gaia-time'),
+        sibling: box('.sibling-rail'),
+        actions: box('.system-actions'),
+        disclosure: box('.expedition-disclosure'),
+        credit: box('.earth-credit'),
+        home: box('.home-marker'),
+        fingerprint: box('.system-fingerprint'),
+        fingerprintVisible: fingerprint ? getComputedStyle(fingerprint).display !== 'none' && fingerprint.getBoundingClientRect().width > 0 : false,
+        safeFrameHeight: safeFrame?.length === 4 ? safeFrame[3] - safeFrame[1] : null,
+        width: innerWidth,
+      };
+    }, view);
+    const targets = geometry.controls.length === (view === 'earth' ? 7 : 8) && geometry.controls.every((control) => control.width >= 44 && control.height >= 44 && control.left >= 0 && control.right <= geometry.width);
+    let composition = true;
+    if (view === 'solar') composition = geometry.narrative.bottom <= geometry.time.top + 1 && geometry.time.bottom <= geometry.disclosure.top + 1 && geometry.safeFrameHeight >= 110;
+    else if (view === 'neighbourhood') composition = geometry.narrative.bottom <= geometry.time.top + 1 && geometry.time.bottom <= geometry.disclosure.top + 1;
+    else if (view === 'system') composition = geometry.narrative.bottom <= geometry.sibling.top + 1 && geometry.sibling.bottom <= geometry.actions.top + 1 && !geometry.fingerprintVisible;
+    else if (view === 'earth') composition = geometry.narrative.bottom <= geometry.credit.top + 1;
+    else if (view === 'lookback') composition = geometry.narrative.bottom <= geometry.home.top + 1 && geometry.home.bottom <= geometry.storyControls.top + 1 && geometry.storyControls.bottom <= geometry.disclosure.top + 1;
+    check(`${label}: ${view} story controls are 44px and clear the scientific instruments`, targets && composition, geometry);
+  };
+
+  await page.goto(base, { waitUntil: 'networkidle' });
+  await wait('earth');
+  await rememberCanvas();
+  check(`${label}: Earth offers the authored You Are Here route`, await page.getByRole('button', { name: 'Begin You Are Here' }).isVisible() && await page.getByRole('button', { name: 'Leave Earth' }).isVisible());
+  await activate(page.getByRole('button', { name: 'Begin You Are Here' }));
+  await wait('earth');
+  check(`${label}: opening is the exact Earth moment on the persistent scene`, new URL(page.url()).search === '?story=you-are-here&storyStep=1' && await page.locator('.app').getAttribute('data-story') === 'you-are-here' && await page.locator('.story-moment-nav button').count() === 5 && await page.locator('.earth-copy > p').textContent().then((text) => text?.includes('not a live cloud view')) && await sameScene());
+  await noOverflow(page, `${label} You Are Here Earth`);
+  await geometryCheck('earth');
+  await capture('earth');
+
+  await activate(page.getByRole('button', { name: 'See our Solar System' }));
+  await wait('solar');
+  check(`${label}: moment two retains the selected-epoch Solar instrument and eight real bodies`, new URL(page.url()).search === '?view=solar&story=you-are-here&storyStep=2' && await page.locator('.solar-worlds li').count() === 8 && await page.locator('.solar-time').isVisible() && await sameScene());
+  await activate(page.getByRole('button', { name: 'Next day' }));
+  const solarStoryUrl = page.url();
+  check(`${label}: Solar epoch remains exact inside the authored moment`, new URL(page.url()).searchParams.get('epoch') === '2026-11-27T00:00:00.000Z' && new URL(page.url()).searchParams.get('storyStep') === '2' && await page.locator('.solar-time time').getAttribute('datetime') === '2026-11-27T00:00:00.000Z');
+  if (staticMode || label.includes('reduced-motion')) check(`${label}: Solar story has explicit steps without timed playback`, await page.getByRole('button', { name: /Play model time/ }).count() === 0 && await page.locator('.story-controls').evaluate((element) => getComputedStyle(element).animationName === 'none'));
+  await noOverflow(page, `${label} You Are Here Solar`);
+  await geometryCheck('solar');
+  await capture('solar');
+
+  await activate(page.getByRole('button', { name: 'Travel to nearby suns' }));
+  await wait('neighbourhood');
+  let gaiaState = await neighbourhood();
+  check(`${label}: moment three enters the real Sun-observer neighbourhood on the same canvas`, new URL(page.url()).search === '?view=neighbourhood&story=you-are-here&storyStep=3' && gaiaState.sources === 384 && gaiaState.nasa === 96 && gaiaState.observer === 'sun' && await sameScene());
+  await activate(page.getByRole('button', { name: 'Next 1,000 years' }));
+  await activate(page.getByRole('button', { name: 'Show the Galactic frame guides' }));
+  gaiaState = await neighbourhood();
+  check(`${label}: Gaia selected time and Galactic frame remain exact within the story`, new URL(page.url()).search === '?view=neighbourhood&story=you-are-here&storyStep=3&gaiaTime=1000&galacticFrame=1' && gaiaState.frame && gaiaState.sources === 384 && gaiaState.nasa === 96);
+  await noOverflow(page, `${label} You Are Here neighbourhood`);
+  await geometryCheck('neighbourhood');
+  await capture('neighbourhood');
+
+  await activate(page.getByRole('button', { name: 'Approach TRAPPIST-1' }));
+  await wait('system');
+  check(`${label}: moment four arrives at the real seven-world TRAPPIST-1 system`, new URL(page.url()).search === '?planet=TRAPPIST-1+e&view=system&story=you-are-here&storyStep=4' && await page.locator('.sibling-rail button').count() === 7 && await page.locator('.world-intro > p').textContent().then((text) => text?.includes('phases illustrative')) && await sameScene());
+  await noOverflow(page, `${label} You Are Here system`);
+  await geometryCheck('system');
+  await capture('system');
+
+  await activate(page.getByRole('button', { name: 'Look back toward home' }));
+  await wait('lookback');
+  check(`${label}: final moment preserves archive direction and schematic—not observed—truth`, new URL(page.url()).search === '?planet=TRAPPIST-1+e&view=lookback&story=you-are-here&storyStep=5' && await page.locator('.home-marker').isVisible() && await page.locator('.lookback-copy > p').textContent().then((text) => text?.includes('not an observed view') && text?.includes('Published Earth–system distance')) && await page.getByText('Schematic look-back · archive direction · distance compressed · not an observed view', { exact: true }).isVisible() && await sameScene());
+  await noOverflow(page, `${label} You Are Here look-back`);
+  await geometryCheck('lookback');
+  await capture('lookback');
+
+  const shareTrigger = page.getByRole('button', { name: 'Share this moment' });
+  await activate(shareTrigger);
+  await page.getByRole('dialog', { name: 'Share this perspective.' }).waitFor();
+  await page.locator('.story-share-dialog').evaluate(async (dialog) => { await Promise.all(dialog.getAnimations().map((animation) => animation.finished)); });
+  const shareInput = page.locator('#story-exact-link');
+  const sharedUrl = await shareInput.inputValue();
+  check(`${label}: look-back Share is the exact canonical story URL`, sharedUrl === page.url() && sharedUrl.includes('planet=TRAPPIST-1+e') && sharedUrl.includes('storyStep=5') && !sharedUrl.includes('share=') && await page.locator('.story-share-preview').textContent().then((text) => text?.includes('not an observed view')) && await sameScene());
+  await page.keyboard.press('Shift+Tab');
+  check(`${label}: You Are Here Share contains reverse keyboard focus`, await page.evaluate(() => document.querySelector('.story-share-dialog')?.contains(document.activeElement) && document.activeElement?.textContent?.includes('Copy exact story link')));
+  if (mobile) {
+    check(`${label}: mobile story Share keeps exact link and copy action tappable`, await shareInput.evaluate((element) => element.getBoundingClientRect().height >= 44) && await page.getByRole('button', { name: 'Copy exact story link' }).evaluate((element) => element.getBoundingClientRect().height >= 44));
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => Promise.reject(new Error('Clipboard blocked for You Are Here validation')) } }));
+    await activate(page.getByRole('button', { name: 'Copy exact story link' }));
+    check(`${label}: blocked clipboard selects the You Are Here link for manual recovery`, await shareInput.evaluate((element) => document.activeElement === element && element.selectionStart === 0 && element.selectionEnd === element.value.length));
+  } else if (label === 'desktop') {
+    await page.getByRole('button', { name: 'Copy exact story link' }).click();
+    check(`${label}: copied You Are Here link exactly restores look-back home`, await page.evaluate(() => navigator.clipboard.readText()) === sharedUrl);
+  }
+  await noOverflow(page, `${label} You Are Here Share`);
+  await capture('share');
+  await page.keyboard.press('Escape');
+  check(`${label}: Escape restores the You Are Here Share trigger`, await page.getByRole('dialog').count() === 0 && await shareTrigger.evaluate((element) => document.activeElement === element));
+
+  await page.goto(sharedUrl, { waitUntil: 'networkidle' });
+  await wait('lookback');
+  await rememberCanvas();
+  check(`${label}: exact reopen restores the canonical TRAPPIST-1 look-back`, page.url() === sharedUrl && await page.locator('.app').getAttribute('data-story-step') === '5' && await page.locator('.home-marker').isVisible() && await sameScene());
+  await activate(page.getByRole('button', { name: 'Previous moment' }));
+  await wait('system');
+  check(`${label}: Previous returns to the same real system without replacing the canvas`, new URL(page.url()).searchParams.get('storyStep') === '4' && await page.locator('.sibling-rail button').count() === 7 && await sameScene());
+  await activate(page.getByRole('button', { name: 'Moment 5: Looking home' }));
+  await wait('lookback');
+  await activate(page.getByRole('button', { name: 'Leave the story' }));
+  check(`${label}: Leave story retains ordinary look-back and its route to the portrait`, !page.url().includes('story=') && page.url().includes('view=lookback') && await page.getByRole('button', { name: 'Resume TRAPPIST-1 e' }).isVisible());
+
+  await page.goto(sharedUrl, { waitUntil: 'networkidle' });
+  await wait('lookback');
+  await activate(page.getByRole('button', { name: 'Return to Earth', exact: true }));
+  await wait('earth');
+  check(`${label}: final action returns home and clears the remote story destination`, !page.url().includes('story=') && !page.url().includes('planet=') && await page.getByRole('button', { name: 'Leave Earth' }).isVisible());
+
+  await page.goto(solarStoryUrl, { waitUntil: 'networkidle' });
+  await wait('solar');
+  check(`${label}: exact Solar story reopen restores the selected UTC epoch`, new URL(page.url()).searchParams.get('epoch') === '2026-11-27T00:00:00.000Z' && await page.locator('.solar-time time').getAttribute('datetime') === '2026-11-27T00:00:00.000Z');
+
+  await page.goto(`${base}/?planet=TRAPPIST-1+e&view=system&story=you-are-here&storyStep=4`, { waitUntil: 'networkidle' });
+  await wait('system');
+  await activate(page.getByRole('button', { name: 'TRAPPIST-1 b. Archive orbit fields; illustrative phase.', exact: true }));
+  await page.getByRole('button', { name: 'Back to nearby suns' }).waitFor();
+  check(`${label}: ordinary sibling navigation exits the story without a contradictory canonical planet`, !page.url().includes('story=') && page.url().includes('planet=TRAPPIST-1+b') && await page.locator('.app').getAttribute('data-story') === null && await page.getByRole('button', { name: 'Back to nearby suns' }).isVisible());
+
+  await page.goto(`${base}/?view=earth&story=you-are-here&storyStep=2`, { waitUntil: 'networkidle' });
+  await wait('earth');
+  check(`${label}: misplaced story state fails closed to ordinary Earth`, await page.locator('.app').getAttribute('data-story') === null && await page.getByRole('button', { name: 'Begin You Are Here' }).isVisible());
+  await activate(page.getByRole('button', { name: 'Explore the exoplanet atlas' }));
   await wait('atlas');
 }
 
@@ -1516,6 +1684,7 @@ try {
 
   await exerciseDiscoveryMap(page, 'desktop Atlas', { thorough: true, capturePrefix: 'desktop-discovery' });
   await exerciseConstellationsStory(page, 'desktop', { capturePrefix: 'desktop-story' });
+  await exerciseYouAreHereStory(page, 'desktop', { capturePrefix: 'desktop-you-are-here' });
 
   await page.getByLabel('Search planets or host stars').fill('TRAPPIST-1 e');
   await page.locator('.search-results button').filter({ hasText: 'TRAPPIST-1 e' }).first().click();
@@ -2150,6 +2319,7 @@ try {
   await shot(phone, 'mobile-atlas');
   await exerciseDiscoveryMap(phone, 'mobile Atlas', { capturePrefix: 'mobile-discovery' });
   await exerciseConstellationsStory(phone, 'mobile', { mobile: true, capturePrefix: 'mobile-story' });
+  await exerciseYouAreHereStory(phone, 'mobile', { mobile: true, capturePrefix: 'mobile-you-are-here' });
   await phone.getByLabel('Search planets or host stars').fill('K2-18 b');
   await phone.locator('.search-results button').filter({ hasText: 'K2-18 b' }).first().click();
   await ready(phone, 'system');
@@ -2375,6 +2545,7 @@ try {
   await ready(quiet, 'atlas');
   await exerciseDiscoveryMap(quiet, 'reduced-motion Atlas', { capturePrefix: 'desktop-discovery-reduced-motion' });
   await exerciseConstellationsStory(quiet, 'reduced-motion', { capturePrefix: 'desktop-story-reduced-motion' });
+  await exerciseYouAreHereStory(quiet, 'reduced-motion', { capturePrefix: 'desktop-you-are-here-reduced-motion' });
   await quiet.goto(`${base}/?planet=Kepler-16+b&view=system&from=atlas`, { waitUntil: 'networkidle' });
   await ready(quiet, 'system');
   await noOverflow(quiet, 'reduced-motion circumbinary system');
@@ -2588,6 +2759,7 @@ try {
   await fallbackPage.locator('.static-atlas').waitFor();
   await exerciseDiscoveryMap(fallbackPage, 'no-WebGL Atlas', { capturePrefix: 'desktop-static-discovery' });
   await exerciseConstellationsStory(fallbackPage, 'no-WebGL', { staticMode: true, capturePrefix: 'desktop-static-story' });
+  await exerciseYouAreHereStory(fallbackPage, 'no-WebGL', { staticMode: true, capturePrefix: 'desktop-static-you-are-here' });
   await fallbackContext.close();
 
   const errorContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });

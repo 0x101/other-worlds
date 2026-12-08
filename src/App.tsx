@@ -9,6 +9,7 @@ import JourneysPanel from './components/JourneysPanel';
 import OrbitalFingerprint from './components/OrbitalFingerprint';
 import ShareDialog from './components/ShareDialog';
 import StoryShareDialog from './components/StoryShareDialog';
+import StoryMomentControls from './components/StoryMomentControls';
 import Expedition from './components/Expedition';
 import DiscoveryFootprints from './components/DiscoveryFootprints';
 import type { Catalogue, ExperienceName, JourneyState, PlanetRow, Provenance, ShareTemplate, TraceabilityCatalogue, ViewName } from './types';
@@ -20,13 +21,16 @@ import { SOLAR_SNAPSHOT, lookBackGeometry } from './lib/goldenPath';
 import { GAIA_NEIGHBOURHOOD, formatGaiaTime, type GaiaObserver, type GaiaStar } from './lib/gaia';
 import { ISS_EXPEDITION } from './lib/iss';
 import { MOON_EXPEDITION } from './lib/moon';
-import { END_OF_CONSTELLATIONS, storyMoment, storyObserver, type StoryStep } from './lib/stories';
+import { storyDefinition, storyMoment, type StoryName, type StoryStep } from './lib/stories';
 
-function positionLabel(view: ViewName, planet: PlanetRow | null, gaiaYearOffset: number, gaiaObserver: GaiaObserver, storyStep: StoryStep | null): string {
+function positionLabel(view: ViewName, planet: PlanetRow | null, gaiaYearOffset: number, gaiaObserver: GaiaObserver, story: StoryName | null, storyStep: StoryStep | null): string {
+  if (story && storyStep) {
+    const definition = storyDefinition(story);
+    return `${definition.title} / moment ${storyStep} of ${definition.moments.length} / ${storyMoment(story, storyStep).shortLabel}`;
+  }
   if (view === 'system') return planet?.hostname ?? 'Exoplanet system';
   if (view === 'planet') return planet ? `${planet.pl_name} / portrait` : 'Planet portrait';
   if (view === 'lookback') return `Looking home / ${planet?.hostname ?? 'unknown host'}`;
-  if (view === 'neighbourhood' && storyStep) return `The End of Constellations / moment ${storyStep} of 3 / ${storyMoment(storyStep).shortLabel}`;
   return {
     earth: 'Earth / you are here',
     solar: 'Solar System / selected epoch',
@@ -99,8 +103,26 @@ export default function App() {
   }, [navigate]);
 
   const selectStoryStep = useCallback((storyStep: StoryStep) => {
+    const story = journeyRef.current.story;
+    if (!story) return;
+    const moment = storyMoment(story, storyStep);
     setSelectedGaia(null);
-    navigate({ story: END_OF_CONSTELLATIONS, storyStep, gaiaObserver: storyObserver(storyStep) });
+    setSolarPlaying(false);
+    navigate({
+      view: moment.view,
+      story,
+      storyStep,
+      solarEpoch: moment.view === 'solar' ? solarEpochRef.current : journeyRef.current.solarEpoch,
+      issEpoch: null,
+      moonEpoch: null,
+      gaiaObserver: moment.observer,
+      planetName: moment.planetName ?? null,
+      origin: 'neighbourhood',
+      experience: 'wonder',
+      evidenceOpen: false,
+      shareTemplate: null,
+      camera: DEFAULT_JOURNEY.camera,
+    });
   }, [navigate]);
 
   const selectGalacticFrame = useCallback((galacticFrame: boolean) => {
@@ -229,24 +251,31 @@ export default function App() {
     goToView('atlas');
   }
 
-  function startStory() {
+  function startStory(story: StoryName) {
+    const moment = storyMoment(story, 1);
+    const solarEpoch = DEFAULT_JOURNEY.solarEpoch;
+    solarEpochRef.current = solarEpoch;
     setJourneysOpen(false);
     setStoryShareOpen(false);
     setSelectedGaia(null);
+    setSolarPlaying(false);
+    setSolarReadoutEpoch(solarEpoch);
     navigate({
-      view: 'neighbourhood',
-      story: END_OF_CONSTELLATIONS,
+      view: moment.view,
+      story,
       storyStep: 1,
+      solarEpoch,
       gaiaYearOffset: 0,
-      gaiaObserver: 'sun',
+      gaiaObserver: moment.observer,
       galacticFrame: false,
-      planetName: null,
+      planetName: moment.planetName ?? null,
       origin: 'neighbourhood',
       experience: 'wonder',
       evidenceOpen: false,
       shareTemplate: null,
       issEpoch: null,
       moonEpoch: null,
+      camera: DEFAULT_JOURNEY.camera,
     });
   }
 
@@ -267,7 +296,7 @@ export default function App() {
       return;
     }
     const origin = current.view === 'atlas' ? 'atlas' : current.planetName ? current.origin : 'neighbourhood';
-    navigate({ view: 'system', planetName: planet.pl_name, origin, experience: 'wonder', evidenceOpen: false, shareTemplate: null, camera: DEFAULT_JOURNEY.camera });
+    navigate({ view: 'system', planetName: planet.pl_name, origin, experience: 'wonder', evidenceOpen: false, shareTemplate: null, story: null, storyStep: null, camera: DEFAULT_JOURNEY.camera });
   }
 
   function goBack() {
@@ -283,7 +312,7 @@ export default function App() {
 
   function openShare() {
     if (!selected) return;
-    navigate({ shareTemplate: 'portrait', evidenceOpen: false });
+    navigate({ shareTemplate: 'portrait', evidenceOpen: false, story: null, storyStep: null });
   }
 
   function closeShare() {
@@ -295,6 +324,8 @@ export default function App() {
   }
 
   const hasWorld = journey.view === 'system' || journey.view === 'planet';
+  const currentStoryMoment = journey.story && journey.storyStep ? storyMoment(journey.story, journey.storyStep) : null;
+  const systemStoryMoment = journey.view === 'system' && currentStoryMoment?.view === 'system' ? currentStoryMoment : null;
   const issActive = journey.view === 'earth' && journey.issEpoch !== null;
   const moonActive = journey.view === 'earth' && journey.moonEpoch !== null;
   const earthExpeditionActive = issActive || moonActive;
@@ -339,7 +370,7 @@ export default function App() {
           <Orbit size={25} strokeWidth={1.25} />
           <span>OTHER<br />WORLDS</span>
         </button>
-        <div className="journey-position" aria-live="polite">{issActive ? 'Earth / ISS selected epoch' : moonActive ? 'Earth / Moon selected epoch' : journey.view === 'solar' && solarApproach ? `Solar System / close study / ${solarApproach}` : positionLabel(journey.view, selected, journey.gaiaYearOffset, journey.gaiaObserver, journey.storyStep)}</div>
+        <div className="journey-position" aria-live="polite">{issActive ? 'Earth / ISS selected epoch' : moonActive ? 'Earth / Moon selected epoch' : journey.view === 'solar' && solarApproach ? `Solar System / close study / ${solarApproach}` : positionLabel(journey.view, selected, journey.gaiaYearOffset, journey.gaiaObserver, journey.story, journey.storyStep)}</div>
         <nav className="header-actions" aria-label="View actions">
           {hasWorld && selected && <button className="text-button evidence-open" onClick={() => openExperience('observatory')}>Evidence</button>}
           {hasWorld && selected && <button className="icon-button" onClick={openShare} aria-label="Share this world"><Share2 size={18} /></button>}
@@ -366,7 +397,7 @@ export default function App() {
         </section>
       )}
 
-      {catalogue && <Expedition catalogue={catalogue} view={journey.view} planet={selected} gaiaStar={selectedGaia} solarEpoch={solarReadoutEpoch} solarApproach={solarApproach} issEpoch={journey.issEpoch} moonEpoch={journey.moonEpoch} gaiaYearOffset={journey.gaiaYearOffset} gaiaObserver={journey.gaiaObserver} galacticFrame={journey.galacticFrame} storyStep={journey.storyStep} solarPlaying={solarPlaying} solarPlaybackRate={solarPlaybackRate} reducedMotion={reducedMotion} staticMode={sceneFailed} onView={goToView} onSelect={selectPlanet} onGaiaSelect={setSelectedGaia} onSolarApproach={setSolarApproach} onSolarEpoch={selectSolarEpoch} onIssEpoch={changeIssEpoch} onMoonEpoch={changeMoonEpoch} onGaiaYearOffset={selectGaiaYearOffset} onGaiaObserver={selectGaiaObserver} onGalacticFrame={selectGalacticFrame} onStoryStep={selectStoryStep} onStoryExit={() => navigate({ story: null, storyStep: null })} onStoryShare={() => setStoryShareOpen(true)} onSolarPlayingChange={setSolarPlaying} onSolarPlaybackRateChange={setSolarPlaybackRate} />}
+      {catalogue && <Expedition catalogue={catalogue} view={journey.view} planet={selected} gaiaStar={selectedGaia} solarEpoch={solarReadoutEpoch} solarApproach={solarApproach} issEpoch={journey.issEpoch} moonEpoch={journey.moonEpoch} gaiaYearOffset={journey.gaiaYearOffset} gaiaObserver={journey.gaiaObserver} galacticFrame={journey.galacticFrame} story={journey.story} storyStep={journey.storyStep} solarPlaying={solarPlaying} solarPlaybackRate={solarPlaybackRate} reducedMotion={reducedMotion} staticMode={sceneFailed} onView={goToView} onSelect={selectPlanet} onGaiaSelect={setSelectedGaia} onSolarApproach={setSolarApproach} onSolarEpoch={selectSolarEpoch} onIssEpoch={changeIssEpoch} onMoonEpoch={changeMoonEpoch} onGaiaYearOffset={selectGaiaYearOffset} onGaiaObserver={selectGaiaObserver} onGalacticFrame={selectGalacticFrame} onStoryStart={() => startStory('you-are-here')} onStoryStep={selectStoryStep} onStoryExit={() => navigate({ story: null, storyStep: null })} onStoryShare={() => setStoryShareOpen(true)} onSolarPlayingChange={setSolarPlaying} onSolarPlaybackRateChange={setSolarPlaybackRate} />}
       {catalogue && !sceneFailed && (journey.view === 'earth' || journey.view === 'solar' || journey.view === 'system') && (
         <button className="scene-fit" onClick={() => { setSolarApproach(null); setFitRequest((request) => request + 1); }} aria-label={journey.view === 'system' ? `Fit ${selected?.hostname ?? 'system'} system` : journey.view === 'earth' ? 'Fit Earth' : 'Fit Solar System'} title="Fit the whole place in the usable view">
           <Maximize2 size={15} /><span>Fit place</span>
@@ -391,16 +422,16 @@ export default function App() {
 
       {catalogue && selected && hasWorld && world && (
         <>
-          <section className="world-intro" data-system-architecture={journey.view === 'system' ? architecture?.kind : undefined}>
-            <button className="back-button" onClick={goBack}><ArrowLeft size={16} />{journey.view === 'planet' ? 'Back to the system' : journey.origin === 'atlas' ? 'Back to the observed sky' : 'Back to nearby suns'}</button>
+          <section className={`world-intro${systemStoryMoment ? ' story-active' : ''}`} data-system-architecture={journey.view === 'system' ? architecture?.kind : undefined} data-story-step={systemStoryMoment?.step}>
+            <button className="back-button story-exit" onClick={() => systemStoryMoment ? navigate({ story: null, storyStep: null }) : goBack()}><ArrowLeft size={16} />{systemStoryMoment ? 'Leave the story' : journey.view === 'planet' ? 'Back to the system' : journey.origin === 'atlas' ? 'Back to the observed sky' : 'Back to nearby suns'}</button>
             <nav className="experience-nav" aria-label="Interpretation mode">
               {(['wonder', 'observatory'] as ExperienceName[]).map((experience) => (
                 <button key={experience} className={journey.experience === experience ? 'active' : ''} aria-pressed={journey.experience === experience} onClick={() => openExperience(experience)}>{experience === 'wonder' ? 'Wonder' : 'Observatory'}</button>
               ))}
             </nav>
-            <span className="section-label">{journey.view === 'planet' ? `${world.kindLabel} / DERIVED CLASS` : `${siblings.length} CATALOGUED ${siblings.length === 1 ? 'WORLD' : 'WORLDS'} / ${selected.hostname}`}</span>
-            <h1>{journey.view === 'planet' ? selected.pl_name : selected.hostname}</h1>
-            {journey.view === 'system' ? <p><span className="system-architecture-line">{architecture?.kind === 'single-star' ? `One star. ${siblings.length} catalogued worlds.` : architecture?.kind === 'circumbinary' ? `Two stars. ${selected.pl_name} orbits the binary.` : architecture?.kind === 'multi-star' ? `Archive reports ${architecture.starCount} bound stars. Companion geometry is not reconstructed.` : 'The archive leaves this system’s architecture incomplete; no companion geometry is reconstructed.'}</span><br />Now inspecting <strong>{selected.pl_name}</strong><br />{formatValue(selected.sy_dist, 'pc')} from Earth · discovered {formatValue(selected.disc_year)}</p> : <p>A portrait shaped by evidence.<br />A world that remains, in part, imagined.</p>}
+            <span className="section-label">{systemStoryMoment && journey.story ? `${storyDefinition(journey.story).title} / moment ${systemStoryMoment.step} of ${storyDefinition(journey.story).moments.length} · ${selected.hostname}` : journey.view === 'planet' ? `${world.kindLabel} / DERIVED CLASS` : `${siblings.length} CATALOGUED ${siblings.length === 1 ? 'WORLD' : 'WORLDS'} / ${selected.hostname}`}</span>
+            <h1>{systemStoryMoment ? <>{systemStoryMoment.title[0]}<br /><em>{systemStoryMoment.title[1]}</em></> : journey.view === 'planet' ? selected.pl_name : selected.hostname}</h1>
+            {systemStoryMoment ? <p>{systemStoryMoment.body}</p> : journey.view === 'system' ? <p><span className="system-architecture-line">{architecture?.kind === 'single-star' ? `One star. ${siblings.length} catalogued worlds.` : architecture?.kind === 'circumbinary' ? `Two stars. ${selected.pl_name} orbits the binary.` : architecture?.kind === 'multi-star' ? `Archive reports ${architecture.starCount} bound stars. Companion geometry is not reconstructed.` : 'The archive leaves this system’s architecture incomplete; no companion geometry is reconstructed.'}</span><br />Now inspecting <strong>{selected.pl_name}</strong><br />{formatValue(selected.sy_dist, 'pc')} from Earth · discovered {formatValue(selected.disc_year)}</p> : <p>A portrait shaped by evidence.<br />A world that remains, in part, imagined.</p>}
             <div className="world-facts">
               <div><span>Radius</span><strong>{formatValue(selected.pl_rade, 'R⊕')}</strong></div>
               <div><span>Equilibrium</span><strong>{formatValue(selected.pl_eqt, 'K', 0)}</strong></div>
@@ -411,8 +442,8 @@ export default function App() {
           {journey.view === 'system' && (
             <>
               <div className="system-fingerprint"><OrbitalFingerprint planets={siblings} /></div>
-              <div className="system-actions">
-                <button className="primary-button" onClick={() => navigate({ view: 'planet', camera: DEFAULT_JOURNEY.camera, evidenceOpen: false, shareTemplate: null })}>Approach {selected.pl_name} <ArrowRight size={18} /></button>
+              <div className={`system-actions${systemStoryMoment ? ' story-system-actions' : ''}`}>
+                {systemStoryMoment && journey.story ? <StoryMomentControls story={journey.story} step={systemStoryMoment.step} onStep={selectStoryStep} onShare={() => setStoryShareOpen(true)} onHome={() => goToView('earth')} /> : <button className="primary-button" onClick={() => navigate({ view: 'planet', camera: DEFAULT_JOURNEY.camera, evidenceOpen: false, shareTemplate: null })}>Approach {selected.pl_name} <ArrowRight size={18} /></button>}
                 <span>{architecture?.kind === 'circumbinary' ? 'Archive planet orbit · compressed radii · companion marker, separation & phases imagined' : architecture?.kind === 'single-star' ? 'Archive orbit fields · compressed radii · illustrative phases' : 'Compressed orbital display · companions not reconstructed · phases illustrative'}</span>
               </div>
               <div className="sibling-rail" aria-label={`Worlds in the ${selected.hostname} system`}>

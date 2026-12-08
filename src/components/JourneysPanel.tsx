@@ -3,11 +3,12 @@ import type { Catalogue, PlanetRow } from '../types';
 import { CURATED_JOURNEYS, journeyWorlds } from '../lib/wonder';
 import { formatValue } from '../lib/world';
 import { useDialogFocus } from '../lib/useDialogFocus';
+import { STORY_NAMES, storyDefinition, type StoryName } from '../lib/stories';
 
 interface JourneysPanelProps {
   catalogue: Catalogue;
   onSelect: (planet: PlanetRow) => void;
-  onStartStory: () => void;
+  onStartStory: (story: StoryName) => void;
   onClose: () => void;
 }
 
@@ -21,11 +22,18 @@ export default function JourneysPanel({ catalogue, onSelect, onStartStory, onClo
           <div><span className="section-label">Curated journeys / real catalogue entries</span><h2 id="journeys-title">Follow a curiosity.</h2></div>
           <button className="icon-button" onClick={onClose} aria-label="Close curated journeys"><X size={20} /></button>
         </header>
-        <p className="journeys-intro">One authored shift in perspective, then three ways into the archive. No synthetic destinations, invented weather, or promises of habitability.</p>
-        <article className="authored-story">
-          <div><span className="section-label">Authored story / Gaia DR3 neighbourhood</span><h3>The End of Constellations</h3><p>Begin at the Sun, shift to Barnard’s Star, and look home again. The six retained stars are real; only their connecting thread is imagined.</p></div>
-          <button className="primary-button" onClick={onStartStory}>Begin the three-moment story <ArrowRight size={17} /></button>
-        </article>
+        <p className="journeys-intro">Two authored shifts in perspective, then three ways into the archive. No synthetic destinations, invented weather, or promises of habitability.</p>
+        <div className="authored-stories" aria-label="Authored stories">
+          {STORY_NAMES.map((story) => {
+            const definition = storyDefinition(story);
+            return (
+              <article className="authored-story" data-story={story} key={story}>
+                <div><span className="section-label">Authored story / {definition.moments.length} connected moments</span><h3>{definition.title}</h3><p>{definition.description}</p></div>
+                <button className="primary-button" onClick={() => onStartStory(story)}>{definition.action} <ArrowRight size={17} /></button>
+              </article>
+            );
+          })}
+        </div>
         <div className="journey-list">
           {CURATED_JOURNEYS.map((journey) => {
             const worlds = journeyWorlds(catalogue, journey);
