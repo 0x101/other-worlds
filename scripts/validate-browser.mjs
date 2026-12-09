@@ -164,7 +164,7 @@ async function exerciseConstellationsStory(page, label, { staticMode = false, mo
   await wait('atlas');
   await activate(page.getByRole('button', { name: 'Follow a curated journey' }));
   await page.getByRole('dialog').waitFor();
-  check(`${label}: two authored stories join—not replace—the three catalogue journeys`, await page.locator('.authored-story').count() === 2 && await page.locator('.journey-list article').count() === 3 && await page.locator('.journey-list article').first().locator('.journey-stops button').count() === 7);
+  check(`${label}: three authored stories join—not replace—the three catalogue journeys`, await page.locator('.authored-story').count() === 3 && await page.locator('.journey-list article').count() === 3 && await page.locator('.journey-list article').first().locator('.journey-stops button').count() === 7);
   await activate(page.getByRole('button', { name: 'Begin the three-moment story' }));
   await wait('neighbourhood');
   await rememberScene();
@@ -394,6 +394,7 @@ async function exerciseYouAreHereStory(page, label, { staticMode = false, mobile
   check(`${label}: moment four arrives at the real seven-world TRAPPIST-1 system`, new URL(page.url()).search === '?planet=TRAPPIST-1+e&view=system&story=you-are-here&storyStep=4' && await page.locator('.sibling-rail button').count() === 7 && await page.locator('.world-intro > p').textContent().then((text) => text?.includes('phases illustrative')) && await sameScene());
   await noOverflow(page, `${label} You Are Here system`);
   await geometryCheck('system');
+  if (staticMode) await checkStaticSystemStoryClearance(page, label);
   await capture('system');
 
   await activate(page.getByRole('button', { name: 'Look back toward home' }));
@@ -458,6 +459,166 @@ async function exerciseYouAreHereStory(page, label, { staticMode = false, mobile
   await wait('earth');
   check(`${label}: misplaced story state fails closed to ordinary Earth`, await page.locator('.app').getAttribute('data-story') === null && await page.getByRole('button', { name: 'Begin You Are Here' }).isVisible());
   await activate(page.getByRole('button', { name: 'Explore the exoplanet atlas' }));
+  await wait('atlas');
+}
+
+async function checkStaticSystemStoryClearance(page, label) {
+  const geometry = await page.evaluate(() => {
+    const box = (selector) => {
+      const rect = document.querySelector(selector).getBoundingClientRect();
+      return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right };
+    };
+    const overlaps = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
+    const note = box('.static-system-home-note');
+    const controls = box('.system-actions');
+    const siblings = box('.sibling-rail');
+    return { note, controls, siblings, clearsControls: !overlaps(note, controls), clearsSiblings: !overlaps(note, siblings) };
+  });
+  check(`${label}: static system home evidence clears story controls and sibling worlds`, geometry.clearsControls && geometry.clearsSiblings, geometry);
+}
+
+async function exerciseWorldStory(page, label, { staticMode = false, mobile = false, capturePrefix = null } = {}) {
+  const activate = (locator) => mobile ? locator.tap() : locator.click();
+  const wait = async (view) => {
+    if (staticMode) await page.waitForFunction((expected) => document.querySelector('.app')?.dataset.view === expected && !document.querySelector('.loading-state'), view);
+    else await ready(page, view);
+  };
+  const capture = async (name) => { if (capturePrefix) await shot(page, `${capturePrefix}-${name}`); };
+  const rememberScene = () => page.evaluate(() => { window.__worldStoryCanvas = document.querySelector('.scene-canvas canvas'); });
+  const sameScene = () => page.evaluate((isStatic) => isStatic
+    ? Boolean(document.querySelector('[data-testid="static-scene"]')) && !document.querySelector('.scene-canvas canvas')
+    : Boolean(window.__worldStoryCanvas && window.__worldStoryCanvas === document.querySelector('.scene-canvas canvas')), staticMode);
+  const geometryCheck = async (view) => {
+    if (!mobile) return;
+    const geometry = await page.evaluate((currentView) => {
+      const box = (selector) => {
+        const element = document.querySelector(selector);
+        if (!element) return null;
+        const rect = element.getBoundingClientRect();
+        return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right, width: rect.width, height: rect.height };
+      };
+      return {
+        narrative: box(currentView === 'lookback' ? '.lookback-copy' : '.world-intro'),
+        controls: [...document.querySelectorAll('.story-controls button')].map((element) => {
+          const rect = element.getBoundingClientRect();
+          return { label: element.getAttribute('aria-label') ?? element.textContent, top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height, left: rect.left, right: rect.right };
+        }),
+        storyControls: box('.story-controls'),
+        guide: box('.wonder-panel'),
+        sibling: box('.sibling-rail'),
+        actions: box(currentView === 'planet' ? '.planet-actions' : '.system-actions'),
+        disclosure: box('.expedition-disclosure'),
+        home: box('.home-marker'),
+        width: innerWidth,
+        height: innerHeight,
+      };
+    }, view);
+    const overlap = geometry.controls.some((control, index) => geometry.controls.slice(index + 1).some((other) => Math.min(control.right, other.right) - Math.max(control.left, other.left) > 0.5 && Math.min(control.bottom, other.bottom) - Math.max(control.top, other.top) > 0.5));
+    const targets = geometry.controls.length === (view === 'system' ? 5 : 6) && !overlap && geometry.controls.every((control) => control.width >= 44 && control.height >= 44 && control.left >= 0 && control.right <= geometry.width);
+    let composition = true;
+    if (view === 'system') composition = geometry.narrative.bottom <= geometry.sibling.top + 1 && geometry.sibling.bottom <= geometry.actions.top + 1;
+    else if (view === 'planet') composition = geometry.narrative.bottom <= geometry.guide.top + 1 && geometry.guide.bottom <= geometry.storyControls.top + 1 && geometry.storyControls.bottom <= geometry.height;
+    else if (view === 'lookback') composition = geometry.narrative.bottom <= geometry.home.top + 1 && geometry.home.bottom <= geometry.storyControls.top + 1 && geometry.storyControls.bottom <= geometry.disclosure.top + 1;
+    check(`${label}: ${view} encounter controls are 44px and preserve the portrait/scientific composition`, targets && composition, geometry);
+  };
+
+  await wait('atlas');
+  await activate(page.getByRole('button', { name: 'Follow a curated journey' }));
+  await page.getByRole('dialog').waitFor();
+  check(`${label}: three authored stories join—not replace—the three catalogue journeys`, await page.locator('.authored-story').count() === 3 && await page.locator('.journey-list article').count() === 3 && await page.locator('.journey-list article').first().locator('.journey-stops button').count() === 7);
+  await activate(page.getByRole('button', { name: 'Begin the three-moment encounter' }));
+  await wait('system');
+  await rememberScene();
+  check(`${label}: encounter opens the canonical seven-world TRAPPIST-1 system on the persistent scene`, new URL(page.url()).search === '?planet=TRAPPIST-1+e&view=system&story=a-world-around-another-star&storyStep=1' && await page.locator('.sibling-rail button').count() === 7 && await page.locator('.world-intro > p').textContent().then((text) => text?.includes('phases illustrative') && text?.includes('not an observed flyby')) && await sameScene());
+  await noOverflow(page, `${label} world-story system`);
+  await geometryCheck('system');
+  if (staticMode) await checkStaticSystemStoryClearance(page, label);
+  await capture('system');
+
+  await activate(page.getByRole('button', { name: 'Approach TRAPPIST-1 e' }));
+  await wait('planet');
+  check(`${label}: portrait moment retains archive evidence beside explicitly imagined art`, new URL(page.url()).search === '?planet=TRAPPIST-1+e&view=planet&story=a-world-around-another-star&storyStep=2&az=0.000&el=0.080' && await page.locator('.wonder-panel').isVisible() && await page.locator('.world-intro > p').textContent().then((text) => text?.includes('measured and derived evidence') && text?.includes('not an observed surface')) && await page.getByText(/Illustrative terrain · seed/).isVisible() && await sameScene());
+  if (staticMode) check(`${label}: portrait encounter retains its equivalent still reconstruction`, await page.locator('.static-planet').isVisible() && await sameScene());
+  if (label.includes('reduced-motion')) check(`${label}: portrait encounter removes animation and timed transitions`, await sameScene() && await page.locator('.story-controls').evaluate((element) => getComputedStyle(element).animationName === 'none') && await page.locator('.journey-wipe').evaluate((element) => getComputedStyle(element).display === 'none'));
+  await noOverflow(page, `${label} world-story portrait`);
+  await geometryCheck('planet');
+  const portraitClearance = await page.evaluate(() => {
+    const box = (selector) => {
+      const rect = document.querySelector(selector).getBoundingClientRect();
+      return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right };
+    };
+    return { guide: box('.wonder-panel'), controls: box('.story-controls'), viewportWidth: innerWidth, viewportHeight: innerHeight };
+  });
+  check(`${label}: portrait field guide stays inside the viewport and clears every story control`, portraitClearance.guide.bottom <= portraitClearance.controls.top + 1 && portraitClearance.guide.top >= 0 && portraitClearance.controls.bottom <= portraitClearance.viewportHeight && portraitClearance.guide.left >= 0 && portraitClearance.guide.right <= portraitClearance.viewportWidth, portraitClearance);
+  await capture('portrait');
+
+  const shareTrigger = page.getByRole('button', { name: 'Share this moment' });
+  await activate(shareTrigger);
+  await page.getByRole('dialog', { name: 'Share this perspective.' }).waitFor();
+  await page.locator('.story-share-dialog').evaluate(async (dialog) => { await Promise.all(dialog.getAnimations().map((animation) => animation.finished)); });
+  const shareInput = page.locator('#story-exact-link');
+  const sharedUrl = await shareInput.inputValue();
+  check(`${label}: portrait Share preserves exact world, story, and camera state`, sharedUrl === page.url() && sharedUrl.includes('storyStep=2') && sharedUrl.includes('az=0.000&el=0.080') && !sharedUrl.includes('share=') && await page.locator('.story-share-preview').textContent().then((text) => text?.includes('not an observed surface')) && await sameScene());
+  await page.keyboard.press('Shift+Tab');
+  check(`${label}: world-story Share contains reverse keyboard focus`, await page.evaluate(() => document.querySelector('.story-share-dialog')?.contains(document.activeElement) && document.activeElement?.textContent?.includes('Copy exact story link')));
+  if (mobile) {
+    check(`${label}: mobile world-story Share keeps its link and copy action tappable`, await shareInput.evaluate((element) => element.getBoundingClientRect().height >= 44) && await page.getByRole('button', { name: 'Copy exact story link' }).evaluate((element) => element.getBoundingClientRect().height >= 44));
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => Promise.reject(new Error('Clipboard blocked for world-story validation')) } }));
+    await activate(page.getByRole('button', { name: 'Copy exact story link' }));
+    check(`${label}: blocked clipboard selects the exact portrait link for manual recovery`, await shareInput.evaluate((element) => document.activeElement === element && element.selectionStart === 0 && element.selectionEnd === element.value.length));
+  } else if (label === 'desktop') {
+    await page.getByRole('button', { name: 'Copy exact story link' }).click();
+    check(`${label}: copied portrait link is the exact reopen URL`, await page.evaluate(() => navigator.clipboard.readText()) === sharedUrl);
+  }
+  await noOverflow(page, `${label} world-story Share`);
+  await capture('share');
+  await page.keyboard.press('Escape');
+  check(`${label}: Escape closes world-story Share and restores its trigger`, await page.getByRole('dialog').count() === 0 && await shareTrigger.evaluate((element) => document.activeElement === element));
+
+  await page.goto(sharedUrl, { waitUntil: 'networkidle' });
+  await wait('planet');
+  await rememberScene();
+  check(`${label}: exact reopen restores the canonical TRAPPIST-1 e portrait moment`, page.url() === sharedUrl && await page.locator('.app').getAttribute('data-story-step') === '2' && await page.locator('.wonder-panel').isVisible() && await sameScene());
+  await activate(page.getByRole('button', { name: 'Turn toward home' }));
+  await wait('lookback');
+  const finalUrl = page.url();
+  check(`${label}: final encounter is a schematic archive-direction look-back, never an observed sky`, new URL(page.url()).search === '?planet=TRAPPIST-1+e&view=lookback&story=a-world-around-another-star&storyStep=3' && await page.locator('.home-marker').isVisible() && await page.locator('.lookback-copy > p').textContent().then((text) => text?.includes('Earth remains unresolved') && text?.includes('not an observed sky') && text?.includes('Published Earth–system distance')) && await sameScene());
+  await noOverflow(page, `${label} world-story look-back`);
+  await geometryCheck('lookback');
+  await capture('lookback');
+
+  await activate(page.getByRole('button', { name: 'Previous moment' }));
+  await wait('planet');
+  check(`${label}: Previous returns to the portrait without replacing the scene`, new URL(page.url()).searchParams.get('storyStep') === '2' && await page.locator('.wonder-panel').isVisible() && await sameScene());
+  await activate(page.getByRole('button', { name: 'Moment 1: Seven worlds' }));
+  await wait('system');
+  check(`${label}: direct moment navigation restores the real seven-world system`, new URL(page.url()).searchParams.get('storyStep') === '1' && await page.locator('.sibling-rail button').count() === 7 && await sameScene());
+  await activate(page.getByRole('button', { name: 'TRAPPIST-1 b. Archive orbit fields; illustrative phase.', exact: true }));
+  await page.getByRole('button', { name: 'Back to nearby suns' }).waitFor();
+  check(`${label}: ordinary sibling navigation exits without a contradictory canonical world`, !page.url().includes('story=') && page.url().includes('planet=TRAPPIST-1+b') && await page.getByRole('button', { name: 'Back to nearby suns' }).isVisible());
+
+  await page.goto(sharedUrl, { waitUntil: 'networkidle' });
+  await wait('planet');
+  await activate(page.getByRole('button', { name: 'Evidence', exact: true }));
+  await page.getByRole('dialog').waitFor();
+  check(`${label}: entering Observatory exits the story and preserves the selected world’s evidence`, !page.url().includes('story=') && page.url().includes('mode=observatory') && await page.getByRole('dialog').isVisible());
+  await page.keyboard.press('Escape');
+  check(`${label}: closing Observatory retains the ordinary portrait`, await page.getByRole('dialog').count() === 0 && await page.locator('.app').getAttribute('data-story') === null && await page.getByRole('button', { name: 'Inspect the evidence' }).isVisible());
+
+  await page.goto(finalUrl, { waitUntil: 'networkidle' });
+  await wait('lookback');
+  await activate(page.getByRole('button', { name: 'Leave the story' }));
+  check(`${label}: Leave story retains ordinary look-back and its portrait route`, !page.url().includes('story=') && page.url().includes('view=lookback') && await page.getByRole('button', { name: 'Resume TRAPPIST-1 e' }).isVisible());
+  await page.goto(finalUrl, { waitUntil: 'networkidle' });
+  await wait('lookback');
+  await activate(page.getByRole('button', { name: 'Return to Earth', exact: true }));
+  await wait('earth');
+  check(`${label}: final action returns home and clears story and remote destination`, !page.url().includes('story=') && !page.url().includes('planet=') && await page.getByRole('button', { name: 'Leave Earth' }).isVisible());
+
+  await page.goto(`${base}/?planet=TRAPPIST-1+e&view=system&story=a-world-around-another-star&storyStep=2`, { waitUntil: 'networkidle' });
+  await wait('system');
+  check(`${label}: misplaced world-story state fails closed to the ordinary real system`, await page.locator('.app').getAttribute('data-story') === null && await page.getByRole('button', { name: 'Back to nearby suns' }).isVisible());
+  await page.goto(`${base}/?view=atlas`, { waitUntil: 'networkidle' });
   await wait('atlas');
 }
 
@@ -1685,6 +1846,7 @@ try {
   await exerciseDiscoveryMap(page, 'desktop Atlas', { thorough: true, capturePrefix: 'desktop-discovery' });
   await exerciseConstellationsStory(page, 'desktop', { capturePrefix: 'desktop-story' });
   await exerciseYouAreHereStory(page, 'desktop', { capturePrefix: 'desktop-you-are-here' });
+  await exerciseWorldStory(page, 'desktop', { capturePrefix: 'desktop-world-story' });
 
   await page.getByLabel('Search planets or host stars').fill('TRAPPIST-1 e');
   await page.locator('.search-results button').filter({ hasText: 'TRAPPIST-1 e' }).first().click();
@@ -2320,6 +2482,7 @@ try {
   await exerciseDiscoveryMap(phone, 'mobile Atlas', { capturePrefix: 'mobile-discovery' });
   await exerciseConstellationsStory(phone, 'mobile', { mobile: true, capturePrefix: 'mobile-story' });
   await exerciseYouAreHereStory(phone, 'mobile', { mobile: true, capturePrefix: 'mobile-you-are-here' });
+  await exerciseWorldStory(phone, 'mobile', { mobile: true, capturePrefix: 'mobile-world-story' });
   await phone.getByLabel('Search planets or host stars').fill('K2-18 b');
   await phone.locator('.search-results button').filter({ hasText: 'K2-18 b' }).first().click();
   await ready(phone, 'system');
@@ -2546,6 +2709,7 @@ try {
   await exerciseDiscoveryMap(quiet, 'reduced-motion Atlas', { capturePrefix: 'desktop-discovery-reduced-motion' });
   await exerciseConstellationsStory(quiet, 'reduced-motion', { capturePrefix: 'desktop-story-reduced-motion' });
   await exerciseYouAreHereStory(quiet, 'reduced-motion', { capturePrefix: 'desktop-you-are-here-reduced-motion' });
+  await exerciseWorldStory(quiet, 'reduced-motion', { capturePrefix: 'desktop-world-story-reduced-motion' });
   await quiet.goto(`${base}/?planet=Kepler-16+b&view=system&from=atlas`, { waitUntil: 'networkidle' });
   await ready(quiet, 'system');
   await noOverflow(quiet, 'reduced-motion circumbinary system');
@@ -2760,6 +2924,7 @@ try {
   await exerciseDiscoveryMap(fallbackPage, 'no-WebGL Atlas', { capturePrefix: 'desktop-static-discovery' });
   await exerciseConstellationsStory(fallbackPage, 'no-WebGL', { staticMode: true, capturePrefix: 'desktop-static-story' });
   await exerciseYouAreHereStory(fallbackPage, 'no-WebGL', { staticMode: true, capturePrefix: 'desktop-static-you-are-here' });
+  await exerciseWorldStory(fallbackPage, 'no-WebGL', { staticMode: true, capturePrefix: 'desktop-static-world-story' });
   await fallbackContext.close();
 
   const errorContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });

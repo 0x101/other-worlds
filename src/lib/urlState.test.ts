@@ -206,3 +206,34 @@ import { DEFAULT_JOURNEY, journeySearch, parseJourney } from './urlState';
     ]) expect(parseJourney(search).story).toBeNull();
   });
 });
+
+
+describe('A World Around Another Star URL state', () => {
+  it('round-trips all three canonical places and the exact portrait camera', () => {
+    const moments = [
+      { ...DEFAULT_JOURNEY, view: 'system' as const, story: 'a-world-around-another-star' as const, storyStep: 1 as const, planetName: 'TRAPPIST-1 e' },
+      { ...DEFAULT_JOURNEY, view: 'planet' as const, story: 'a-world-around-another-star' as const, storyStep: 2 as const, planetName: 'TRAPPIST-1 e', camera: { azimuth: 0.4, elevation: -0.1 } },
+      { ...DEFAULT_JOURNEY, view: 'lookback' as const, story: 'a-world-around-another-star' as const, storyStep: 3 as const, planetName: 'TRAPPIST-1 e' },
+    ];
+    for (const selected of moments) expect(parseJourney(journeySearch(selected))).toEqual(selected);
+    expect(journeySearch(moments[0])).toBe('?planet=TRAPPIST-1+e&view=system&story=a-world-around-another-star&storyStep=1');
+    expect(journeySearch(moments[1])).toBe('?planet=TRAPPIST-1+e&view=planet&story=a-world-around-another-star&storyStep=2&az=0.400&el=-0.100');
+    expect(journeySearch(moments[2])).toBe('?planet=TRAPPIST-1+e&view=lookback&story=a-world-around-another-star&storyStep=3');
+  });
+
+  it('canonicalizes the destination and fails malformed or misplaced story state closed', () => {
+    expect(parseJourney('?planet=K2-18+b&view=system&story=a-world-around-another-star')).toMatchObject({ story: 'a-world-around-another-star', storyStep: 1, planetName: 'TRAPPIST-1 e' });
+    const portrait = parseJourney('?planet=K2-18+b&view=planet&story=a-world-around-another-star&storyStep=2&mode=observatory&evidence=1&share=portrait');
+    expect(portrait).toMatchObject({ story: 'a-world-around-another-star', storyStep: 2, planetName: 'TRAPPIST-1 e', experience: 'wonder', evidenceOpen: false, shareTemplate: null });
+    expect(journeySearch(portrait)).toBe('?planet=TRAPPIST-1+e&view=planet&story=a-world-around-another-star&storyStep=2&az=0.000&el=0.080');
+    expect(journeySearch({ ...DEFAULT_JOURNEY, view: 'lookback', story: 'a-world-around-another-star', storyStep: 3, planetName: 'K2-18 b', origin: 'atlas', shareTemplate: 'portrait' })).toBe('?planet=TRAPPIST-1+e&view=lookback&story=a-world-around-another-star&storyStep=3');
+    for (const search of [
+      '?planet=TRAPPIST-1+e&view=system&story=a-world-around-another-star&storyStep=0',
+      '?planet=TRAPPIST-1+e&view=lookback&story=a-world-around-another-star&storyStep=4',
+      '?planet=TRAPPIST-1+e&view=planet&story=a-world-around-another-star&storyStep=02',
+      '?planet=TRAPPIST-1+e&view=system&story=a-world-around-another-star&storyStep=2',
+      '?story=a-world-around-another-star&storyStep=1',
+      '?planet=TRAPPIST-1+e&view=planet&story=a-world-around-another-star&storyStep=2&storyStep=3',
+    ]) expect(parseJourney(search).story).toBeNull();
+  });
+});

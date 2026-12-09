@@ -73,6 +73,12 @@ describe('finished Share template mapping', () => {
     expect(url).toBe('http://localhost:7100/?planet=TRAPPIST-1+e&view=lookback&story=you-are-here&storyStep=5');
   });
 
+  it('reopens the exact portrait moment with its canonical world and camera', () => {
+    const journey = { ...DEFAULT_JOURNEY, view: 'planet' as const, story: 'a-world-around-another-star' as const, storyStep: 2 as const, planetName: 'K2-18 b', camera: { azimuth: 0.4, elevation: -0.1 } };
+    const url = exactJourneyUrl(journey, 'http://localhost:7100/?view=atlas#fragment');
+    expect(url).toBe('http://localhost:7100/?planet=TRAPPIST-1+e&view=planet&story=a-world-around-another-star&storyStep=2&az=0.400&el=-0.100');
+  });
+
   it('provides high-resolution dimensions and stable filenames for all templates', () => {
     for (const template of ['portrait', 'field-note', 'orbital-study'] as const) {
       expect(SHARE_TEMPLATE_SPECS[template].width).toBeGreaterThanOrEqual(1800);

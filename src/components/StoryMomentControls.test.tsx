@@ -35,6 +35,22 @@ describe('authored story moment controls', () => {
     expect(onShare).toHaveBeenCalledOnce();
   });
 
+  it('moves from the archive system into the imagined portrait before looking home', () => {
+    const onStep = vi.fn();
+    const onHome = vi.fn();
+    const { rerender } = render(<StoryMomentControls story="a-world-around-another-star" step={1} onStep={onStep} onShare={vi.fn()} onHome={onHome} />);
+    expect(screen.getByRole('navigation', { name: 'A World Around Another Star moments' }).querySelectorAll('button')).toHaveLength(3);
+    fireEvent.click(screen.getByRole('button', { name: 'Approach TRAPPIST-1 e' }));
+    expect(onStep).toHaveBeenCalledWith(2);
+    rerender(<StoryMomentControls story="a-world-around-another-star" step={2} onStep={onStep} onShare={vi.fn()} onHome={onHome} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Turn toward home' }));
+    expect(onStep).toHaveBeenCalledWith(3);
+    rerender(<StoryMomentControls story="a-world-around-another-star" step={3} onStep={onStep} onShare={vi.fn()} onHome={onHome} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Return to Earth' }));
+    expect(onHome).toHaveBeenCalledOnce();
+    expect(onStep).toHaveBeenCalledTimes(2);
+  });
+
   it('navigates all five You Are Here moments and returns home only at look-back', () => {
     const onStep = vi.fn();
     const onHome = vi.fn();

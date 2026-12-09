@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { END_OF_CONSTELLATIONS, STORIES, YOU_ARE_HERE, normalizeStoryName, normalizeStoryStep, storyMoment, storyObserver } from './stories';
+import { A_WORLD_AROUND_ANOTHER_STAR, END_OF_CONSTELLATIONS, STORIES, YOU_ARE_HERE, normalizeStoryName, normalizeStoryStep, storyMoment, storyObserver } from './stories';
 
 const END_OF_CONSTELLATIONS_MOMENTS = STORIES[END_OF_CONSTELLATIONS].moments;
 const YOU_ARE_HERE_MOMENTS = STORIES[YOU_ARE_HERE].moments;
+const WORLD_STORY_MOMENTS = STORIES[A_WORLD_AROUND_ANOTHER_STAR].moments;
 
 describe('The End of Constellations authored story', () => {
   it('defines exactly three canonical Sun → Barnard → Sun moments', () => {
@@ -57,5 +58,34 @@ describe('You Are Here authored story', () => {
     expect(storyMoment(YOU_ARE_HERE, 4).body).toContain('phases illustrative');
     expect(storyMoment(YOU_ARE_HERE, 5).body).toContain('not an observed view');
     for (const moment of YOU_ARE_HERE_MOMENTS) expect(moment.evidence.length).toBeGreaterThan(30);
+  });
+});
+
+
+describe('A World Around Another Star authored story', () => {
+  it('defines a canonical archive system → portrait → schematic look-back encounter', () => {
+    expect(WORLD_STORY_MOMENTS.map((moment) => moment.step)).toEqual([1, 2, 3]);
+    expect(WORLD_STORY_MOMENTS.map((moment) => moment.view)).toEqual(['system', 'planet', 'lookback']);
+    expect(WORLD_STORY_MOMENTS.map((moment) => moment.planetName)).toEqual(['TRAPPIST-1 e', 'TRAPPIST-1 e', 'TRAPPIST-1 e']);
+    expect(WORLD_STORY_MOMENTS.map((moment) => moment.observer)).toEqual(['sun', 'sun', 'sun']);
+    expect(WORLD_STORY_MOMENTS.at(-1)?.action).toBe('Return to Earth');
+  });
+
+  it('normalizes only its exact name and three strict steps', () => {
+    expect(normalizeStoryName('a-world-around-another-star')).toBe(A_WORLD_AROUND_ANOTHER_STAR);
+    expect(normalizeStoryName('A-World-Around-Another-Star')).toBeNull();
+    expect(normalizeStoryStep(A_WORLD_AROUND_ANOTHER_STAR, null)).toBe(1);
+    expect([1, 2, 3].map((step) => normalizeStoryStep(A_WORLD_AROUND_ANOTHER_STAR, String(step)))).toEqual([1, 2, 3]);
+    for (const invalid of ['', '0', '4', '03', '+1', '1.0', 'planet', ' 1']) expect(normalizeStoryStep(A_WORLD_AROUND_ANOTHER_STAR, invalid)).toBeNull();
+  });
+
+  it('keeps archive evidence, imagined portrait art, and schematic home geometry distinct', () => {
+    expect(storyMoment(A_WORLD_AROUND_ANOTHER_STAR, 1).body).toContain('seven catalogued worlds');
+    expect(storyMoment(A_WORLD_AROUND_ANOTHER_STAR, 1).body).toContain('phases illustrative');
+    expect(storyMoment(A_WORLD_AROUND_ANOTHER_STAR, 2).body).toContain('measured and derived evidence');
+    expect(storyMoment(A_WORLD_AROUND_ANOTHER_STAR, 2).body).toContain('not an observed surface');
+    expect(storyMoment(A_WORLD_AROUND_ANOTHER_STAR, 3).body).toContain('Earth remains unresolved');
+    expect(storyMoment(A_WORLD_AROUND_ANOTHER_STAR, 3).body).toContain('not an observed sky');
+    for (const moment of WORLD_STORY_MOMENTS) expect(moment.evidence.length).toBeGreaterThan(30);
   });
 });

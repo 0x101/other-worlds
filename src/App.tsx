@@ -306,8 +306,10 @@ export default function App() {
   }
 
   function openExperience(experience: ExperienceName) {
-    if (experience === 'observatory') navigate({ view: 'planet', experience, evidenceOpen: true, shareTemplate: null });
-    else navigate({ experience, evidenceOpen: false, shareTemplate: null });
+    const story = experience === journeyRef.current.experience ? journeyRef.current.story : null;
+    const storyStep = story ? journeyRef.current.storyStep : null;
+    if (experience === 'observatory') navigate({ view: 'planet', experience, evidenceOpen: true, shareTemplate: null, story, storyStep });
+    else navigate({ experience, evidenceOpen: false, shareTemplate: null, story, storyStep });
   }
 
   function openShare() {
@@ -325,7 +327,9 @@ export default function App() {
 
   const hasWorld = journey.view === 'system' || journey.view === 'planet';
   const currentStoryMoment = journey.story && journey.storyStep ? storyMoment(journey.story, journey.storyStep) : null;
-  const systemStoryMoment = journey.view === 'system' && currentStoryMoment?.view === 'system' ? currentStoryMoment : null;
+  const worldStoryMoment = currentStoryMoment && (journey.view === 'system' || journey.view === 'planet') && currentStoryMoment.view === journey.view ? currentStoryMoment : null;
+  const systemStoryMoment = journey.view === 'system' ? worldStoryMoment : null;
+  const planetStoryMoment = journey.view === 'planet' ? worldStoryMoment : null;
   const issActive = journey.view === 'earth' && journey.issEpoch !== null;
   const moonActive = journey.view === 'earth' && journey.moonEpoch !== null;
   const earthExpeditionActive = issActive || moonActive;
@@ -422,16 +426,16 @@ export default function App() {
 
       {catalogue && selected && hasWorld && world && (
         <>
-          <section className={`world-intro${systemStoryMoment ? ' story-active' : ''}`} data-system-architecture={journey.view === 'system' ? architecture?.kind : undefined} data-story-step={systemStoryMoment?.step}>
-            <button className="back-button story-exit" onClick={() => systemStoryMoment ? navigate({ story: null, storyStep: null }) : goBack()}><ArrowLeft size={16} />{systemStoryMoment ? 'Leave the story' : journey.view === 'planet' ? 'Back to the system' : journey.origin === 'atlas' ? 'Back to the observed sky' : 'Back to nearby suns'}</button>
+          <section className={`world-intro${worldStoryMoment ? ' story-active' : ''}`} data-system-architecture={journey.view === 'system' ? architecture?.kind : undefined} data-story-step={worldStoryMoment?.step}>
+            <button className="back-button story-exit" onClick={() => worldStoryMoment ? navigate({ story: null, storyStep: null }) : goBack()}><ArrowLeft size={16} />{worldStoryMoment ? 'Leave the story' : journey.view === 'planet' ? 'Back to the system' : journey.origin === 'atlas' ? 'Back to the observed sky' : 'Back to nearby suns'}</button>
             <nav className="experience-nav" aria-label="Interpretation mode">
               {(['wonder', 'observatory'] as ExperienceName[]).map((experience) => (
                 <button key={experience} className={journey.experience === experience ? 'active' : ''} aria-pressed={journey.experience === experience} onClick={() => openExperience(experience)}>{experience === 'wonder' ? 'Wonder' : 'Observatory'}</button>
               ))}
             </nav>
-            <span className="section-label">{systemStoryMoment && journey.story ? `${storyDefinition(journey.story).title} / moment ${systemStoryMoment.step} of ${storyDefinition(journey.story).moments.length} · ${selected.hostname}` : journey.view === 'planet' ? `${world.kindLabel} / DERIVED CLASS` : `${siblings.length} CATALOGUED ${siblings.length === 1 ? 'WORLD' : 'WORLDS'} / ${selected.hostname}`}</span>
-            <h1>{systemStoryMoment ? <>{systemStoryMoment.title[0]}<br /><em>{systemStoryMoment.title[1]}</em></> : journey.view === 'planet' ? selected.pl_name : selected.hostname}</h1>
-            {systemStoryMoment ? <p>{systemStoryMoment.body}</p> : journey.view === 'system' ? <p><span className="system-architecture-line">{architecture?.kind === 'single-star' ? `One star. ${siblings.length} catalogued worlds.` : architecture?.kind === 'circumbinary' ? `Two stars. ${selected.pl_name} orbits the binary.` : architecture?.kind === 'multi-star' ? `Archive reports ${architecture.starCount} bound stars. Companion geometry is not reconstructed.` : 'The archive leaves this system’s architecture incomplete; no companion geometry is reconstructed.'}</span><br />Now inspecting <strong>{selected.pl_name}</strong><br />{formatValue(selected.sy_dist, 'pc')} from Earth · discovered {formatValue(selected.disc_year)}</p> : <p>A portrait shaped by evidence.<br />A world that remains, in part, imagined.</p>}
+            <span className="section-label">{worldStoryMoment && journey.story ? `${storyDefinition(journey.story).title} / moment ${worldStoryMoment.step} of ${storyDefinition(journey.story).moments.length} · ${selected.hostname}` : journey.view === 'planet' ? `${world.kindLabel} / DERIVED CLASS` : `${siblings.length} CATALOGUED ${siblings.length === 1 ? 'WORLD' : 'WORLDS'} / ${selected.hostname}`}</span>
+            <h1>{worldStoryMoment ? <>{worldStoryMoment.title[0]}<br /><em>{worldStoryMoment.title[1]}</em></> : journey.view === 'planet' ? selected.pl_name : selected.hostname}</h1>
+            {worldStoryMoment ? <p>{worldStoryMoment.body}</p> : journey.view === 'system' ? <p><span className="system-architecture-line">{architecture?.kind === 'single-star' ? `One star. ${siblings.length} catalogued worlds.` : architecture?.kind === 'circumbinary' ? `Two stars. ${selected.pl_name} orbits the binary.` : architecture?.kind === 'multi-star' ? `Archive reports ${architecture.starCount} bound stars. Companion geometry is not reconstructed.` : 'The archive leaves this system’s architecture incomplete; no companion geometry is reconstructed.'}</span><br />Now inspecting <strong>{selected.pl_name}</strong><br />{formatValue(selected.sy_dist, 'pc')} from Earth · discovered {formatValue(selected.disc_year)}</p> : <p>A portrait shaped by evidence.<br />A world that remains, in part, imagined.</p>}
             <div className="world-facts">
               <div><span>Radius</span><strong>{formatValue(selected.pl_rade, 'R⊕')}</strong></div>
               <div><span>Equilibrium</span><strong>{formatValue(selected.pl_eqt, 'K', 0)}</strong></div>
@@ -457,12 +461,14 @@ export default function App() {
           {journey.view === 'planet' && journey.experience === 'wonder' && <WonderPanel planet={selected} onOpenEvidence={() => openExperience('observatory')} />}
 
           {journey.view === 'planet' && (
-            <div className="planet-actions">
-              <button className="primary-button" onClick={() => openExperience('observatory')}>Inspect the evidence <ArrowRight size={18} /></button>
-              <div className="planet-secondary-actions">
-                <button className="text-button lookback-open" onClick={() => goToView('lookback')} disabled={!canLookBack} title={canLookBack ? 'Face the Sun and Earth from this host' : 'Complete archive geometry unavailable'}><Home size={16} />Look back toward home</button>
-                <button className="text-button" onClick={openShare}><Share2 size={16} />Share this world</button>
-              </div>
+            <div className={`planet-actions${planetStoryMoment ? ' story-planet-actions' : ''}`}>
+              {planetStoryMoment && journey.story ? <StoryMomentControls story={journey.story} step={planetStoryMoment.step} onStep={selectStoryStep} onShare={() => setStoryShareOpen(true)} onHome={() => goToView('earth')} /> : <>
+                <button className="primary-button" onClick={() => openExperience('observatory')}>Inspect the evidence <ArrowRight size={18} /></button>
+                <div className="planet-secondary-actions">
+                  <button className="text-button lookback-open" onClick={() => goToView('lookback')} disabled={!canLookBack} title={canLookBack ? 'Face the Sun and Earth from this host' : 'Complete archive geometry unavailable'}><Home size={16} />Look back toward home</button>
+                  <button className="text-button" onClick={openShare}><Share2 size={16} />Share this world</button>
+                </div>
+              </>}
               <span>Illustrative {world.surface === 'terrain' ? 'terrain' : 'atmosphere'} · seed {world.seed}</span>
             </div>
           )}

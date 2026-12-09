@@ -3,10 +3,11 @@ import type { ViewName } from '../types';
 
 export const END_OF_CONSTELLATIONS = 'end-of-constellations' as const;
 export const YOU_ARE_HERE = 'you-are-here' as const;
-export const STORY_NAMES = [YOU_ARE_HERE, END_OF_CONSTELLATIONS] as const;
+export const A_WORLD_AROUND_ANOTHER_STAR = 'a-world-around-another-star' as const;
+export const STORY_NAMES = [YOU_ARE_HERE, A_WORLD_AROUND_ANOTHER_STAR, END_OF_CONSTELLATIONS] as const;
 export type StoryName = typeof STORY_NAMES[number];
 export type StoryStep = 1 | 2 | 3 | 4 | 5;
-export type StoryPlace = Extract<ViewName, 'earth' | 'solar' | 'neighbourhood' | 'system' | 'lookback'>;
+export type StoryPlace = Extract<ViewName, 'earth' | 'solar' | 'neighbourhood' | 'system' | 'planet' | 'lookback'>;
 
 export interface StoryMoment {
   step: StoryStep;
@@ -92,6 +93,50 @@ export const STORIES: Record<StoryName, StoryDefinition> = {
         placeLabel: 'TRAPPIST-1 / facing the Sun',
         title: ['Home is', 'a direction.'],
         body: 'The archive geometry reverses the host direction to find the Sun. Earth remains unresolved. Distance is compressed and this is a schematic look-back, not an observed view from another world.',
+        action: 'Return to Earth',
+        evidence: 'Archive direction and distance · compressed schematic · not an observed view',
+      },
+    ],
+  },
+  [A_WORLD_AROUND_ANOTHER_STAR]: {
+    name: A_WORLD_AROUND_ANOTHER_STAR,
+    title: 'A World Around Another Star',
+    description: 'Enter TRAPPIST-1’s seven-world system, approach TRAPPIST-1 e’s evidence-bound portrait, then turn toward our own unresolved home.',
+    action: 'Begin the three-moment encounter',
+    moments: [
+      {
+        step: 1,
+        view: 'system',
+        observer: 'sun',
+        planetName: 'TRAPPIST-1 e',
+        shortLabel: 'Seven worlds',
+        placeLabel: 'TRAPPIST-1 / NASA archive system',
+        title: ['Seven worlds.', 'One other sun.'],
+        body: 'TRAPPIST-1 is one star with seven catalogued worlds; TRAPPIST-1 e is our selected destination. NASA archive orbit fields shape the display, while radii are compressed and orbital phases illustrative. This is a real catalogue system, not an observed flyby.',
+        action: 'Approach TRAPPIST-1 e',
+        evidence: 'NASA archive system and orbit fields · compressed radii · illustrative phases',
+      },
+      {
+        step: 2,
+        view: 'planet',
+        observer: 'sun',
+        planetName: 'TRAPPIST-1 e',
+        shortLabel: 'World portrait',
+        placeLabel: 'TRAPPIST-1 e / evidence and portrait',
+        title: ['Known in part.', 'Imagined with care.'],
+        body: 'The archive supplies this world’s radius, equilibrium temperature, and orbital period; the field guide keeps measured and derived evidence beside the portrait. Terrain, clouds, atmosphere, and illumination are deterministic artwork—not an observed surface.',
+        action: 'Turn toward home',
+        evidence: 'NASA archive values · derived explanations · imagined deterministic portrait',
+      },
+      {
+        step: 3,
+        view: 'lookback',
+        observer: 'sun',
+        planetName: 'TRAPPIST-1 e',
+        shortLabel: 'Our home star',
+        placeLabel: 'TRAPPIST-1 / facing the Sun',
+        title: ['Our Sun.', 'One distant light.'],
+        body: 'The archive direction reverses toward the Sun; Earth remains unresolved. Distance is compressed and this geometric look-back is schematic—not an observed sky from TRAPPIST-1 e or its surface.',
         action: 'Return to Earth',
         evidence: 'Archive direction and distance · compressed schematic · not an observed view',
       },

@@ -865,8 +865,16 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .expedition-copy.story-active h1, .world-intro.story-active h1 { margin: 12px 0 14px; font-size: clamp(52px, 5.6vw, 84px); line-height: .92; }
 .expedition-copy.story-active > p, .world-intro.story-active > p { max-width: 48ch; font-size: 12px; line-height: 1.55; }
 .world-intro.story-active { width: min(470px, 40vw); }
-.system-actions .story-controls { width: min(440px, 42vw); margin-top: 0; }
+.system-actions .story-controls, .planet-actions .story-controls { width: min(440px, 42vw); margin-top: 0; }
+.app[data-story][data-view='planet'] .wonder-panel { bottom: calc(230px + env(safe-area-inset-bottom)); overflow-y: auto; }
+.story-planet-actions > span { max-width: min(440px, 42vw); text-align: right; }
 .app[data-story][data-view='system'] .sibling-rail { left: 3.2vw; right: auto; max-width: calc(100vw - 540px); transform: none; }
+@media (min-width: 641px) {
+  .app[data-story][data-view='system'] .static-system-home-note { bottom: calc(238px + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 1000px) {
+  .system-actions .story-controls[data-story-step='1'] .story-actions .primary-button { gap: 12px; padding: 0 18px; white-space: nowrap; }
+}
 .story-controls { margin-top: 16px; }
 .story-moment-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--p-line); border-bottom: 1px solid var(--p-line); }
 .story-controls[data-story-count='5'] .story-moment-nav { grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -935,11 +943,20 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .earth-copy .you-are-here-open { grid-column: 1 / -1; }
   .view-system .world-intro.story-active { top: calc(96px + env(safe-area-inset-top)); width: calc(100% - 44px); }
   .view-system .world-intro.story-active .world-facts { gap: 16px; margin-top: 12px; padding-top: 10px; }
-  .app[data-story='you-are-here'][data-view='system'] .system-fingerprint { display: none; }
-  .system-actions .story-controls { width: 100%; }
+  .app[data-story][data-view='system'] .system-fingerprint { display: none; }
+  .system-actions .story-controls, .planet-actions .story-controls { width: 100%; }
   .view-system .story-system-actions { gap: 4px; }
   .app[data-story][data-view='system'] .sibling-rail { left: 16px; right: 16px; bottom: calc(216px + env(safe-area-inset-bottom)); max-width: none; }
+  .view-planet .world-intro.story-active { top: calc(126px + env(safe-area-inset-top)); bottom: auto; width: calc(100% - 44px); }
+  .view-planet .world-intro.story-active .experience-nav, .view-planet .world-intro.story-active .world-facts { display: none; }
+  .view-planet .world-intro.story-active .section-label { display: block; max-width: 100%; font-size: 8px; line-height: 1.4; }
+  .view-planet .world-intro.story-active h1 { margin: 6px 0 8px; font-size: 34px; line-height: .92; }
+  .view-planet .world-intro.story-active > p { display: block; max-width: 43ch; font-size: 9px; line-height: 1.35; }
+  .app[data-story][data-view='planet'] .wonder-panel { bottom: calc(216px + env(safe-area-inset-bottom)); max-height: 29dvh; }
+  .planet-actions.story-planet-actions { gap: 4px; }
+  .planet-actions .story-actions .text-button { position: static; margin-right: 0; }
+  .story-planet-actions > span { max-width: 100%; font-size: 8px; text-align: center; }
   .view-lookback .expedition-copy.story-active { animation: none; }
   .view-lookback .story-active .story-controls { position: fixed; z-index: 15; left: 22px; right: 22px; bottom: calc(84px + env(safe-area-inset-bottom)); margin: 0; }
-  .app[data-story='you-are-here'][data-view='lookback'] .home-marker { top: 50%; transform: translate(-50%, 25px); }
+  .app[data-story][data-view='lookback'] .home-marker { top: 50%; transform: translate(-50%, 25px); }
 }
