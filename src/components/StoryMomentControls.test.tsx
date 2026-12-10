@@ -51,6 +51,23 @@ describe('authored story moment controls', () => {
     expect(onStep).toHaveBeenCalledTimes(2);
   });
 
+  it('moves explicitly through deep past, reference epoch, and future without playback', () => {
+    const onStep = vi.fn();
+    const onHome = vi.fn();
+    const { rerender } = render(<StoryMomentControls story="the-moving-sky" step={1} onStep={onStep} onShare={vi.fn()} onHome={onHome} />);
+    expect(screen.getByRole('navigation', { name: 'The Moving Sky moments' }).querySelectorAll('button')).toHaveLength(3);
+    expect(screen.queryByRole('button', { name: /play/i })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Return to the reference epoch' }));
+    expect(onStep).toHaveBeenCalledWith(2);
+    rerender(<StoryMomentControls story="the-moving-sky" step={2} onStep={onStep} onShare={vi.fn()} onHome={onHome} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Travel 10,000 years forward' }));
+    expect(onStep).toHaveBeenCalledWith(3);
+    rerender(<StoryMomentControls story="the-moving-sky" step={3} onStep={onStep} onShare={vi.fn()} onHome={onHome} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Return to Earth' }));
+    expect(onHome).toHaveBeenCalledOnce();
+    expect(onStep).toHaveBeenCalledTimes(2);
+  });
+
   it('navigates all five You Are Here moments and returns home only at look-back', () => {
     const onStep = vi.fn();
     const onHome = vi.fn();

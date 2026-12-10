@@ -4,7 +4,8 @@ import type { ViewName } from '../types';
 export const END_OF_CONSTELLATIONS = 'end-of-constellations' as const;
 export const YOU_ARE_HERE = 'you-are-here' as const;
 export const A_WORLD_AROUND_ANOTHER_STAR = 'a-world-around-another-star' as const;
-export const STORY_NAMES = [YOU_ARE_HERE, A_WORLD_AROUND_ANOTHER_STAR, END_OF_CONSTELLATIONS] as const;
+export const THE_MOVING_SKY = 'the-moving-sky' as const;
+export const STORY_NAMES = [YOU_ARE_HERE, THE_MOVING_SKY, A_WORLD_AROUND_ANOTHER_STAR, END_OF_CONSTELLATIONS] as const;
 export type StoryName = typeof STORY_NAMES[number];
 export type StoryStep = 1 | 2 | 3 | 4 | 5;
 export type StoryPlace = Extract<ViewName, 'earth' | 'solar' | 'neighbourhood' | 'system' | 'planet' | 'lookback'>;
@@ -13,6 +14,7 @@ export interface StoryMoment {
   step: StoryStep;
   view: StoryPlace;
   observer: GaiaObserver;
+  gaiaYearOffset?: number;
   planetName?: string;
   shortLabel: string;
   placeLabel: string;
@@ -95,6 +97,50 @@ export const STORIES: Record<StoryName, StoryDefinition> = {
         body: 'The archive geometry reverses the host direction to find the Sun. Earth remains unresolved. Distance is compressed and this is a schematic look-back, not an observed view from another world.',
         action: 'Return to Earth',
         evidence: 'Archive direction and distance · compressed schematic · not an observed view',
+      },
+    ],
+  },
+  [THE_MOVING_SKY]: {
+    name: THE_MOVING_SKY,
+    title: 'The Moving Sky',
+    description: 'Travel from 10,000 years before Gaia’s reference epoch to J2016.0, then 10,000 years beyond it. Real retained proper motions; one bounded model.',
+    action: 'Begin the three-moment time journey',
+    moments: [
+      {
+        step: 1,
+        view: 'neighbourhood',
+        observer: 'sun',
+        gaiaYearOffset: -10000,
+        shortLabel: '10,000 years ago',
+        placeLabel: 'Sun / Gaia DR3 selected time',
+        title: ['Before now.', 'A different sky.'],
+        body: 'At J2016.0 − 10,000 Julian years, directions are derived from each retained source’s measured position and proper motion. Constant Cartesian transverse motion, zero radial velocity by assumption; fixed display radii still represent published J2016.0 distances, not a reconstructed ancient sky.',
+        action: 'Return to the reference epoch',
+        evidence: 'Measured J2016.0 astrometry · derived selected-time directions · fixed reference-distance display',
+      },
+      {
+        step: 2,
+        view: 'neighbourhood',
+        observer: 'sun',
+        gaiaYearOffset: 0,
+        shortLabel: 'Reference epoch',
+        placeLabel: 'Sun / Gaia DR3 J2016.0',
+        title: ['One epoch.', 'Our reference.'],
+        body: 'J2016.0 / TCB is the catalogue’s reference epoch, not today’s live sky. These 384 retained sources form a bounded, quality-selected neighbourhood. Published geometric distance medians and intervals belong to this epoch; 96 NASA host lights remain an independent overlay.',
+        action: 'Travel 10,000 years forward',
+        evidence: 'Measured J2016.0 astrometry · derived selected-time directions · fixed reference-distance display',
+      },
+      {
+        step: 3,
+        view: 'neighbourhood',
+        observer: 'sun',
+        gaiaYearOffset: 10000,
+        shortLabel: '10,000 years ahead',
+        placeLabel: 'Sun / Gaia DR3 selected time',
+        title: ['The same stars.', 'New directions.'],
+        body: 'At J2016.0 + 10,000 Julian years, the model changes directions, not the fixed logarithmic display radii. No radial-velocity measurement is invented, no selected-time distance interval is claimed, and this is not an observed future sky.',
+        action: 'Return to Earth',
+        evidence: 'Measured J2016.0 astrometry · derived selected-time directions · fixed reference-distance display',
       },
     ],
   },

@@ -208,6 +208,40 @@ import { DEFAULT_JOURNEY, journeySearch, parseJourney } from './urlState';
 });
 
 
+describe('The Moving Sky URL state', () => {
+  it('round-trips three canonical selected-time moments from the Sun', () => {
+    const moments = [
+      { ...DEFAULT_JOURNEY, view: 'neighbourhood' as const, story: 'the-moving-sky' as const, storyStep: 1 as const, gaiaYearOffset: -10000 },
+      { ...DEFAULT_JOURNEY, view: 'neighbourhood' as const, story: 'the-moving-sky' as const, storyStep: 2 as const, gaiaYearOffset: 0 },
+      { ...DEFAULT_JOURNEY, view: 'neighbourhood' as const, story: 'the-moving-sky' as const, storyStep: 3 as const, gaiaYearOffset: 10000, galacticFrame: true },
+    ];
+    for (const selected of moments) expect(parseJourney(journeySearch(selected))).toEqual(selected);
+    expect(journeySearch(moments[0])).toBe('?view=neighbourhood&story=the-moving-sky&storyStep=1&gaiaTime=-10000');
+    expect(journeySearch(moments[1])).toBe('?view=neighbourhood&story=the-moving-sky&storyStep=2');
+    expect(journeySearch(moments[2])).toBe('?view=neighbourhood&story=the-moving-sky&storyStep=3&gaiaTime=10000&galacticFrame=1');
+  });
+
+  it('canonicalizes contradictory time and observer input instead of trusting it', () => {
+    expect(parseJourney('?view=neighbourhood&story=the-moving-sky&storyStep=1&gaiaTime=0&gaiaObserver=barnard')).toMatchObject({ storyStep: 1, gaiaYearOffset: -10000, gaiaObserver: 'sun' });
+    expect(parseJourney('?view=neighbourhood&story=the-moving-sky&storyStep=2&gaiaTime=10000')).toMatchObject({ storyStep: 2, gaiaYearOffset: 0 });
+    expect(journeySearch({ ...DEFAULT_JOURNEY, view: 'neighbourhood', story: 'the-moving-sky', storyStep: 3, gaiaYearOffset: -10000 })).toBe('?view=neighbourhood&story=the-moving-sky&storyStep=3&gaiaTime=10000');
+    expect(parseJourney('?view=neighbourhood&story=the-moving-sky')).toMatchObject({ storyStep: 1, gaiaYearOffset: -10000 });
+  });
+
+  it('fails malformed, duplicate, and misplaced Moving Sky state closed', () => {
+    for (const search of [
+      '?view=neighbourhood&story=the-moving-sky&storyStep=0',
+      '?view=neighbourhood&story=the-moving-sky&storyStep=4',
+      '?view=neighbourhood&story=the-moving-sky&storyStep=01',
+      '?view=neighbourhood&story=the-moving-sky&storyStep=2&storyStep=3',
+      '?view=solar&story=the-moving-sky&storyStep=2',
+      '?story=the-moving-sky&storyStep=1',
+      '?view=neighbourhood&story=The-Moving-Sky&storyStep=2',
+    ]) expect(parseJourney(search).story).toBeNull();
+  });
+});
+
+
 describe('A World Around Another Star URL state', () => {
   it('round-trips all three canonical places and the exact portrait camera', () => {
     const moments = [

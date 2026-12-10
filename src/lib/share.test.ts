@@ -73,6 +73,12 @@ describe('finished Share template mapping', () => {
     expect(url).toBe('http://localhost:7100/?planet=TRAPPIST-1+e&view=lookback&story=you-are-here&storyStep=5');
   });
 
+  it('reopens the exact Moving Sky moment with canonical selected time and retained frame', () => {
+    const journey = { ...DEFAULT_JOURNEY, view: 'neighbourhood' as const, story: 'the-moving-sky' as const, storyStep: 1 as const, gaiaYearOffset: 0, galacticFrame: true };
+    const url = exactJourneyUrl(journey, 'http://localhost:7100/?view=atlas#fragment');
+    expect(url).toBe('http://localhost:7100/?view=neighbourhood&story=the-moving-sky&storyStep=1&gaiaTime=-10000&galacticFrame=1');
+  });
+
   it('reopens the exact portrait moment with its canonical world and camera', () => {
     const journey = { ...DEFAULT_JOURNEY, view: 'planet' as const, story: 'a-world-around-another-star' as const, storyStep: 2 as const, planetName: 'K2-18 b', camera: { azimuth: 0.4, elevation: -0.1 } };
     const url = exactJourneyUrl(journey, 'http://localhost:7100/?view=atlas#fragment');

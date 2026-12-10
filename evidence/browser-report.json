@@ -1,12 +1,12 @@
 {
-  "validatedAt": "2026-12-09T20:06:18.764Z",
+  "validatedAt": "2026-12-10T09:14:37.106Z",
   "mode": "preview",
-  "baseUrl": "http://127.0.0.1:7100",
+  "baseUrl": "http://127.0.0.1:7106",
   "checks": [
     {
       "name": "local validation server starts on requested host and port",
       "pass": true,
-      "details": "http://127.0.0.1:7100"
+      "details": "http://127.0.0.1:7106"
     },
     {
       "name": "cold start opens Earth with a You Are Here frame",
@@ -108,7 +108,7 @@
       "pass": true,
       "details": {
         "sawGathering": true,
-        "peakScore": 0.763,
+        "peakScore": 0.75,
         "arrived": true,
         "collisions": [],
         "inside": true,
@@ -120,7 +120,7 @@
       "pass": true,
       "details": {
         "sawGathering": true,
-        "peakScore": 0.763,
+        "peakScore": 0.75,
         "arrived": true
       }
     },
@@ -316,8 +316,8 @@
           "fitDistance": 130.58643324428115,
           "position": [
             0,
-            28.353997282969605,
-            47.06076557090749
+            24.661091647571517,
+            41.746525274197666
           ],
           "target": [
             0,
@@ -341,8 +341,8 @@
           "fitDistance": 130.58643324428115,
           "position": [
             0,
-            76.50913786745856,
-            123.33662212099179
+            75.62387033999558,
+            121.85552272210133
           ],
           "target": [
             0,
@@ -456,7 +456,7 @@
           "homeCueTarget": "Earth",
           "raycastCount": "2",
           "hoverRaycastCount": "2",
-          "lastRaycastFrame": "416",
+          "lastRaycastFrame": "437",
           "hoverKey": "solar:Earth",
           "hoverKind": "solar",
           "hoverActionable": "true"
@@ -476,7 +476,7 @@
         "before": 2,
         "after": 3,
         "hoverAfter": 3,
-        "frame": 420
+        "frame": 441
       }
     },
     {
@@ -536,7 +536,7 @@
           "homeCueTarget": "Earth",
           "raycastCount": "4",
           "hoverRaycastCount": "4",
-          "lastRaycastFrame": "462",
+          "lastRaycastFrame": "483",
           "hoverKey": "solar:Earth",
           "hoverKind": "solar",
           "hoverActionable": "true"
@@ -872,11 +872,11 @@
       "pass": true,
       "details": {
         "rate": 0.25,
-        "elapsedSeconds": 1.22,
-        "expectedDays": 0.305,
-        "actualDays": 0.305,
+        "elapsedSeconds": 1.2045999999940395,
+        "expectedDays": 0.3011499999985099,
+        "actualDays": 0.301325,
         "toleranceDays": 0.08,
-        "readoutLagMs": 1501200,
+        "readoutLagMs": 1021680,
         "replacements": 0
       }
     },
@@ -885,10 +885,10 @@
       "pass": true,
       "details": {
         "rate": 1,
-        "elapsedSeconds": 1.2055999999940394,
-        "expectedDays": 1.2055999999940394,
-        "actualDays": 1.2046,
-        "toleranceDays": 0.30467199999928474,
+        "elapsedSeconds": 1.2193999999761582,
+        "expectedDays": 1.2193999999761582,
+        "actualDays": 1.2141,
+        "toleranceDays": 0.306327999997139,
         "readoutLagMs": 0,
         "replacements": 0
       }
@@ -898,11 +898,11 @@
       "pass": true,
       "details": {
         "rate": 7,
-        "elapsedSeconds": 1.2119000000059605,
-        "expectedDays": 8.483300000041723,
-        "actualDays": 8.4952,
-        "toleranceDays": 2.137996000005007,
-        "readoutLagMs": 28123200,
+        "elapsedSeconds": 1.221800000011921,
+        "expectedDays": 8.552600000083446,
+        "actualDays": 8.5505,
+        "toleranceDays": 2.1463120000100133,
+        "readoutLagMs": 40158720,
         "replacements": 0
       }
     },
@@ -911,11 +911,11 @@
       "pass": true,
       "details": {
         "rate": 30,
-        "elapsedSeconds": 1.2131000000238419,
-        "expectedDays": 36.393000000715254,
-        "actualDays": 36.366,
-        "toleranceDays": 9.167160000085829,
-        "readoutLagMs": 236390400,
+        "elapsedSeconds": 1.2123000000119208,
+        "expectedDays": 36.36900000035762,
+        "actualDays": 36.36,
+        "toleranceDays": 9.164280000042915,
+        "readoutLagMs": 0,
         "replacements": 0
       }
     },
@@ -924,11 +924,11 @@
       "pass": true,
       "details": {
         "rate": 365,
-        "elapsedSeconds": 1.2112000000178813,
-        "expectedDays": 442.08800000652667,
-        "actualDays": 441.65,
-        "toleranceDays": 111.4505600007832,
-        "readoutLagMs": 0,
+        "elapsedSeconds": 1.2065999999940396,
+        "expectedDays": 440.4089999978244,
+        "actualDays": 440.628,
+        "toleranceDays": 111.24907999973892,
+        "readoutLagMs": 731635200,
         "replacements": 0
       }
     },
@@ -936,53 +936,53 @@
       "name": "pause commits exactly one stable precise epoch and matching exact link",
       "pass": true,
       "details": {
-        "pausedEpoch": "2029-06-18T14:27:53.280Z",
+        "pausedEpoch": "2029-06-10T01:47:57.840Z",
         "historyBeforePlayback": 4,
         "historyAfterPause": 5,
         "playbackMeasurements": [
           {
             "rate": 0.25,
-            "elapsedSeconds": 1.22,
-            "expectedDays": 0.305,
-            "actualDays": 0.305,
+            "elapsedSeconds": 1.2045999999940395,
+            "expectedDays": 0.3011499999985099,
+            "actualDays": 0.301325,
             "toleranceDays": 0.08,
-            "readoutLagMs": 1501200,
+            "readoutLagMs": 1021680,
             "replacements": 0
           },
           {
             "rate": 1,
-            "elapsedSeconds": 1.2055999999940394,
-            "expectedDays": 1.2055999999940394,
-            "actualDays": 1.2046,
-            "toleranceDays": 0.30467199999928474,
+            "elapsedSeconds": 1.2193999999761582,
+            "expectedDays": 1.2193999999761582,
+            "actualDays": 1.2141,
+            "toleranceDays": 0.306327999997139,
             "readoutLagMs": 0,
             "replacements": 0
           },
           {
             "rate": 7,
-            "elapsedSeconds": 1.2119000000059605,
-            "expectedDays": 8.483300000041723,
-            "actualDays": 8.4952,
-            "toleranceDays": 2.137996000005007,
-            "readoutLagMs": 28123200,
+            "elapsedSeconds": 1.221800000011921,
+            "expectedDays": 8.552600000083446,
+            "actualDays": 8.5505,
+            "toleranceDays": 2.1463120000100133,
+            "readoutLagMs": 40158720,
             "replacements": 0
           },
           {
             "rate": 30,
-            "elapsedSeconds": 1.2131000000238419,
-            "expectedDays": 36.393000000715254,
-            "actualDays": 36.366,
-            "toleranceDays": 9.167160000085829,
-            "readoutLagMs": 236390400,
+            "elapsedSeconds": 1.2123000000119208,
+            "expectedDays": 36.36900000035762,
+            "actualDays": 36.36,
+            "toleranceDays": 9.164280000042915,
+            "readoutLagMs": 0,
             "replacements": 0
           },
           {
             "rate": 365,
-            "elapsedSeconds": 1.2112000000178813,
-            "expectedDays": 442.08800000652667,
-            "actualDays": 441.65,
-            "toleranceDays": 111.4505600007832,
-            "readoutLagMs": 0,
+            "elapsedSeconds": 1.2065999999940396,
+            "expectedDays": 440.4089999978244,
+            "actualDays": 440.628,
+            "toleranceDays": 111.24907999973892,
+            "readoutLagMs": 731635200,
             "replacements": 0
           }
         ]
@@ -1008,7 +1008,7 @@
       "pass": true,
       "details": {
         "before": {
-          "x": -21.14960891531136,
+          "x": -21.149608915311347,
           "y": 79.86591505136367,
           "z": 101.12724617922119,
           "targetX": 0,
@@ -1016,7 +1016,7 @@
           "targetZ": 0
         },
         "after": {
-          "x": -21.14960891531136,
+          "x": -21.149608915311347,
           "y": 79.86591505136367,
           "z": 101.12724617922119,
           "targetX": 0,
@@ -1209,7 +1209,7 @@
           "ready": "true",
           "raycastCount": "1",
           "hoverRaycastCount": "1",
-          "lastRaycastFrame": "195",
+          "lastRaycastFrame": "191",
           "hoverKey": "gaia:1926461164913660160",
           "hoverKind": "gaia",
           "hoverActionable": "true",
@@ -1299,7 +1299,7 @@
           "ready": "true",
           "raycastCount": "3",
           "hoverRaycastCount": "2",
-          "lastRaycastFrame": "272",
+          "lastRaycastFrame": "269",
           "hoverKey": "gaia:2395413147718069504",
           "hoverKind": "gaia",
           "hoverActionable": "true",
@@ -1380,7 +1380,7 @@
           "ready": "true",
           "raycastCount": "4",
           "hoverRaycastCount": "3",
-          "lastRaycastFrame": "335",
+          "lastRaycastFrame": "322",
           "hoverKey": "host:TRAPPIST-1",
           "hoverKind": "host",
           "hoverActionable": "true"
@@ -1418,7 +1418,7 @@
         "nodes": 224,
         "leaves": 185,
         "visited": 224,
-        "updateMs": 1.100000023841858,
+        "updateMs": 1.0999999940395355,
         "idCount": 384,
         "uniqueIds": 384,
         "camera": {
@@ -1443,7 +1443,7 @@
         "nodes": 224,
         "leaves": 185,
         "visited": 224,
-        "updateMs": 0.7999999821186066,
+        "updateMs": 1,
         "idCount": 373,
         "uniqueIds": 373,
         "camera": {
@@ -1622,7 +1622,7 @@
       "pass": true,
       "details": {
         "sawGathering": true,
-        "peakScore": 0.75,
+        "peakScore": 0.818,
         "arrived": true
       }
     },
@@ -1631,7 +1631,7 @@
       "pass": true,
       "details": {
         "sawGathering": true,
-        "peakScore": 0.856,
+        "peakScore": 0.851,
         "arrived": true
       }
     },
@@ -1953,7 +1953,7 @@
       "details": []
     },
     {
-      "name": "desktop: three authored stories join—not replace—the three catalogue journeys",
+      "name": "desktop: four authored stories join—not replace—the three catalogue journeys",
       "pass": true,
       "details": null
     },
@@ -2080,6 +2080,467 @@
     },
     {
       "name": "desktop: place navigation leaves the story and reaches the real seven-world system",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: four authored stories join—not replace—the three catalogue journeys",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: Moving Sky opens 10,000 years before J2016.0 on the persistent Sun-centred scene",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: deep-past Barnard geometry matches independent math and its fixed reference display radius",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop Moving Sky deep past: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 960,
+        "scrollHeight": 960
+      }
+    },
+    {
+      "name": "desktop: Moving Sky moment 1 keeps 44px controls clear of scientific instruments",
+      "pass": true,
+      "details": {
+        "narrative": {
+          "top": 182.390625,
+          "bottom": 697.734375,
+          "left": 46.078125,
+          "right": 546.078125,
+          "width": 500,
+          "height": 515.34375
+        },
+        "method": {
+          "top": 657.734375,
+          "bottom": 697.734375,
+          "left": 46.078125,
+          "right": 476.078125,
+          "width": 430,
+          "height": 40
+        },
+        "time": {
+          "top": 664.625,
+          "bottom": 864,
+          "left": 1025.375,
+          "right": 1395.375,
+          "width": 370,
+          "height": 199.375
+        },
+        "disclosure": {
+          "top": 895.21875,
+          "bottom": 924,
+          "left": 1035.375,
+          "right": 1395.375,
+          "width": 360,
+          "height": 28.78125
+        },
+        "context": {
+          "top": 920.5,
+          "bottom": 934,
+          "left": 46.078125,
+          "right": 796.265625,
+          "width": 750.1875,
+          "height": 13.5
+        },
+        "controls": [
+          {
+            "label": "Moment 1: 10,000 years ago",
+            "top": 547.734375,
+            "bottom": 595.734375,
+            "left": 46.078125,
+            "right": 212.734375,
+            "width": 166.65625,
+            "height": 48
+          },
+          {
+            "label": "Moment 2: Reference epoch",
+            "top": 547.734375,
+            "bottom": 595.734375,
+            "left": 212.734375,
+            "right": 379.40625,
+            "width": 166.671875,
+            "height": 48
+          },
+          {
+            "label": "Moment 3: 10,000 years ahead",
+            "top": 547.734375,
+            "bottom": 595.734375,
+            "left": 379.40625,
+            "right": 546.078125,
+            "width": 166.671875,
+            "height": 48
+          },
+          {
+            "label": "Return to the reference epoch",
+            "top": 606.734375,
+            "bottom": 652.734375,
+            "left": 46.078125,
+            "right": 290.078125,
+            "width": 244,
+            "height": 46
+          },
+          {
+            "label": "Share this moment",
+            "top": 606.734375,
+            "bottom": 652.734375,
+            "left": 302.078125,
+            "right": 546.078125,
+            "width": 244,
+            "height": 46
+          }
+        ],
+        "overlapsContext": false,
+        "overlapsDisclosure": false,
+        "width": 1440
+      }
+    },
+    {
+      "name": "desktop: reference moment restores J2016.0 without replacing scene, camera, NASA geometry, or frame",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: reference Barnard geometry matches independent J2016.0 values and fixed display radius",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop Moving Sky reference: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 960,
+        "scrollHeight": 960
+      }
+    },
+    {
+      "name": "desktop: Moving Sky moment 2 keeps 44px controls clear of scientific instruments",
+      "pass": true,
+      "details": {
+        "narrative": {
+          "top": 182.390625,
+          "bottom": 744.734375,
+          "left": 35.078125,
+          "right": 535.078125,
+          "width": 500,
+          "height": 562.34375
+        },
+        "method": {
+          "top": 704.734375,
+          "bottom": 744.734375,
+          "left": 35.078125,
+          "right": 465.078125,
+          "width": 430,
+          "height": 40
+        },
+        "time": {
+          "top": 664.625,
+          "bottom": 864,
+          "left": 1014.375,
+          "right": 1384.375,
+          "width": 370,
+          "height": 199.375
+        },
+        "disclosure": {
+          "top": 880.828125,
+          "bottom": 924,
+          "left": 1024.375,
+          "right": 1384.375,
+          "width": 360,
+          "height": 43.171875
+        },
+        "context": {
+          "top": 920.5,
+          "bottom": 934,
+          "left": 35.078125,
+          "right": 798.109375,
+          "width": 763.03125,
+          "height": 13.5
+        },
+        "controls": [
+          {
+            "label": "Moment 1: 10,000 years ago",
+            "top": 547.734375,
+            "bottom": 595.734375,
+            "left": 35.078125,
+            "right": 201.734375,
+            "width": 166.65625,
+            "height": 48
+          },
+          {
+            "label": "Moment 2: Reference epoch",
+            "top": 547.734375,
+            "bottom": 595.734375,
+            "left": 201.734375,
+            "right": 368.40625,
+            "width": 166.671875,
+            "height": 48
+          },
+          {
+            "label": "Moment 3: 10,000 years ahead",
+            "top": 547.734375,
+            "bottom": 595.734375,
+            "left": 368.40625,
+            "right": 535.078125,
+            "width": 166.671875,
+            "height": 48
+          },
+          {
+            "label": "Previous moment",
+            "top": 655.734375,
+            "bottom": 699.734375,
+            "left": 35.078125,
+            "right": 279.078125,
+            "width": 244,
+            "height": 44
+          },
+          {
+            "label": "Travel 10,000 years forward",
+            "top": 604.734375,
+            "bottom": 650.734375,
+            "left": 35.078125,
+            "right": 535.078125,
+            "width": 500,
+            "height": 46
+          },
+          {
+            "label": "Share this moment",
+            "top": 655.734375,
+            "bottom": 699.734375,
+            "left": 291.078125,
+            "right": 535.078125,
+            "width": 244,
+            "height": 44
+          }
+        ],
+        "overlapsContext": false,
+        "overlapsDisclosure": false,
+        "width": 1440
+      }
+    },
+    {
+      "name": "desktop: future moment derives +10,000-year directions with the same scene, camera, sources, and frame",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: future Barnard geometry matches independent math and its unchanged reference display radius",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop Moving Sky future: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 960,
+        "scrollHeight": 960
+      }
+    },
+    {
+      "name": "desktop: Moving Sky moment 3 keeps 44px controls clear of scientific instruments",
+      "pass": true,
+      "details": {
+        "narrative": {
+          "top": 182.390625,
+          "bottom": 726.140625,
+          "left": 35.078125,
+          "right": 535.078125,
+          "width": 500,
+          "height": 543.75
+        },
+        "method": {
+          "top": 686.140625,
+          "bottom": 726.140625,
+          "left": 35.078125,
+          "right": 465.078125,
+          "width": 430,
+          "height": 40
+        },
+        "time": {
+          "top": 664.625,
+          "bottom": 864,
+          "left": 1014.375,
+          "right": 1384.375,
+          "width": 370,
+          "height": 199.375
+        },
+        "disclosure": {
+          "top": 880.828125,
+          "bottom": 924,
+          "left": 1024.375,
+          "right": 1384.375,
+          "width": 360,
+          "height": 43.171875
+        },
+        "context": {
+          "top": 920.5,
+          "bottom": 934,
+          "left": 35.078125,
+          "right": 798.109375,
+          "width": 763.03125,
+          "height": 13.5
+        },
+        "controls": [
+          {
+            "label": "Moment 1: 10,000 years ago",
+            "top": 529.140625,
+            "bottom": 577.140625,
+            "left": 35.078125,
+            "right": 201.734375,
+            "width": 166.65625,
+            "height": 48
+          },
+          {
+            "label": "Moment 2: Reference epoch",
+            "top": 529.140625,
+            "bottom": 577.140625,
+            "left": 201.734375,
+            "right": 368.40625,
+            "width": 166.671875,
+            "height": 48
+          },
+          {
+            "label": "Moment 3: 10,000 years ahead",
+            "top": 529.140625,
+            "bottom": 577.140625,
+            "left": 368.40625,
+            "right": 535.078125,
+            "width": 166.671875,
+            "height": 48
+          },
+          {
+            "label": "Previous moment",
+            "top": 637.140625,
+            "bottom": 681.140625,
+            "left": 35.078125,
+            "right": 279.078125,
+            "width": 244,
+            "height": 44
+          },
+          {
+            "label": "Return to Earth",
+            "top": 586.140625,
+            "bottom": 632.140625,
+            "left": 35.078125,
+            "right": 535.078125,
+            "width": 500,
+            "height": 46
+          },
+          {
+            "label": "Share this moment",
+            "top": 637.140625,
+            "bottom": 681.140625,
+            "left": 291.078125,
+            "right": 535.078125,
+            "width": 244,
+            "height": 44
+          }
+        ],
+        "overlapsContext": false,
+        "overlapsDisclosure": false,
+        "width": 1440
+      }
+    },
+    {
+      "name": "desktop: Previous restores the exact reference epoch",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: direct moment navigation restores the exact future epoch",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: Moving Sky Share preserves exact future time, frame, and continuous scene",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: Moving Sky Share contains reverse keyboard focus",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: Moving Sky Share wraps forward focus to close",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: copied Moving Sky link is the exact reopen URL",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop Moving Sky Share: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 960,
+        "scrollHeight": 960
+      }
+    },
+    {
+      "name": "desktop: Escape closes Moving Sky Share and restores its trigger",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: exact reopen restores future geometry, frame, and all retained sources",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: manual time change exits to ordinary exploration without losing the selected sky",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: browser Back restores the authored future moment after manual-time exit",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: browser Forward restores the ordinary custom-time neighbourhood",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: Leave story retains the ordinary future neighbourhood and scientific context",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: ordinary observer navigation exits Moving Sky without contradictory authored state",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: final Moving Sky action returns home and clears story state",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: contradictory time and observer fail to override the canonical authored moment",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: misplaced Moving Sky state fails closed to the ordinary Solar System",
       "pass": true,
       "details": null
     },
@@ -2239,7 +2700,7 @@
       "details": null
     },
     {
-      "name": "desktop: three authored stories join—not replace—the three catalogue journeys",
+      "name": "desktop: four authored stories join—not replace—the three catalogue journeys",
       "pass": true,
       "details": null
     },
@@ -2391,7 +2852,7 @@
     {
       "name": "system URL is shareable",
       "pass": true,
-      "details": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=system&from=atlas&q=TRAPPIST-1+e"
+      "details": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=system&from=atlas&q=TRAPPIST-1+e"
     },
     {
       "name": "all seven TRAPPIST-1 worlds have DOM alternatives",
@@ -2584,7 +3045,7 @@
           "homeCueTarget": "Sun",
           "raycastCount": "1",
           "hoverRaycastCount": "1",
-          "lastRaycastFrame": "290",
+          "lastRaycastFrame": "316",
           "hoverKey": "planet:TRAPPIST-1 e",
           "hoverKind": "planet",
           "hoverActionable": "true"
@@ -2667,9 +3128,9 @@
           "fitRadius": 5.10025169650367,
           "fitDistance": 21.155975758253582,
           "position": [
-            -3.1169494394393964,
-            15.00272913553398,
-            17.45434008249661
+            -3.116949488080831,
+            15.002729182641497,
+            17.454340033319415
           ],
           "target": [
             0,
@@ -2698,9 +3159,9 @@
           "fitRadius": 5.10025169650367,
           "fitDistance": 21.155975758253582,
           "position": [
-            -3.1169494394393964,
-            15.00272913553398,
-            17.45434008249661
+            -3.116949488080831,
+            15.002729182641497,
+            17.454340033319415
           ],
           "target": [
             0,
@@ -2723,9 +3184,9 @@
           "fitRadius": 5.10025169650367,
           "fitDistance": 21.155975758253582,
           "position": [
-            -3.11694962126328,
-            15.002729311624199,
-            17.454339898670135
+            -3.1169496212337067,
+            15.002729311595516,
+            17.45433989870001
           ],
           "target": [
             0,
@@ -2780,7 +3241,7 @@
     {
       "name": "direct camera manipulation remains on the world canvas and updates URL state",
       "pass": true,
-      "details": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.176&el=0.151"
+      "details": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.176&el=0.151"
     },
     {
       "name": "deep link reopens the same world and camera",
@@ -2811,15 +3272,15 @@
       "name": "portrait: copy exact link preserves world, camera, and template",
       "pass": true,
       "details": {
-        "clipboard": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.176&el=0.151&share=portrait",
-        "current": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.176&el=0.151&share=portrait"
+        "clipboard": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.176&el=0.151&share=portrait",
+        "current": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.176&el=0.151&share=portrait"
       }
     },
     {
       "name": "portrait: actual high-resolution PNG download has correct dimensions and content",
       "pass": true,
       "details": {
-        "bytes": 2749963,
+        "bytes": 2749925,
         "filename": "trappist-1-e-portrait.png",
         "width": 1800,
         "height": 2250
@@ -2829,15 +3290,15 @@
       "name": "field-note: copy exact link preserves world, camera, and template",
       "pass": true,
       "details": {
-        "clipboard": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.176&el=0.151&share=field-note",
-        "current": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.176&el=0.151&share=field-note"
+        "clipboard": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.176&el=0.151&share=field-note",
+        "current": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.176&el=0.151&share=field-note"
       }
     },
     {
       "name": "field-note: actual high-resolution PNG download has correct dimensions and content",
       "pass": true,
       "details": {
-        "bytes": 1124829,
+        "bytes": 1125535,
         "filename": "trappist-1-e-field-note.png",
         "width": 2400,
         "height": 1800
@@ -2847,15 +3308,15 @@
       "name": "orbital-study: copy exact link preserves world, camera, and template",
       "pass": true,
       "details": {
-        "clipboard": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.176&el=0.151&share=orbital-study",
-        "current": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.176&el=0.151&share=orbital-study"
+        "clipboard": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.176&el=0.151&share=orbital-study",
+        "current": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.176&el=0.151&share=orbital-study"
       }
     },
     {
       "name": "orbital-study: actual high-resolution PNG download has correct dimensions and content",
       "pass": true,
       "details": {
-        "bytes": 545544,
+        "bytes": 545687,
         "filename": "trappist-1-e-orbital-study.png",
         "width": 2200,
         "height": 2200
@@ -2865,8 +3326,8 @@
       "name": "Share closes with Escape back to the same world and camera",
       "pass": true,
       "details": {
-        "before": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.176&el=0.151",
-        "after": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.176&el=0.151"
+        "before": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.176&el=0.151",
+        "after": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.176&el=0.151"
       }
     },
     {
@@ -2887,7 +3348,7 @@
     {
       "name": "migrated exact link removes all legacy Studio parameters",
       "pass": true,
-      "details": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&az=0.000&el=0.080&share=portrait"
+      "details": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=planet&az=0.000&el=0.080&share=portrait"
     },
     {
       "name": "system view contains a seven-world orbital fingerprint",
@@ -3854,7 +4315,7 @@
           "homeCueTarget": "Earth",
           "raycastCount": "1",
           "hoverRaycastCount": "1",
-          "lastRaycastFrame": "573",
+          "lastRaycastFrame": "569",
           "hoverKey": "solar:Earth",
           "hoverKind": "solar",
           "hoverActionable": "true"
@@ -4576,7 +5037,7 @@
       "details": []
     },
     {
-      "name": "mobile: three authored stories join—not replace—the three catalogue journeys",
+      "name": "mobile: four authored stories join—not replace—the three catalogue journeys",
       "pass": true,
       "details": null
     },
@@ -4765,6 +5226,472 @@
     },
     {
       "name": "mobile: place navigation leaves the story and reaches the real seven-world system",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: four authored stories join—not replace—the three catalogue journeys",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: Moving Sky opens 10,000 years before J2016.0 on the persistent Sun-centred scene",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: deep-past Barnard geometry matches independent math and its fixed reference display radius",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile Moving Sky deep past: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 375,
+        "scrollWidth": 375,
+        "height": 812,
+        "scrollHeight": 812
+      }
+    },
+    {
+      "name": "mobile: Moving Sky moment 1 keeps 44px controls clear of scientific instruments",
+      "pass": true,
+      "details": {
+        "narrative": {
+          "top": 82,
+          "bottom": 476.90625,
+          "left": 22,
+          "right": 353,
+          "width": 331,
+          "height": 394.90625
+        },
+        "method": {
+          "top": 436.90625,
+          "bottom": 476.90625,
+          "left": 22,
+          "right": 353,
+          "width": 331,
+          "height": 40
+        },
+        "time": {
+          "top": 514.734375,
+          "bottom": 700,
+          "left": 16,
+          "right": 359,
+          "width": 343,
+          "height": 185.265625
+        },
+        "disclosure": {
+          "top": 724.40625,
+          "bottom": 750,
+          "left": 22,
+          "right": 353,
+          "width": 331,
+          "height": 25.59375
+        },
+        "context": {
+          "top": 758,
+          "bottom": 800,
+          "left": 20,
+          "right": 355,
+          "width": 335,
+          "height": 42
+        },
+        "controls": [
+          {
+            "label": "Moment 1: 10,000 years ago",
+            "top": 337.90625,
+            "bottom": 381.90625,
+            "left": 22,
+            "right": 132.328125,
+            "width": 110.328125,
+            "height": 44
+          },
+          {
+            "label": "Moment 2: Reference epoch",
+            "top": 337.90625,
+            "bottom": 381.90625,
+            "left": 132.328125,
+            "right": 242.65625,
+            "width": 110.328125,
+            "height": 44
+          },
+          {
+            "label": "Moment 3: 10,000 years ahead",
+            "top": 337.90625,
+            "bottom": 381.90625,
+            "left": 242.65625,
+            "right": 353,
+            "width": 110.34375,
+            "height": 44
+          },
+          {
+            "label": "Return to the reference epoch",
+            "top": 386.90625,
+            "bottom": 430.90625,
+            "left": 22,
+            "right": 184.5,
+            "width": 162.5,
+            "height": 44
+          },
+          {
+            "label": "Share this moment",
+            "top": 386.90625,
+            "bottom": 430.90625,
+            "left": 190.5,
+            "right": 353,
+            "width": 162.5,
+            "height": 44
+          }
+        ],
+        "overlapsContext": false,
+        "overlapsDisclosure": false,
+        "width": 375
+      }
+    },
+    {
+      "name": "mobile: reference moment restores J2016.0 without replacing scene, camera, NASA geometry, or frame",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: reference Barnard geometry matches independent J2016.0 values and fixed display radius",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile Moving Sky reference: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 375,
+        "scrollWidth": 375,
+        "height": 812,
+        "scrollHeight": 812
+      }
+    },
+    {
+      "name": "mobile: Moving Sky moment 2 keeps 44px controls clear of scientific instruments",
+      "pass": true,
+      "details": {
+        "narrative": {
+          "top": 82,
+          "bottom": 508.90625,
+          "left": 22,
+          "right": 353,
+          "width": 331,
+          "height": 426.90625
+        },
+        "method": {
+          "top": 468.90625,
+          "bottom": 508.90625,
+          "left": 22,
+          "right": 353,
+          "width": 331,
+          "height": 40
+        },
+        "time": {
+          "top": 514.734375,
+          "bottom": 700,
+          "left": 16,
+          "right": 359,
+          "width": 343,
+          "height": 185.265625
+        },
+        "disclosure": {
+          "top": 711.609375,
+          "bottom": 750,
+          "left": 22,
+          "right": 353,
+          "width": 331,
+          "height": 38.390625
+        },
+        "context": {
+          "top": 758,
+          "bottom": 800,
+          "left": 20,
+          "right": 355,
+          "width": 335,
+          "height": 42
+        },
+        "controls": [
+          {
+            "label": "Moment 1: 10,000 years ago",
+            "top": 323.90625,
+            "bottom": 367.90625,
+            "left": 22,
+            "right": 132.328125,
+            "width": 110.328125,
+            "height": 44
+          },
+          {
+            "label": "Moment 2: Reference epoch",
+            "top": 323.90625,
+            "bottom": 367.90625,
+            "left": 132.328125,
+            "right": 242.65625,
+            "width": 110.328125,
+            "height": 44
+          },
+          {
+            "label": "Moment 3: 10,000 years ahead",
+            "top": 323.90625,
+            "bottom": 367.90625,
+            "left": 242.65625,
+            "right": 353,
+            "width": 110.34375,
+            "height": 44
+          },
+          {
+            "label": "Previous moment",
+            "top": 418.90625,
+            "bottom": 462.90625,
+            "left": 22,
+            "right": 184.5,
+            "width": 162.5,
+            "height": 44
+          },
+          {
+            "label": "Travel 10,000 years forward",
+            "top": 370.90625,
+            "bottom": 414.90625,
+            "left": 22,
+            "right": 353,
+            "width": 331,
+            "height": 44
+          },
+          {
+            "label": "Share this moment",
+            "top": 418.90625,
+            "bottom": 462.90625,
+            "left": 190.5,
+            "right": 353,
+            "width": 162.5,
+            "height": 44
+          }
+        ],
+        "overlapsContext": false,
+        "overlapsDisclosure": false,
+        "width": 375
+      }
+    },
+    {
+      "name": "mobile: future moment derives +10,000-year directions with the same scene, camera, sources, and frame",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: future Barnard geometry matches independent math and its unchanged reference display radius",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile Moving Sky future: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 375,
+        "scrollWidth": 375,
+        "height": 812,
+        "scrollHeight": 812
+      }
+    },
+    {
+      "name": "mobile: Moving Sky moment 3 keeps 44px controls clear of scientific instruments",
+      "pass": true,
+      "details": {
+        "narrative": {
+          "top": 82,
+          "bottom": 494.90625,
+          "left": 22,
+          "right": 353,
+          "width": 331,
+          "height": 412.90625
+        },
+        "method": {
+          "top": 454.90625,
+          "bottom": 494.90625,
+          "left": 22,
+          "right": 353,
+          "width": 331,
+          "height": 40
+        },
+        "time": {
+          "top": 514.734375,
+          "bottom": 700,
+          "left": 16,
+          "right": 359,
+          "width": 343,
+          "height": 185.265625
+        },
+        "disclosure": {
+          "top": 711.609375,
+          "bottom": 750,
+          "left": 22,
+          "right": 353,
+          "width": 331,
+          "height": 38.390625
+        },
+        "context": {
+          "top": 758,
+          "bottom": 800,
+          "left": 20,
+          "right": 355,
+          "width": 335,
+          "height": 42
+        },
+        "controls": [
+          {
+            "label": "Moment 1: 10,000 years ago",
+            "top": 309.90625,
+            "bottom": 353.90625,
+            "left": 22,
+            "right": 132.328125,
+            "width": 110.328125,
+            "height": 44
+          },
+          {
+            "label": "Moment 2: Reference epoch",
+            "top": 309.90625,
+            "bottom": 353.90625,
+            "left": 132.328125,
+            "right": 242.65625,
+            "width": 110.328125,
+            "height": 44
+          },
+          {
+            "label": "Moment 3: 10,000 years ahead",
+            "top": 309.90625,
+            "bottom": 353.90625,
+            "left": 242.65625,
+            "right": 353,
+            "width": 110.34375,
+            "height": 44
+          },
+          {
+            "label": "Previous moment",
+            "top": 404.90625,
+            "bottom": 448.90625,
+            "left": 22,
+            "right": 184.5,
+            "width": 162.5,
+            "height": 44
+          },
+          {
+            "label": "Return to Earth",
+            "top": 356.90625,
+            "bottom": 400.90625,
+            "left": 22,
+            "right": 353,
+            "width": 331,
+            "height": 44
+          },
+          {
+            "label": "Share this moment",
+            "top": 404.90625,
+            "bottom": 448.90625,
+            "left": 190.5,
+            "right": 353,
+            "width": 162.5,
+            "height": 44
+          }
+        ],
+        "overlapsContext": false,
+        "overlapsDisclosure": false,
+        "width": 375
+      }
+    },
+    {
+      "name": "mobile: Previous restores the exact reference epoch",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: direct moment navigation restores the exact future epoch",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: Moving Sky Share preserves exact future time, frame, and continuous scene",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: Moving Sky Share contains reverse keyboard focus",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: Moving Sky Share wraps forward focus to close",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: mobile Moving Sky Share keeps link and copy action tappable",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: blocked clipboard selects the exact Moving Sky link for manual recovery",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile Moving Sky Share: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 375,
+        "scrollWidth": 375,
+        "height": 812,
+        "scrollHeight": 812
+      }
+    },
+    {
+      "name": "mobile: Escape closes Moving Sky Share and restores its trigger",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: exact reopen restores future geometry, frame, and all retained sources",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: manual time change exits to ordinary exploration without losing the selected sky",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: browser Back restores the authored future moment after manual-time exit",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: browser Forward restores the ordinary custom-time neighbourhood",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: Leave story retains the ordinary future neighbourhood and scientific context",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: ordinary observer navigation exits Moving Sky without contradictory authored state",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: final Moving Sky action returns home and clears story state",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: contradictory time and observer fail to override the canonical authored moment",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: misplaced Moving Sky state fails closed to the ordinary Solar System",
       "pass": true,
       "details": null
     },
@@ -5113,8 +6040,8 @@
           },
           {
             "label": "Approach TRAPPIST-1",
-            "top": 357.8286437988281,
-            "bottom": 401.8286437988281,
+            "top": 357.5460205078125,
+            "bottom": 401.5460205078125,
             "left": 22,
             "right": 353,
             "width": 331,
@@ -5520,7 +6447,7 @@
       "details": null
     },
     {
-      "name": "mobile: three authored stories join—not replace—the three catalogue journeys",
+      "name": "mobile: four authored stories join—not replace—the three catalogue journeys",
       "pass": true,
       "details": null
     },
@@ -6605,7 +7532,7 @@
           "homeCueTarget": "Earth",
           "raycastCount": "1",
           "hoverRaycastCount": "1",
-          "lastRaycastFrame": "454",
+          "lastRaycastFrame": "479",
           "hoverKey": "solar:Earth",
           "hoverKind": "solar",
           "hoverActionable": "true"
@@ -6678,12 +7605,12 @@
           "fitRadius": 26.26612725048145,
           "fitDistance": 179.94549306583892,
           "position": [
-            2.7513915086418517,
+            2.751391508641853,
             4.837054963249523,
             -0.8050009005402261
           ],
           "target": [
-            3.485002081403683,
+            3.4850020814036844,
             -0.0009393414422643395,
             -7.2638624299998344
           ],
@@ -6987,7 +7914,7 @@
       "details": []
     },
     {
-      "name": "reduced-motion: three authored stories join—not replace—the three catalogue journeys",
+      "name": "reduced-motion: four authored stories join—not replace—the three catalogue journeys",
       "pass": true,
       "details": null
     },
@@ -7114,6 +8041,467 @@
     },
     {
       "name": "reduced-motion: place navigation leaves the story and reaches the real seven-world system",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: four authored stories join—not replace—the three catalogue journeys",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: Moving Sky opens 10,000 years before J2016.0 on the persistent Sun-centred scene",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: deep-past Barnard geometry matches independent math and its fixed reference display radius",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion Moving Sky deep past: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1280,
+        "scrollWidth": 1280,
+        "height": 800,
+        "scrollHeight": 800
+      }
+    },
+    {
+      "name": "reduced-motion: Moving Sky moment 1 keeps 44px controls clear of scientific instruments",
+      "pass": true,
+      "details": {
+        "narrative": {
+          "top": 152,
+          "bottom": 650.84375,
+          "left": 40.953125,
+          "right": 540.953125,
+          "width": 500,
+          "height": 498.84375
+        },
+        "method": {
+          "top": 610.84375,
+          "bottom": 650.84375,
+          "left": 40.953125,
+          "right": 470.953125,
+          "width": 430,
+          "height": 40
+        },
+        "time": {
+          "top": 504.625,
+          "bottom": 704,
+          "left": 870.328125,
+          "right": 1240.328125,
+          "width": 370,
+          "height": 199.375
+        },
+        "disclosure": {
+          "top": 735.21875,
+          "bottom": 764,
+          "left": 880.328125,
+          "right": 1240.328125,
+          "width": 360,
+          "height": 28.78125
+        },
+        "context": {
+          "top": 760.5,
+          "bottom": 774,
+          "left": 40.953125,
+          "right": 791.140625,
+          "width": 750.1875,
+          "height": 13.5
+        },
+        "controls": [
+          {
+            "label": "Moment 1: 10,000 years ago",
+            "top": 500.84375,
+            "bottom": 548.84375,
+            "left": 40.953125,
+            "right": 207.609375,
+            "width": 166.65625,
+            "height": 48
+          },
+          {
+            "label": "Moment 2: Reference epoch",
+            "top": 500.84375,
+            "bottom": 548.84375,
+            "left": 207.609375,
+            "right": 374.28125,
+            "width": 166.671875,
+            "height": 48
+          },
+          {
+            "label": "Moment 3: 10,000 years ahead",
+            "top": 500.84375,
+            "bottom": 548.84375,
+            "left": 374.28125,
+            "right": 540.953125,
+            "width": 166.671875,
+            "height": 48
+          },
+          {
+            "label": "Return to the reference epoch",
+            "top": 559.84375,
+            "bottom": 605.84375,
+            "left": 40.953125,
+            "right": 284.953125,
+            "width": 244,
+            "height": 46
+          },
+          {
+            "label": "Share this moment",
+            "top": 559.84375,
+            "bottom": 605.84375,
+            "left": 296.953125,
+            "right": 540.953125,
+            "width": 244,
+            "height": 46
+          }
+        ],
+        "overlapsContext": false,
+        "overlapsDisclosure": false,
+        "width": 1280
+      }
+    },
+    {
+      "name": "reduced-motion: reference moment restores J2016.0 without replacing scene, camera, NASA geometry, or frame",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: reference Barnard geometry matches independent J2016.0 values and fixed display radius",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion Moving Sky reference: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1280,
+        "scrollWidth": 1280,
+        "height": 800,
+        "scrollHeight": 800
+      }
+    },
+    {
+      "name": "reduced-motion: Moving Sky moment 2 keeps 44px controls clear of scientific instruments",
+      "pass": true,
+      "details": {
+        "narrative": {
+          "top": 152,
+          "bottom": 697.84375,
+          "left": 24.953125,
+          "right": 524.953125,
+          "width": 500,
+          "height": 545.84375
+        },
+        "method": {
+          "top": 657.84375,
+          "bottom": 697.84375,
+          "left": 24.953125,
+          "right": 454.953125,
+          "width": 430,
+          "height": 40
+        },
+        "time": {
+          "top": 504.625,
+          "bottom": 704,
+          "left": 854.328125,
+          "right": 1224.328125,
+          "width": 370,
+          "height": 199.375
+        },
+        "disclosure": {
+          "top": 720.828125,
+          "bottom": 764,
+          "left": 864.328125,
+          "right": 1224.328125,
+          "width": 360,
+          "height": 43.171875
+        },
+        "context": {
+          "top": 760.5,
+          "bottom": 774,
+          "left": 24.953125,
+          "right": 787.984375,
+          "width": 763.03125,
+          "height": 13.5
+        },
+        "controls": [
+          {
+            "label": "Moment 1: 10,000 years ago",
+            "top": 500.84375,
+            "bottom": 548.84375,
+            "left": 24.953125,
+            "right": 191.609375,
+            "width": 166.65625,
+            "height": 48
+          },
+          {
+            "label": "Moment 2: Reference epoch",
+            "top": 500.84375,
+            "bottom": 548.84375,
+            "left": 191.609375,
+            "right": 358.28125,
+            "width": 166.671875,
+            "height": 48
+          },
+          {
+            "label": "Moment 3: 10,000 years ahead",
+            "top": 500.84375,
+            "bottom": 548.84375,
+            "left": 358.28125,
+            "right": 524.953125,
+            "width": 166.671875,
+            "height": 48
+          },
+          {
+            "label": "Previous moment",
+            "top": 608.84375,
+            "bottom": 652.84375,
+            "left": 24.953125,
+            "right": 268.953125,
+            "width": 244,
+            "height": 44
+          },
+          {
+            "label": "Travel 10,000 years forward",
+            "top": 557.84375,
+            "bottom": 603.84375,
+            "left": 24.953125,
+            "right": 524.953125,
+            "width": 500,
+            "height": 46
+          },
+          {
+            "label": "Share this moment",
+            "top": 608.84375,
+            "bottom": 652.84375,
+            "left": 280.953125,
+            "right": 524.953125,
+            "width": 244,
+            "height": 44
+          }
+        ],
+        "overlapsContext": false,
+        "overlapsDisclosure": false,
+        "width": 1280
+      }
+    },
+    {
+      "name": "reduced-motion: future moment derives +10,000-year directions with the same scene, camera, sources, and frame",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: future Barnard geometry matches independent math and its unchanged reference display radius",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion Moving Sky future: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1280,
+        "scrollWidth": 1280,
+        "height": 800,
+        "scrollHeight": 800
+      }
+    },
+    {
+      "name": "reduced-motion: Moving Sky moment 3 keeps 44px controls clear of scientific instruments",
+      "pass": true,
+      "details": {
+        "narrative": {
+          "top": 152,
+          "bottom": 679.25,
+          "left": 24.953125,
+          "right": 524.953125,
+          "width": 500,
+          "height": 527.25
+        },
+        "method": {
+          "top": 639.25,
+          "bottom": 679.25,
+          "left": 24.953125,
+          "right": 454.953125,
+          "width": 430,
+          "height": 40
+        },
+        "time": {
+          "top": 504.625,
+          "bottom": 704,
+          "left": 854.328125,
+          "right": 1224.328125,
+          "width": 370,
+          "height": 199.375
+        },
+        "disclosure": {
+          "top": 720.828125,
+          "bottom": 764,
+          "left": 864.328125,
+          "right": 1224.328125,
+          "width": 360,
+          "height": 43.171875
+        },
+        "context": {
+          "top": 760.5,
+          "bottom": 774,
+          "left": 24.953125,
+          "right": 787.984375,
+          "width": 763.03125,
+          "height": 13.5
+        },
+        "controls": [
+          {
+            "label": "Moment 1: 10,000 years ago",
+            "top": 482.25,
+            "bottom": 530.25,
+            "left": 24.953125,
+            "right": 191.609375,
+            "width": 166.65625,
+            "height": 48
+          },
+          {
+            "label": "Moment 2: Reference epoch",
+            "top": 482.25,
+            "bottom": 530.25,
+            "left": 191.609375,
+            "right": 358.28125,
+            "width": 166.671875,
+            "height": 48
+          },
+          {
+            "label": "Moment 3: 10,000 years ahead",
+            "top": 482.25,
+            "bottom": 530.25,
+            "left": 358.28125,
+            "right": 524.953125,
+            "width": 166.671875,
+            "height": 48
+          },
+          {
+            "label": "Previous moment",
+            "top": 590.25,
+            "bottom": 634.25,
+            "left": 24.953125,
+            "right": 268.953125,
+            "width": 244,
+            "height": 44
+          },
+          {
+            "label": "Return to Earth",
+            "top": 539.25,
+            "bottom": 585.25,
+            "left": 24.953125,
+            "right": 524.953125,
+            "width": 500,
+            "height": 46
+          },
+          {
+            "label": "Share this moment",
+            "top": 590.25,
+            "bottom": 634.25,
+            "left": 280.953125,
+            "right": 524.953125,
+            "width": 244,
+            "height": 44
+          }
+        ],
+        "overlapsContext": false,
+        "overlapsDisclosure": false,
+        "width": 1280
+      }
+    },
+    {
+      "name": "reduced-motion: Moving Sky has explicit moments without animation or timed playback",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: Previous restores the exact reference epoch",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: direct moment navigation restores the exact future epoch",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: Moving Sky Share preserves exact future time, frame, and continuous scene",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: Moving Sky Share contains reverse keyboard focus",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: Moving Sky Share wraps forward focus to close",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion Moving Sky Share: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1280,
+        "scrollWidth": 1280,
+        "height": 800,
+        "scrollHeight": 800
+      }
+    },
+    {
+      "name": "reduced-motion: Escape closes Moving Sky Share and restores its trigger",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: exact reopen restores future geometry, frame, and all retained sources",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: manual time change exits to ordinary exploration without losing the selected sky",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: browser Back restores the authored future moment after manual-time exit",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: browser Forward restores the ordinary custom-time neighbourhood",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: Leave story retains the ordinary future neighbourhood and scientific context",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: ordinary observer navigation exits Moving Sky without contradictory authored state",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: final Moving Sky action returns home and clears story state",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: contradictory time and observer fail to override the canonical authored moment",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: misplaced Moving Sky state fails closed to the ordinary Solar System",
       "pass": true,
       "details": null
     },
@@ -7273,7 +8661,7 @@
       "details": null
     },
     {
-      "name": "reduced-motion: three authored stories join—not replace—the three catalogue journeys",
+      "name": "reduced-motion: four authored stories join—not replace—the three catalogue journeys",
       "pass": true,
       "details": null
     },
@@ -7451,7 +8839,7 @@
       "name": "reduced-motion exports a full-resolution Field Note PNG",
       "pass": true,
       "details": {
-        "bytes": 1176968
+        "bytes": 1177373
       }
     },
     {
@@ -7832,7 +9220,7 @@
       "name": "no-WebGL static renderer exports a high-resolution Orbital Study PNG",
       "pass": true,
       "details": {
-        "bytes": 542832
+        "bytes": 542760
       }
     },
     {
@@ -7959,7 +9347,7 @@
       "details": []
     },
     {
-      "name": "no-WebGL: three authored stories join—not replace—the three catalogue journeys",
+      "name": "no-WebGL: four authored stories join—not replace—the three catalogue journeys",
       "pass": true,
       "details": null
     },
@@ -8081,6 +9469,467 @@
     },
     {
       "name": "no-WebGL: place navigation leaves the story and reaches the real seven-world system",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: four authored stories join—not replace—the three catalogue journeys",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: Moving Sky opens 10,000 years before J2016.0 on the persistent Sun-centred scene",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: deep-past Barnard geometry matches independent math and its fixed reference display radius",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL Moving Sky deep past: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1280,
+        "scrollWidth": 1280,
+        "height": 800,
+        "scrollHeight": 800
+      }
+    },
+    {
+      "name": "no-WebGL: Moving Sky moment 1 keeps 44px controls clear of scientific instruments",
+      "pass": true,
+      "details": {
+        "narrative": {
+          "top": 152,
+          "bottom": 650.84375,
+          "left": 40.953125,
+          "right": 540.953125,
+          "width": 500,
+          "height": 498.84375
+        },
+        "method": {
+          "top": 610.84375,
+          "bottom": 650.84375,
+          "left": 40.953125,
+          "right": 470.953125,
+          "width": 430,
+          "height": 40
+        },
+        "time": {
+          "top": 492.625,
+          "bottom": 704,
+          "left": 870.328125,
+          "right": 1240.328125,
+          "width": 370,
+          "height": 211.375
+        },
+        "disclosure": {
+          "top": 735.21875,
+          "bottom": 764,
+          "left": 880.328125,
+          "right": 1240.328125,
+          "width": 360,
+          "height": 28.78125
+        },
+        "context": {
+          "top": 760.5,
+          "bottom": 774,
+          "left": 40.953125,
+          "right": 791.140625,
+          "width": 750.1875,
+          "height": 13.5
+        },
+        "controls": [
+          {
+            "label": "Moment 1: 10,000 years ago",
+            "top": 500.84375,
+            "bottom": 548.84375,
+            "left": 40.953125,
+            "right": 207.609375,
+            "width": 166.65625,
+            "height": 48
+          },
+          {
+            "label": "Moment 2: Reference epoch",
+            "top": 500.84375,
+            "bottom": 548.84375,
+            "left": 207.609375,
+            "right": 374.28125,
+            "width": 166.671875,
+            "height": 48
+          },
+          {
+            "label": "Moment 3: 10,000 years ahead",
+            "top": 500.84375,
+            "bottom": 548.84375,
+            "left": 374.28125,
+            "right": 540.953125,
+            "width": 166.671875,
+            "height": 48
+          },
+          {
+            "label": "Return to the reference epoch",
+            "top": 559.84375,
+            "bottom": 605.84375,
+            "left": 40.953125,
+            "right": 284.953125,
+            "width": 244,
+            "height": 46
+          },
+          {
+            "label": "Share this moment",
+            "top": 559.84375,
+            "bottom": 605.84375,
+            "left": 296.953125,
+            "right": 540.953125,
+            "width": 244,
+            "height": 46
+          }
+        ],
+        "overlapsContext": false,
+        "overlapsDisclosure": false,
+        "width": 1280
+      }
+    },
+    {
+      "name": "no-WebGL: reference moment restores J2016.0 without replacing scene, camera, NASA geometry, or frame",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: reference Barnard geometry matches independent J2016.0 values and fixed display radius",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL Moving Sky reference: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1280,
+        "scrollWidth": 1280,
+        "height": 800,
+        "scrollHeight": 800
+      }
+    },
+    {
+      "name": "no-WebGL: Moving Sky moment 2 keeps 44px controls clear of scientific instruments",
+      "pass": true,
+      "details": {
+        "narrative": {
+          "top": 152,
+          "bottom": 697.84375,
+          "left": 24.953125,
+          "right": 524.953125,
+          "width": 500,
+          "height": 545.84375
+        },
+        "method": {
+          "top": 657.84375,
+          "bottom": 697.84375,
+          "left": 24.953125,
+          "right": 454.953125,
+          "width": 430,
+          "height": 40
+        },
+        "time": {
+          "top": 492.625,
+          "bottom": 704,
+          "left": 854.328125,
+          "right": 1224.328125,
+          "width": 370,
+          "height": 211.375
+        },
+        "disclosure": {
+          "top": 720.828125,
+          "bottom": 764,
+          "left": 864.328125,
+          "right": 1224.328125,
+          "width": 360,
+          "height": 43.171875
+        },
+        "context": {
+          "top": 760.5,
+          "bottom": 774,
+          "left": 24.953125,
+          "right": 787.984375,
+          "width": 763.03125,
+          "height": 13.5
+        },
+        "controls": [
+          {
+            "label": "Moment 1: 10,000 years ago",
+            "top": 500.84375,
+            "bottom": 548.84375,
+            "left": 24.953125,
+            "right": 191.609375,
+            "width": 166.65625,
+            "height": 48
+          },
+          {
+            "label": "Moment 2: Reference epoch",
+            "top": 500.84375,
+            "bottom": 548.84375,
+            "left": 191.609375,
+            "right": 358.28125,
+            "width": 166.671875,
+            "height": 48
+          },
+          {
+            "label": "Moment 3: 10,000 years ahead",
+            "top": 500.84375,
+            "bottom": 548.84375,
+            "left": 358.28125,
+            "right": 524.953125,
+            "width": 166.671875,
+            "height": 48
+          },
+          {
+            "label": "Previous moment",
+            "top": 608.84375,
+            "bottom": 652.84375,
+            "left": 24.953125,
+            "right": 268.953125,
+            "width": 244,
+            "height": 44
+          },
+          {
+            "label": "Travel 10,000 years forward",
+            "top": 559.509765625,
+            "bottom": 605.509765625,
+            "left": 24.953125,
+            "right": 524.953125,
+            "width": 500,
+            "height": 46
+          },
+          {
+            "label": "Share this moment",
+            "top": 608.84375,
+            "bottom": 652.84375,
+            "left": 280.953125,
+            "right": 524.953125,
+            "width": 244,
+            "height": 44
+          }
+        ],
+        "overlapsContext": false,
+        "overlapsDisclosure": false,
+        "width": 1280
+      }
+    },
+    {
+      "name": "no-WebGL: future moment derives +10,000-year directions with the same scene, camera, sources, and frame",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: future Barnard geometry matches independent math and its unchanged reference display radius",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL Moving Sky future: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1280,
+        "scrollWidth": 1280,
+        "height": 800,
+        "scrollHeight": 800
+      }
+    },
+    {
+      "name": "no-WebGL: Moving Sky moment 3 keeps 44px controls clear of scientific instruments",
+      "pass": true,
+      "details": {
+        "narrative": {
+          "top": 152,
+          "bottom": 679.25,
+          "left": 24.953125,
+          "right": 524.953125,
+          "width": 500,
+          "height": 527.25
+        },
+        "method": {
+          "top": 639.25,
+          "bottom": 679.25,
+          "left": 24.953125,
+          "right": 454.953125,
+          "width": 430,
+          "height": 40
+        },
+        "time": {
+          "top": 492.625,
+          "bottom": 704,
+          "left": 854.328125,
+          "right": 1224.328125,
+          "width": 370,
+          "height": 211.375
+        },
+        "disclosure": {
+          "top": 720.828125,
+          "bottom": 764,
+          "left": 864.328125,
+          "right": 1224.328125,
+          "width": 360,
+          "height": 43.171875
+        },
+        "context": {
+          "top": 760.5,
+          "bottom": 774,
+          "left": 24.953125,
+          "right": 787.984375,
+          "width": 763.03125,
+          "height": 13.5
+        },
+        "controls": [
+          {
+            "label": "Moment 1: 10,000 years ago",
+            "top": 482.25,
+            "bottom": 530.25,
+            "left": 24.953125,
+            "right": 191.609375,
+            "width": 166.65625,
+            "height": 48
+          },
+          {
+            "label": "Moment 2: Reference epoch",
+            "top": 482.25,
+            "bottom": 530.25,
+            "left": 191.609375,
+            "right": 358.28125,
+            "width": 166.671875,
+            "height": 48
+          },
+          {
+            "label": "Moment 3: 10,000 years ahead",
+            "top": 482.25,
+            "bottom": 530.25,
+            "left": 358.28125,
+            "right": 524.953125,
+            "width": 166.671875,
+            "height": 48
+          },
+          {
+            "label": "Previous moment",
+            "top": 590.25,
+            "bottom": 634.25,
+            "left": 24.953125,
+            "right": 268.953125,
+            "width": 244,
+            "height": 44
+          },
+          {
+            "label": "Return to Earth",
+            "top": 539.25,
+            "bottom": 585.25,
+            "left": 24.953125,
+            "right": 524.953125,
+            "width": 500,
+            "height": 46
+          },
+          {
+            "label": "Share this moment",
+            "top": 590.25,
+            "bottom": 634.25,
+            "left": 280.953125,
+            "right": 524.953125,
+            "width": 244,
+            "height": 44
+          }
+        ],
+        "overlapsContext": false,
+        "overlapsDisclosure": false,
+        "width": 1280
+      }
+    },
+    {
+      "name": "no-WebGL: equivalent SVG still reconstruction retains every source and exact derived geometry",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: Previous restores the exact reference epoch",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: direct moment navigation restores the exact future epoch",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: Moving Sky Share preserves exact future time, frame, and continuous scene",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: Moving Sky Share contains reverse keyboard focus",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: Moving Sky Share wraps forward focus to close",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL Moving Sky Share: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1280,
+        "scrollWidth": 1280,
+        "height": 800,
+        "scrollHeight": 800
+      }
+    },
+    {
+      "name": "no-WebGL: Escape closes Moving Sky Share and restores its trigger",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: exact reopen restores future geometry, frame, and all retained sources",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: manual time change exits to ordinary exploration without losing the selected sky",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: browser Back restores the authored future moment after manual-time exit",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: browser Forward restores the ordinary custom-time neighbourhood",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: Leave story retains the ordinary future neighbourhood and scientific context",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: ordinary observer navigation exits Moving Sky without contradictory authored state",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: final Moving Sky action returns home and clears story state",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: contradictory time and observer fail to override the canonical authored moment",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: misplaced Moving Sky state fails closed to the ordinary Solar System",
       "pass": true,
       "details": null
     },
@@ -8266,7 +10115,7 @@
       "details": null
     },
     {
-      "name": "no-WebGL: three authored stories join—not replace—the three catalogue journeys",
+      "name": "no-WebGL: four authored stories join—not replace—the three catalogue journeys",
       "pass": true,
       "details": null
     },
@@ -8475,7 +10324,7 @@
       "ready": true,
       "view": "earth",
       "planet": null,
-      "fps": 33,
+      "fps": 37,
       "drawCalls": 2,
       "triangles": 20896,
       "systems": 4865,
@@ -8487,15 +10336,15 @@
       "gaiaObserver": "sun",
       "camera": {
         "x": 0,
-        "y": 0.6793721533964717,
-        "z": 11.322556290295784,
+        "y": 0.6819972368490483,
+        "z": 11.295588736236489,
         "targetX": 0,
         "targetY": 0,
         "targetZ": 0
       },
       "transitioning": true,
       "resources": 12,
-      "transferBytes": 2362302
+      "transferBytes": 2362938
     },
     "iss": {
       "ready": true,
@@ -8551,24 +10400,24 @@
       "before": 2,
       "after": 3,
       "hoverAfter": 3,
-      "frame": 420
+      "frame": 441
     },
     "solar": {
       "ready": true,
       "view": "solar",
       "planet": null,
-      "fps": 44,
+      "fps": 40,
       "drawCalls": 19,
       "triangles": 14754,
       "systems": 4865,
       "planets": 6473,
-      "solarEpoch": "2026-11-26T00:00:00.000Z",
+      "solarEpoch": "2027-01-03T00:00:00.000Z",
       "issEpoch": null,
       "moonEpoch": null,
       "gaiaYearOffset": 0,
       "gaiaObserver": "sun",
       "camera": {
-        "x": -21.14960891531136,
+        "x": -21.149608915311347,
         "y": 79.86591505136367,
         "z": 101.12724617922119,
         "targetX": 0,
@@ -8577,7 +10426,7 @@
       },
       "transitioning": false
     },
-    "milkyWayMethodOpenMs": 228,
+    "milkyWayMethodOpenMs": 216,
     "neighbourhood": {
       "ready": true,
       "view": "neighbourhood",
@@ -8608,7 +10457,7 @@
         "full": 213,
         "reduced": 160,
         "nodes": 224,
-        "updateMs": 0.6000000238418579
+        "updateMs": 0.5
       }
     },
     "neighbourhoodBarnard": {
@@ -8641,14 +10490,14 @@
         "full": 226,
         "reduced": 150,
         "nodes": 226,
-        "updateMs": 0.4000000059604645
+        "updateMs": 0.5
       }
     },
     "lookback": {
       "ready": true,
       "view": "lookback",
       "planet": "TRAPPIST-1 e",
-      "fps": 60,
+      "fps": 59,
       "drawCalls": 3,
       "triangles": 722,
       "systems": 4865,
@@ -8672,7 +10521,7 @@
       "ready": true,
       "view": "atlas",
       "planet": null,
-      "fps": 53,
+      "fps": 56,
       "drawCalls": 6,
       "triangles": 2,
       "systems": 4865,
@@ -8683,9 +10532,9 @@
       "gaiaYearOffset": 0,
       "gaiaObserver": "sun",
       "camera": {
-        "x": -0.17775253827940682,
-        "y": 0.45000000000000445,
-        "z": 7.797974354608798,
+        "x": -0.18244179847278483,
+        "y": 0.4500000000000045,
+        "z": 7.797866053618213,
         "targetX": 0,
         "targetY": 0,
         "targetZ": 0
@@ -8695,7 +10544,7 @@
       "transferBytes": 4200
     },
     "discoveryFootprints": {
-      "openWallMs": 313,
+      "openWallMs": 281,
       "allRows": 6473,
       "maxCoordinateError": 2.2737367544323206e-13
     },
@@ -8703,7 +10552,7 @@
       "ready": true,
       "view": "planet",
       "planet": "TRAPPIST-1 e",
-      "fps": 17,
+      "fps": 19,
       "drawCalls": 4,
       "triangles": 26498,
       "systems": 4865,
@@ -8727,7 +10576,7 @@
       "ready": true,
       "view": "system",
       "planet": "Kepler-16 b",
-      "fps": 48,
+      "fps": 51,
       "drawCalls": 8,
       "triangles": 7188,
       "systems": 4865,
@@ -8751,7 +10600,7 @@
       "ready": true,
       "view": "system",
       "planet": "Kepler-16 b",
-      "fps": 40,
+      "fps": 41,
       "drawCalls": 8,
       "triangles": 5748,
       "systems": 4865,
@@ -8805,6 +10654,14 @@
     "desktop-lookback.png",
     "desktop-milky-way-context-reduced-motion.png",
     "desktop-milky-way-context.png",
+    "desktop-moving-sky-future.png",
+    "desktop-moving-sky-past.png",
+    "desktop-moving-sky-reduced-motion-future.png",
+    "desktop-moving-sky-reduced-motion-past.png",
+    "desktop-moving-sky-reduced-motion-reference.png",
+    "desktop-moving-sky-reduced-motion-share.png",
+    "desktop-moving-sky-reference.png",
+    "desktop-moving-sky-share.png",
     "desktop-nasa-host-hover.png",
     "desktop-neighbourhood-galactic-reduced-motion.png",
     "desktop-neighbourhood-galactic.png",
@@ -8839,6 +10696,10 @@
     "desktop-static-gaia-source.png",
     "desktop-static-host-system.png",
     "desktop-static-milky-way-context.png",
+    "desktop-static-moving-sky-future.png",
+    "desktop-static-moving-sky-past.png",
+    "desktop-static-moving-sky-reference.png",
+    "desktop-static-moving-sky-share.png",
     "desktop-static-neighbourhood-galactic.png",
     "desktop-static-neighbourhood.png",
     "desktop-static-share.png",
@@ -8909,6 +10770,10 @@
     "mobile-gaia-selected-time.png",
     "mobile-gaia-source.png",
     "mobile-milky-way-context.png",
+    "mobile-moving-sky-future.png",
+    "mobile-moving-sky-past.png",
+    "mobile-moving-sky-reference.png",
+    "mobile-moving-sky-share.png",
     "mobile-neighbourhood-galactic.png",
     "mobile-neighbourhood-manipulating.png",
     "mobile-neighbourhood.png",

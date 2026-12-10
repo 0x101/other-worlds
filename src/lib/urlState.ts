@@ -72,7 +72,7 @@ export function parseJourney(search: string): JourneyState {
     solarEpoch: view === 'solar' ? normalizeSolarEpoch(params.get('epoch')) : DEFAULT_SOLAR_EPOCH,
     issEpoch,
     moonEpoch: !activeMoment && view === 'earth' && issEpoch === null && params.has('moon') ? normalizeMoonEpoch(params.get('moon')) : null,
-    gaiaYearOffset: view === 'neighbourhood' ? normalizeGaiaYearOffset(params.get('gaiaTime')) : 0,
+    gaiaYearOffset: view === 'neighbourhood' ? activeMoment?.gaiaYearOffset ?? normalizeGaiaYearOffset(params.get('gaiaTime')) : 0,
     gaiaObserver: view === 'neighbourhood' ? activeMoment?.observer ?? normalizeGaiaObserver(params.get('gaiaObserver')) : 'sun',
     galacticFrame: view === 'neighbourhood' && normalizeGalacticFrame(params.get('galacticFrame')),
     story,
@@ -102,6 +102,7 @@ export function journeySearch(state: JourneyState): string {
   const view = activeMoment?.view ?? state.view;
   const planetName = activeMoment ? activeMoment.planetName ?? null : state.planetName;
   const gaiaObserver = activeMoment && view === 'neighbourhood' ? activeMoment.observer : normalizeGaiaObserver(state.gaiaObserver);
+  const gaiaYearOffset = activeMoment?.gaiaYearOffset ?? state.gaiaYearOffset;
   if (planetName) params.set('planet', planetName);
   if (view !== 'earth') params.set('view', view);
   if (story) {
@@ -111,7 +112,7 @@ export function journeySearch(state: JourneyState): string {
   if (view === 'solar' && state.solarEpoch !== DEFAULT_SOLAR_EPOCH) params.set('epoch', normalizeSolarEpoch(state.solarEpoch));
   if (!story && view === 'earth' && state.issEpoch !== null) params.set('iss', normalizeIssEpoch(state.issEpoch));
   if (!story && view === 'earth' && state.issEpoch === null && state.moonEpoch !== null) params.set('moon', normalizeMoonEpoch(state.moonEpoch));
-  if (view === 'neighbourhood' && state.gaiaYearOffset !== 0) params.set('gaiaTime', String(normalizeGaiaYearOffset(String(state.gaiaYearOffset))));
+  if (view === 'neighbourhood' && gaiaYearOffset !== 0) params.set('gaiaTime', String(normalizeGaiaYearOffset(String(gaiaYearOffset))));
   if (view === 'neighbourhood' && gaiaObserver !== 'sun') params.set('gaiaObserver', gaiaObserver);
   if (view === 'neighbourhood' && state.galacticFrame) params.set('galacticFrame', '1');
   if (!story && planetName && state.origin === 'atlas') params.set('from', 'atlas');

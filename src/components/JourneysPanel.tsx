@@ -22,7 +22,7 @@ export default function JourneysPanel({ catalogue, onSelect, onStartStory, onClo
           <div><span className="section-label">Curated journeys / real catalogue entries</span><h2 id="journeys-title">Follow a curiosity.</h2></div>
           <button className="icon-button" onClick={onClose} aria-label="Close curated journeys"><X size={20} /></button>
         </header>
-        <p className="journeys-intro">Three authored paths through the same universe, then three ways into the archive. No synthetic destinations, invented weather, or promises of habitability.</p>
+        <p className="journeys-intro">{STORY_NAMES.length} authored paths through the same universe, then three ways into the archive. No synthetic destinations, invented weather, or promises of habitability.</p>
         <div className="authored-stories" aria-label="Authored stories">
           {STORY_NAMES.map((story) => {
             const definition = storyDefinition(story);

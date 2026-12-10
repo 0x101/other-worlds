@@ -21,7 +21,7 @@ import { SOLAR_SNAPSHOT, lookBackGeometry } from './lib/goldenPath';
 import { GAIA_NEIGHBOURHOOD, formatGaiaTime, type GaiaObserver, type GaiaStar } from './lib/gaia';
 import { ISS_EXPEDITION } from './lib/iss';
 import { MOON_EXPEDITION } from './lib/moon';
-import { storyDefinition, storyMoment, type StoryName, type StoryStep } from './lib/stories';
+import { THE_MOVING_SKY, storyDefinition, storyMoment, type StoryName, type StoryStep } from './lib/stories';
 
 function positionLabel(view: ViewName, planet: PlanetRow | null, gaiaYearOffset: number, gaiaObserver: GaiaObserver, story: StoryName | null, storyStep: StoryStep | null): string {
   if (story && storyStep) {
@@ -94,7 +94,8 @@ export default function App() {
   }, [navigate]);
 
   const selectGaiaYearOffset = useCallback((gaiaYearOffset: number) => {
-    navigate({ gaiaYearOffset }, 'replace');
+    const leavesMovingSky = journeyRef.current.story === THE_MOVING_SKY;
+    navigate({ gaiaYearOffset, ...(leavesMovingSky ? { story: null, storyStep: null } : {}) }, leavesMovingSky ? 'push' : 'replace');
   }, [navigate]);
 
   const selectGaiaObserver = useCallback((gaiaObserver: GaiaObserver) => {
@@ -115,6 +116,7 @@ export default function App() {
       solarEpoch: moment.view === 'solar' ? solarEpochRef.current : journeyRef.current.solarEpoch,
       issEpoch: null,
       moonEpoch: null,
+      gaiaYearOffset: moment.gaiaYearOffset ?? journeyRef.current.gaiaYearOffset,
       gaiaObserver: moment.observer,
       planetName: moment.planetName ?? null,
       origin: 'neighbourhood',
@@ -138,6 +140,10 @@ export default function App() {
     const boundary = moonEpoch === null || journeyRef.current.moonEpoch === null;
     navigate({ moonEpoch, issEpoch: null }, boundary ? 'push' : 'replace');
   }, [navigate]);
+
+  useEffect(() => {
+    if (journeyRef.current.story === THE_MOVING_SKY) updateBrowserUrl(journeyRef.current);
+  }, []);
 
   useEffect(() => {
     setSolarPlaying(false);
@@ -265,7 +271,7 @@ export default function App() {
       story,
       storyStep: 1,
       solarEpoch,
-      gaiaYearOffset: 0,
+      gaiaYearOffset: moment.gaiaYearOffset ?? 0,
       gaiaObserver: moment.observer,
       galacticFrame: false,
       planetName: moment.planetName ?? null,

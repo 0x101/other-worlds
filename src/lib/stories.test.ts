@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { A_WORLD_AROUND_ANOTHER_STAR, END_OF_CONSTELLATIONS, STORIES, YOU_ARE_HERE, normalizeStoryName, normalizeStoryStep, storyMoment, storyObserver } from './stories';
+import { A_WORLD_AROUND_ANOTHER_STAR, END_OF_CONSTELLATIONS, STORIES, THE_MOVING_SKY, YOU_ARE_HERE, normalizeStoryName, normalizeStoryStep, storyMoment, storyObserver } from './stories';
 
 const END_OF_CONSTELLATIONS_MOMENTS = STORIES[END_OF_CONSTELLATIONS].moments;
 const YOU_ARE_HERE_MOMENTS = STORIES[YOU_ARE_HERE].moments;
 const WORLD_STORY_MOMENTS = STORIES[A_WORLD_AROUND_ANOTHER_STAR].moments;
+const MOVING_SKY_MOMENTS = STORIES[THE_MOVING_SKY].moments;
 
 describe('The End of Constellations authored story', () => {
   it('defines exactly three canonical Sun → Barnard → Sun moments', () => {
@@ -58,6 +59,36 @@ describe('You Are Here authored story', () => {
     expect(storyMoment(YOU_ARE_HERE, 4).body).toContain('phases illustrative');
     expect(storyMoment(YOU_ARE_HERE, 5).body).toContain('not an observed view');
     for (const moment of YOU_ARE_HERE_MOMENTS) expect(moment.evidence.length).toBeGreaterThan(30);
+  });
+});
+
+
+describe('The Moving Sky authored story', () => {
+  it('defines three chronological Sun-observer moments over the existing Gaia model', () => {
+    expect(MOVING_SKY_MOMENTS.map((moment) => moment.step)).toEqual([1, 2, 3]);
+    expect(MOVING_SKY_MOMENTS.map((moment) => moment.view)).toEqual(['neighbourhood', 'neighbourhood', 'neighbourhood']);
+    expect(MOVING_SKY_MOMENTS.map((moment) => moment.gaiaYearOffset)).toEqual([-10000, 0, 10000]);
+    expect(MOVING_SKY_MOMENTS.map((moment) => moment.observer)).toEqual(['sun', 'sun', 'sun']);
+    expect(MOVING_SKY_MOMENTS.at(-1)?.action).toBe('Return to Earth');
+  });
+
+  it('normalizes only its exact name and three strict steps', () => {
+    expect(normalizeStoryName('the-moving-sky')).toBe(THE_MOVING_SKY);
+    expect(normalizeStoryName('The-Moving-Sky')).toBeNull();
+    expect(normalizeStoryStep(THE_MOVING_SKY, null)).toBe(1);
+    expect([1, 2, 3].map((step) => normalizeStoryStep(THE_MOVING_SKY, String(step)))).toEqual([1, 2, 3]);
+    for (const invalid of ['', '0', '4', '03', '+1', '1.0', 'future', ' 1']) expect(normalizeStoryStep(THE_MOVING_SKY, invalid)).toBeNull();
+  });
+
+  it('keeps measured astrometry, derived motion, fixed display distances, and model limits distinct', () => {
+    expect(storyMoment(THE_MOVING_SKY, 1).body).toContain('zero radial velocity by assumption');
+    expect(storyMoment(THE_MOVING_SKY, 1).body).toContain('not a reconstructed ancient sky');
+    expect(storyMoment(THE_MOVING_SKY, 2).body).toContain('not today’s live sky');
+    expect(storyMoment(THE_MOVING_SKY, 2).body).toContain('J2016.0');
+    expect(storyMoment(THE_MOVING_SKY, 3).body).toContain('fixed logarithmic display radii');
+    expect(storyMoment(THE_MOVING_SKY, 3).body).toContain('no selected-time distance interval');
+    expect(storyMoment(THE_MOVING_SKY, 3).body).toContain('not an observed future sky');
+    for (const moment of MOVING_SKY_MOMENTS) expect(moment.evidence).toContain('fixed reference-distance display');
   });
 });
 
