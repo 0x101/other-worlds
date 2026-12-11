@@ -46,9 +46,10 @@ const moon = JSON.parse(await readFile(path.join(root, 'src/data/moon-expedition
 const archiveSnapshot = JSON.parse(await readFile(path.join(root, 'public/data/pscomppars.json'), 'utf8'));
 const archiveRows = Array.isArray(archiveSnapshot) ? archiveSnapshot : archiveSnapshot.rows ?? archiveSnapshot.planets;
 const discoveryReference = archiveRows.map(independentDiscoveryPoint);
+const trappistEarthArchive = archiveRows.find((row) => row.pl_name === 'TRAPPIST-1 e');
 const trappistArchive = archiveRows.find((row) => row.pl_name === 'TRAPPIST-1 b');
 const incompleteHomeArchive = archiveRows.find((row) => row.pl_name === 'SPECULOOS-3 b');
-if (!trappistArchive || !incompleteHomeArchive || incompleteHomeArchive.sy_dist !== null) throw new Error('Home-direction browser fixtures must retain their archive contracts.');
+if (!trappistEarthArchive || !trappistArchive || !incompleteHomeArchive || incompleteHomeArchive.sy_dist !== null) throw new Error('Browser fixtures must retain their archive contracts.');
 const trappistHomeDirection = (() => {
   const ra = trappistArchive.ra * Math.PI / 180;
   const dec = trappistArchive.dec * Math.PI / 180;
@@ -898,6 +899,101 @@ async function checkStaticSystemStoryClearance(page, label) {
   check(`${label}: static system home evidence clears story controls and sibling worlds`, geometry.clearsControls && geometry.clearsSiblings, geometry);
 }
 
+async function exerciseEarthComparison(page, label, { staticMode = false, mobile = false, capturePrefix = null } = {}) {
+  const activate = (locator) => mobile ? locator.tap() : locator.click();
+  const capture = async (name) => { if (capturePrefix) await shot(page, `${capturePrefix}-${name}`); };
+  const rounded = (value, digits = 2) => value.toLocaleString('en-US', { maximumFractionDigits: digits });
+  const expectedOrbits = 365.25 / trappistEarthArchive.pl_orbper;
+  const expectedGravity = trappistEarthArchive.pl_bmasse / trappistEarthArchive.pl_rade ** 2;
+  const expectedRows = [
+    ['radius', `${rounded(trappistEarthArchive.pl_rade)} R⊕`, '1 R⊕', 'MEASURED', 'NASA pscomppars.pl_rade'],
+    ['gravity', `${rounded(expectedGravity)} g`, '1 g', 'DERIVED', 'NASA pl_bmasse ÷ pl_rade²'],
+    ['starlight', `${rounded(trappistEarthArchive.pl_insol)} × Earth`, '1 × Earth', 'MEASURED', 'NASA pscomppars.pl_insol'],
+  ];
+  const beforeUrl = page.url();
+  await page.evaluate((isStatic) => {
+    window.__earthComparisonScene = isStatic ? document.querySelector('[data-testid="static-scene"]') : document.querySelector('.scene-canvas canvas');
+    window.__earthComparisonCamera = window.__OTHER_WORLDS__?.camera ? { ...window.__OTHER_WORLDS__.camera } : null;
+  }, staticMode);
+  const sameScene = () => page.evaluate((isStatic) => {
+    const sameSurface = isStatic
+      ? Boolean(window.__earthComparisonScene && window.__earthComparisonScene === document.querySelector('[data-testid="static-scene"]') && !document.querySelector('.scene-canvas canvas'))
+      : Boolean(window.__earthComparisonScene && window.__earthComparisonScene === document.querySelector('.scene-canvas canvas'));
+    const before = window.__earthComparisonCamera;
+    const current = window.__OTHER_WORLDS__?.camera;
+    return sameSurface && (!before || Object.keys(before).every((key) => Math.abs(current[key] - before[key]) < 0.000001));
+  }, staticMode);
+
+  const trigger = page.locator('.earth-comparison-toggle');
+  check(`${label}: Earth comparison is collapsed by default without replacing the ordinary facts`, await trigger.getAttribute('aria-expanded') === 'false' && await trigger.textContent() === 'Compare with Earth' && await page.locator('.wonder-facts').isVisible() && await page.locator('.earth-comparison').count() === 0);
+  if (mobile) await activate(trigger);
+  else {
+    await trigger.focus();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Shift+Tab');
+    check(`${label}: comparison trigger retains a visible keyboard focus ring`, await trigger.evaluate((element) => element.matches(':focus-visible') && getComputedStyle(element).outlineStyle !== 'none' && Number.parseFloat(getComputedStyle(element).outlineWidth) >= 2));
+    await page.keyboard.press('Enter');
+  }
+  await page.locator('.earth-comparison').waitFor();
+  const comparison = await page.locator('.earth-comparison').evaluate((element) => ({
+    text: element.textContent,
+    lede: element.querySelector('.earth-comparison-lede')?.textContent ?? '',
+    unknown: element.querySelector('.earth-comparison-unknown')?.textContent ?? '',
+    note: element.querySelector('.earth-comparison-note')?.textContent ?? '',
+    headings: [...element.querySelectorAll('thead th')].map((heading) => heading.textContent),
+    rows: [...element.querySelectorAll('[data-comparison-row]')].map((row) => ({
+      id: row.dataset.comparisonRow,
+      values: [...row.querySelectorAll('td')].map((cell) => cell.textContent),
+      status: row.querySelector('.evidence-chip')?.textContent,
+      source: row.querySelector('th small')?.textContent ?? '',
+    })),
+  }));
+  const rowsMatch = comparison.rows.length === expectedRows.length && comparison.rows.every((row, index) => {
+    const [id, world, earth, status, source] = expectedRows[index];
+    return row.id === id && row.values[0] === world && row.values[1] === earth && row.status === status && row.source.endsWith(source);
+  });
+  check(`${label}: side-by-side values match independent archive arithmetic and measured/derived labels`, rowsMatch && comparison.headings.join('|') === 'Measure|TRAPPIST-1 e|Earth' && comparison.lede.includes(`≈ ${rounded(expectedOrbits, 1)} orbits in one Earth year`) && comparison.lede.includes(`${trappistEarthArchive.pl_orbper} days around its host; Earth reference: 365.25 days.`), { expectedRows, expectedOrbits, actual: comparison });
+  check(`${label}: comparison states its unknowns, unit reference, rounding, and portrait boundary`, comparison.unknown.includes('Unknown from these fields') && comparison.unknown.includes('Atmosphere, surface conditions, oceans, and life') && comparison.unknown.includes('Similar size is not evidence of habitability') && comparison.unknown.includes('IMAGINED') && comparison.note.includes('Earth = 1 is the comparison unit') && comparison.note.includes('uncertainties') && comparison.note.includes('composite-table limits') && !comparison.text.includes('NaN'));
+  check(`${label}: opening comparison preserves the exact URL, canvas/still surface, and camera`, page.url() === beforeUrl && await sameScene());
+  await noOverflow(page, `${label} Earth comparison`);
+  const layout = await page.evaluate(() => {
+    const box = (selector) => {
+      const rect = document.querySelector(selector).getBoundingClientRect();
+      return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right, width: rect.width, height: rect.height };
+    };
+    const panel = document.querySelector('.wonder-panel');
+    return {
+      panel: box('.wonder-panel'), trigger: box('.earth-comparison-toggle'), table: box('.earth-comparison table'),
+      narrative: box('.world-intro'), controls: box(document.querySelector('.story-controls') ? '.story-controls' : '.planet-actions'),
+      clientWidth: panel.clientWidth, scrollWidth: panel.scrollWidth, width: innerWidth, height: innerHeight,
+    };
+  });
+  const overlaps = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
+  const comparisonGeometry = layout.trigger.width >= 44 && layout.trigger.height >= 44 && layout.panel.left >= 0 && layout.panel.right <= layout.width && layout.panel.top >= 0 && layout.panel.bottom <= layout.height && layout.table.left >= layout.panel.left && layout.table.right <= layout.panel.right && layout.scrollWidth <= layout.clientWidth + 1 && !overlaps(layout.panel, layout.narrative) && !overlaps(layout.panel, layout.controls);
+  check(`${label}: comparison has a 44px trigger and bounded table without narrative/control collisions`, comparisonGeometry, layout);
+  await capture('earth-comparison');
+
+  const comparisonNote = page.locator('.earth-comparison-note');
+  await comparisonNote.scrollIntoViewIfNeeded();
+  const limitsVisible = await page.evaluate(() => {
+    const panel = document.querySelector('.wonder-panel').getBoundingClientRect();
+    const unknown = document.querySelector('.earth-comparison-unknown').getBoundingClientRect();
+    const note = document.querySelector('.earth-comparison-note').getBoundingClientRect();
+    return unknown.top >= panel.top - 1 && unknown.bottom <= panel.bottom + 1 && note.top >= panel.top - 1 && note.bottom <= panel.bottom + 1;
+  });
+  check(`${label}: overflow scrolling reaches the explicit unknowns and precision guidance`, limitsVisible);
+  await capture('earth-comparison-limits');
+
+  await trigger.scrollIntoViewIfNeeded();
+  if (mobile) await activate(trigger);
+  else {
+    await trigger.focus();
+    await page.keyboard.press('Space');
+  }
+  await page.waitForFunction(() => !document.querySelector('.earth-comparison') && document.querySelector('.wonder-panel')?.scrollTop === 0);
+  check(`${label}: closing restores the ordinary facts, trigger focus, scroll origin, and unchanged journey`, await trigger.textContent() === 'Compare with Earth' && await trigger.getAttribute('aria-expanded') === 'false' && await page.locator('.wonder-facts').isVisible() && (mobile || await trigger.evaluate((element) => document.activeElement === element)) && page.url() === beforeUrl && await sameScene());
+}
+
 async function exerciseWorldStory(page, label, { staticMode = false, mobile = false, capturePrefix = null } = {}) {
   const activate = (locator) => mobile ? locator.tap() : locator.click();
   const wait = async (view) => {
@@ -972,6 +1068,7 @@ async function exerciseWorldStory(page, label, { staticMode = false, mobile = fa
   });
   check(`${label}: portrait field guide stays inside the viewport and clears every story control`, portraitClearance.guide.bottom <= portraitClearance.controls.top + 1 && portraitClearance.guide.top >= 0 && portraitClearance.controls.bottom <= portraitClearance.viewportHeight && portraitClearance.guide.left >= 0 && portraitClearance.guide.right <= portraitClearance.viewportWidth, portraitClearance);
   await capture('portrait');
+  await exerciseEarthComparison(page, label, { staticMode, mobile, capturePrefix });
 
   const shareTrigger = page.getByRole('button', { name: 'Share this moment' });
   await activate(shareTrigger);
@@ -2357,6 +2454,7 @@ try {
   await ready(page, 'planet');
   await shot(page, 'desktop-planet');
   performance.planet = await page.evaluate(() => ({ ...window.__OTHER_WORLDS__ }));
+  await exerciseEarthComparison(page, 'desktop ordinary world', { capturePrefix: 'desktop' });
   await page.getByRole('button', { name: 'Inspect the evidence' }).click();
   await page.getByRole('dialog').waitFor();
   check('measured evidence names its NASA source fields', await page.getByText('NASA pscomppars.pl_rade', { exact: true }).isVisible());
@@ -2916,6 +3014,7 @@ try {
   await ready(phone, 'planet');
   await noOverflow(phone, 'mobile planet');
   check('mobile uses a non-terrain atmospheric treatment for K2-18 b', await phone.getByText(/Illustrative atmosphere · seed/).isVisible());
+  check('Earth comparison remains scoped to TRAPPIST-1 e rather than leaking into another world', await phone.getByRole('button', { name: 'Compare with Earth' }).count() === 0);
   await shot(phone, 'mobile-planet');
   const backPosition = await phone.getByRole('button', { name: 'Back to the system' }).evaluate((element) => ({ top: element.getBoundingClientRect().top, position: getComputedStyle(element).position }));
   check('mobile back navigation stays above the portrait metadata', backPosition.position === 'fixed' && backPosition.top >= 70 && backPosition.top < 150, backPosition);

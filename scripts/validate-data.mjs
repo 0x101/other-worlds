@@ -214,7 +214,7 @@ for (let rowIndex = 0; rowIndex < traceRaw.length; rowIndex += 1) {
 for (const name of referenceWorlds) assert(baseByName.has(name) && rawByName.has(name), `Reference world missing: ${name}.`);
 
 const architectureContracts = {
-  'TRAPPIST-1 e': { hostname: 'TRAPPIST-1', sy_snum: 1, cb_flag: 0, pl_orbper: 6.101013, pl_orbsmax: 0.02925, st_mass: 0.0898, st_rad: 0.1192, st_teff: 2566 },
+  'TRAPPIST-1 e': { hostname: 'TRAPPIST-1', sy_snum: 1, cb_flag: 0, pl_rade: 0.92, pl_bmasse: 0.692, pl_orbper: 6.101013, pl_orbsmax: 0.02925, pl_insol: 0.646, st_mass: 0.0898, st_rad: 0.1192, st_teff: 2566 },
   'Kepler-16 b': { hostname: 'Kepler-16', sy_snum: 2, cb_flag: 1, pl_orbper: 228.776, pl_orbsmax: 0.7048, st_mass: 0.6897, st_rad: 0.6489, st_teff: 4450 },
 };
 let architectureFieldsCompared = 0;
@@ -227,6 +227,33 @@ for (const [name, contract] of Object.entries(architectureContracts)) {
 }
 const trappistSiblings = base.filter((row) => row.hostname === 'TRAPPIST-1');
 assert(trappistSiblings.length === 7 && trappistSiblings.every((row) => row.sy_snum === 1 && row.cb_flag === 0), 'TRAPPIST-1 must retain seven explicit single-star rows.');
+
+const comparisonSource = baseByName.get('TRAPPIST-1 e');
+const earthComparison = {
+  status: 'DERIVED',
+  subject: 'TRAPPIST-1 e beside Earth',
+  sourceFields: {
+    pl_rade: comparisonSource.pl_rade,
+    pl_bmasse: comparisonSource.pl_bmasse,
+    pl_orbper: comparisonSource.pl_orbper,
+    pl_insol: comparisonSource.pl_insol,
+  },
+  earthReferences: { radius: 1, mass: 1, standardGravityMps2: 9.80665, orbitalPeriodDays: 365.25, insolation: 1 },
+  derived: {
+    gravityEarthRatio: comparisonSource.pl_bmasse / comparisonSource.pl_rade ** 2,
+    orbitsPerEarthYear: 365.25 / comparisonSource.pl_orbper,
+  },
+  roundedDisplay: {
+    radius: `${comparisonSource.pl_rade.toFixed(2)} R⊕`,
+    gravity: `${(comparisonSource.pl_bmasse / comparisonSource.pl_rade ** 2).toFixed(2)} g`,
+    starlight: `${comparisonSource.pl_insol.toFixed(2)} × Earth`,
+    orbitsPerEarthYear: (365.25 / comparisonSource.pl_orbper).toFixed(1),
+  },
+  unknowns: ['atmosphere', 'surface conditions', 'oceans', 'life'],
+  habitabilityClaim: false,
+  observedSurface: false,
+};
+assert(earthComparison.roundedDisplay.radius === '0.92 R⊕' && earthComparison.roundedDisplay.gravity === '0.82 g' && earthComparison.roundedDisplay.starlight === '0.65 × Earth' && earthComparison.roundedDisplay.orbitsPerEarthYear === '59.9', 'Earth-comparison arithmetic or rounding changed.');
 
 const report = {
   validatedAt: new Date().toISOString(),
@@ -241,6 +268,7 @@ const report = {
     architectureFieldsCompared,
     contracts: architectureContracts,
   },
+  earthComparison,
   discoveryFootprints: {
     status: discovery.status,
     rows: independentDiscoveryPoints.length,

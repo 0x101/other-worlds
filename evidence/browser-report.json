@@ -1,5 +1,5 @@
 {
-  "validatedAt": "2026-12-10T21:10:42.483Z",
+  "validatedAt": "2026-12-11T20:49:26.462Z",
   "mode": "preview",
   "baseUrl": "http://127.0.0.1:7106",
   "checks": [
@@ -108,7 +108,7 @@
       "pass": true,
       "details": {
         "sawGathering": true,
-        "peakScore": 0.944,
+        "peakScore": 0.75,
         "arrived": true,
         "collisions": [],
         "inside": true,
@@ -120,7 +120,7 @@
       "pass": true,
       "details": {
         "sawGathering": true,
-        "peakScore": 0.944,
+        "peakScore": 0.75,
         "arrived": true
       }
     },
@@ -316,8 +316,8 @@
           "fitDistance": 130.58643324428115,
           "position": [
             0,
-            10.568765763270466,
-            22.02190175218489
+            10.649745232617144,
+            22.133426415670314
           ],
           "target": [
             0,
@@ -341,8 +341,8 @@
           "fitDistance": 130.58643324428115,
           "position": [
             0,
-            41.56726674999883,
-            67.22777318723662
+            40.283961724467076,
+            65.30237496031856
           ],
           "target": [
             0,
@@ -456,7 +456,7 @@
           "homeCueTarget": "Earth",
           "raycastCount": "2",
           "hoverRaycastCount": "2",
-          "lastRaycastFrame": "503",
+          "lastRaycastFrame": "499",
           "hoverKey": "solar:Earth",
           "hoverKind": "solar",
           "hoverActionable": "true"
@@ -476,7 +476,7 @@
         "before": 2,
         "after": 3,
         "hoverAfter": 3,
-        "frame": 507
+        "frame": 503
       }
     },
     {
@@ -536,7 +536,7 @@
           "homeCueTarget": "Earth",
           "raycastCount": "4",
           "hoverRaycastCount": "4",
-          "lastRaycastFrame": "549",
+          "lastRaycastFrame": "545",
           "hoverKey": "solar:Earth",
           "hoverKind": "solar",
           "hoverActionable": "true"
@@ -872,11 +872,11 @@
       "pass": true,
       "details": {
         "rate": 0.25,
-        "elapsedSeconds": 1.213800000011921,
-        "expectedDays": 0.3034500000029802,
-        "actualDays": 0.303475,
+        "elapsedSeconds": 1.2121000000238418,
+        "expectedDays": 0.30302500000596044,
+        "actualDays": 0.302825,
         "toleranceDays": 0.08,
-        "readoutLagMs": 1922400,
+        "readoutLagMs": 1976400,
         "replacements": 0
       }
     },
@@ -885,11 +885,11 @@
       "pass": true,
       "details": {
         "rate": 1,
-        "elapsedSeconds": 1.207,
-        "expectedDays": 1.207,
-        "actualDays": 1.2075,
-        "toleranceDays": 0.30484,
-        "readoutLagMs": 4674240,
+        "elapsedSeconds": 1.2051000000238419,
+        "expectedDays": 1.2051000000238419,
+        "actualDays": 1.2044,
+        "toleranceDays": 0.30461200000286104,
+        "readoutLagMs": 4786560,
         "replacements": 0
       }
     },
@@ -898,11 +898,11 @@
       "pass": true,
       "details": {
         "rate": 7,
-        "elapsedSeconds": 1.2123000000119208,
-        "expectedDays": 8.486100000083447,
-        "actualDays": 8.4882,
-        "toleranceDays": 2.1383320000100134,
-        "readoutLagMs": 10704960,
+        "elapsedSeconds": 1.2085999999642372,
+        "expectedDays": 8.46019999974966,
+        "actualDays": 8.4616,
+        "toleranceDays": 2.135223999969959,
+        "readoutLagMs": 11551680,
         "replacements": 0
       }
     },
@@ -911,11 +911,11 @@
       "pass": true,
       "details": {
         "rate": 30,
-        "elapsedSeconds": 1.2025,
-        "expectedDays": 36.074999999999996,
-        "actualDays": 36.087,
-        "toleranceDays": 9.129,
-        "readoutLagMs": 236908800,
+        "elapsedSeconds": 1.2125999999642372,
+        "expectedDays": 36.377999998927116,
+        "actualDays": 36.366,
+        "toleranceDays": 9.165359999871253,
+        "readoutLagMs": 233798400,
         "replacements": 0
       }
     },
@@ -924,11 +924,11 @@
       "pass": true,
       "details": {
         "rate": 365,
-        "elapsedSeconds": 1.2047999999523162,
-        "expectedDays": 439.7519999825954,
-        "actualDays": 440.0805,
-        "toleranceDays": 111.17023999791144,
-        "readoutLagMs": 1668254399,
+        "elapsedSeconds": 1.2131000000238419,
+        "expectedDays": 442.78150000870227,
+        "actualDays": 442.59900001157405,
+        "toleranceDays": 111.53378000104428,
+        "readoutLagMs": 1715558401,
         "replacements": 0
       }
     },
@@ -936,53 +936,53 @@
       "name": "pause commits exactly one stable precise epoch and matching exact link",
       "pass": true,
       "details": {
-        "pausedEpoch": "2029-04-10T02:27:07.920Z",
+        "pausedEpoch": "2029-03-25T12:15:59.041Z",
         "historyBeforePlayback": 4,
         "historyAfterPause": 5,
         "playbackMeasurements": [
           {
             "rate": 0.25,
-            "elapsedSeconds": 1.213800000011921,
-            "expectedDays": 0.3034500000029802,
-            "actualDays": 0.303475,
+            "elapsedSeconds": 1.2121000000238418,
+            "expectedDays": 0.30302500000596044,
+            "actualDays": 0.302825,
             "toleranceDays": 0.08,
-            "readoutLagMs": 1922400,
+            "readoutLagMs": 1976400,
             "replacements": 0
           },
           {
             "rate": 1,
-            "elapsedSeconds": 1.207,
-            "expectedDays": 1.207,
-            "actualDays": 1.2075,
-            "toleranceDays": 0.30484,
-            "readoutLagMs": 4674240,
+            "elapsedSeconds": 1.2051000000238419,
+            "expectedDays": 1.2051000000238419,
+            "actualDays": 1.2044,
+            "toleranceDays": 0.30461200000286104,
+            "readoutLagMs": 4786560,
             "replacements": 0
           },
           {
             "rate": 7,
-            "elapsedSeconds": 1.2123000000119208,
-            "expectedDays": 8.486100000083447,
-            "actualDays": 8.4882,
-            "toleranceDays": 2.1383320000100134,
-            "readoutLagMs": 10704960,
+            "elapsedSeconds": 1.2085999999642372,
+            "expectedDays": 8.46019999974966,
+            "actualDays": 8.4616,
+            "toleranceDays": 2.135223999969959,
+            "readoutLagMs": 11551680,
             "replacements": 0
           },
           {
             "rate": 30,
-            "elapsedSeconds": 1.2025,
-            "expectedDays": 36.074999999999996,
-            "actualDays": 36.087,
-            "toleranceDays": 9.129,
-            "readoutLagMs": 236908800,
+            "elapsedSeconds": 1.2125999999642372,
+            "expectedDays": 36.377999998927116,
+            "actualDays": 36.366,
+            "toleranceDays": 9.165359999871253,
+            "readoutLagMs": 233798400,
             "replacements": 0
           },
           {
             "rate": 365,
-            "elapsedSeconds": 1.2047999999523162,
-            "expectedDays": 439.7519999825954,
-            "actualDays": 440.0805,
-            "toleranceDays": 111.17023999791144,
-            "readoutLagMs": 1668254399,
+            "elapsedSeconds": 1.2131000000238419,
+            "expectedDays": 442.78150000870227,
+            "actualDays": 442.59900001157405,
+            "toleranceDays": 111.53378000104428,
+            "readoutLagMs": 1715558401,
             "replacements": 0
           }
         ]
@@ -1008,17 +1008,17 @@
       "pass": true,
       "details": {
         "before": {
-          "x": -21.149608915310708,
-          "y": 79.86591505136327,
-          "z": 101.12724617922163,
+          "x": -21.149608915310726,
+          "y": 79.86591505136332,
+          "z": 101.1272461792216,
           "targetX": 0,
           "targetY": 0,
           "targetZ": 0
         },
         "after": {
-          "x": -21.149608915311468,
-          "y": 79.86591505136339,
-          "z": 101.12724617922137,
+          "x": -21.149608915311365,
+          "y": 79.86591505136344,
+          "z": 101.12724617922136,
           "targetX": 0,
           "targetY": 0,
           "targetZ": 0
@@ -1129,7 +1129,7 @@
         "nodes": 224,
         "leaves": 185,
         "visited": 224,
-        "updateMs": 0.30000001192092896,
+        "updateMs": 0.40000003576278687,
         "idCount": 373,
         "uniqueIds": 373,
         "camera": {
@@ -1187,7 +1187,7 @@
           "gaiaSpatialMaxDepth": "3",
           "gaiaSpatialVisitedNodes": "224",
           "gaiaSpatialCulledNodes": "10",
-          "gaiaSpatialUpdateMs": "0.30000001192092896",
+          "gaiaSpatialUpdateMs": "0.40000003576278687",
           "gaiaPatternSourceId": "114207651462714880",
           "gaiaPatternRaDeg": "41.068881780380366",
           "gaiaPatternDecDeg": "25.521751094351313",
@@ -1209,7 +1209,7 @@
           "ready": "true",
           "raycastCount": "1",
           "hoverRaycastCount": "1",
-          "lastRaycastFrame": "159",
+          "lastRaycastFrame": "160",
           "hoverKey": "gaia:1926461164913660160",
           "hoverKind": "gaia",
           "hoverActionable": "true",
@@ -1277,7 +1277,7 @@
           "gaiaSpatialMaxDepth": "3",
           "gaiaSpatialVisitedNodes": "224",
           "gaiaSpatialCulledNodes": "10",
-          "gaiaSpatialUpdateMs": "0.30000001192092896",
+          "gaiaSpatialUpdateMs": "0.40000003576278687",
           "gaiaPatternSourceId": "114207651462714880",
           "gaiaPatternRaDeg": "41.068881780380366",
           "gaiaPatternDecDeg": "25.521751094351313",
@@ -1299,7 +1299,7 @@
           "ready": "true",
           "raycastCount": "3",
           "hoverRaycastCount": "2",
-          "lastRaycastFrame": "219",
+          "lastRaycastFrame": "221",
           "hoverKey": "gaia:2395413147718069504",
           "hoverKind": "gaia",
           "hoverActionable": "true",
@@ -1358,7 +1358,7 @@
           "gaiaSpatialMaxDepth": "3",
           "gaiaSpatialVisitedNodes": "224",
           "gaiaSpatialCulledNodes": "10",
-          "gaiaSpatialUpdateMs": "0.30000001192092896",
+          "gaiaSpatialUpdateMs": "0.40000003576278687",
           "gaiaPatternSourceId": "114207651462714880",
           "gaiaPatternRaDeg": "41.068881780380366",
           "gaiaPatternDecDeg": "25.521751094351313",
@@ -1380,7 +1380,7 @@
           "ready": "true",
           "raycastCount": "4",
           "hoverRaycastCount": "3",
-          "lastRaycastFrame": "263",
+          "lastRaycastFrame": "266",
           "hoverKey": "host:TRAPPIST-1",
           "hoverKind": "host",
           "hoverActionable": "true"
@@ -1418,7 +1418,7 @@
         "nodes": 224,
         "leaves": 185,
         "visited": 224,
-        "updateMs": 1,
+        "updateMs": 0.9000000357627869,
         "idCount": 384,
         "uniqueIds": 384,
         "camera": {
@@ -1622,7 +1622,7 @@
       "pass": true,
       "details": {
         "sawGathering": true,
-        "peakScore": 0.952,
+        "peakScore": 0.97,
         "arrived": true
       }
     },
@@ -1631,7 +1631,7 @@
       "pass": true,
       "details": {
         "sawGathering": true,
-        "peakScore": 0.854,
+        "peakScore": 0.88,
         "arrived": true
       }
     },
@@ -3244,6 +3244,166 @@
       }
     },
     {
+      "name": "desktop: Earth comparison is collapsed by default without replacing the ordinary facts",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: comparison trigger retains a visible keyboard focus ring",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: side-by-side values match independent archive arithmetic and measured/derived labels",
+      "pass": true,
+      "details": {
+        "expectedRows": [
+          [
+            "radius",
+            "0.92 R⊕",
+            "1 R⊕",
+            "MEASURED",
+            "NASA pscomppars.pl_rade"
+          ],
+          [
+            "gravity",
+            "0.82 g",
+            "1 g",
+            "DERIVED",
+            "NASA pl_bmasse ÷ pl_rade²"
+          ],
+          [
+            "starlight",
+            "0.65 × Earth",
+            "1 × Earth",
+            "MEASURED",
+            "NASA pscomppars.pl_insol"
+          ]
+        ],
+        "expectedOrbits": 59.86710731480166,
+        "actual": {
+          "text": "DERIVED≈ 59.9 orbits in one Earth year6.101013 days around its host; Earth reference: 365.25 days.TRAPPIST-1 e beside EarthMeasureTRAPPIST-1 eEarthRadiusMEASUREDNASA pscomppars.pl_rade0.92 R⊕1 R⊕Gravity at archive radiusDERIVEDNASA pl_bmasse ÷ pl_rade²0.82 g1 gReceived starlightMEASUREDNASA pscomppars.pl_insol0.65 × Earth1 × EarthUnknown from these fieldsAtmosphere, surface conditions, oceans, and life. Similar size is not evidence of habitability; the portrait is IMAGINED.Rounded archive values; Earth = 1 is the comparison unit. Open the Observatory for full precision, uncertainties, publications, and composite-table limits.",
+          "lede": "DERIVED≈ 59.9 orbits in one Earth year6.101013 days around its host; Earth reference: 365.25 days.",
+          "unknown": "Unknown from these fieldsAtmosphere, surface conditions, oceans, and life. Similar size is not evidence of habitability; the portrait is IMAGINED.",
+          "note": "Rounded archive values; Earth = 1 is the comparison unit. Open the Observatory for full precision, uncertainties, publications, and composite-table limits.",
+          "headings": [
+            "Measure",
+            "TRAPPIST-1 e",
+            "Earth"
+          ],
+          "rows": [
+            {
+              "id": "radius",
+              "values": [
+                "0.92 R⊕",
+                "1 R⊕"
+              ],
+              "status": "MEASURED",
+              "source": "MEASUREDNASA pscomppars.pl_rade"
+            },
+            {
+              "id": "gravity",
+              "values": [
+                "0.82 g",
+                "1 g"
+              ],
+              "status": "DERIVED",
+              "source": "DERIVEDNASA pl_bmasse ÷ pl_rade²"
+            },
+            {
+              "id": "starlight",
+              "values": [
+                "0.65 × Earth",
+                "1 × Earth"
+              ],
+              "status": "MEASURED",
+              "source": "MEASUREDNASA pscomppars.pl_insol"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "desktop: comparison states its unknowns, unit reference, rounding, and portrait boundary",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: opening comparison preserves the exact URL, canvas/still surface, and camera",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop Earth comparison: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 960,
+        "scrollHeight": 960
+      }
+    },
+    {
+      "name": "desktop: comparison has a 44px trigger and bounded table without narrative/control collisions",
+      "pass": true,
+      "details": {
+        "panel": {
+          "top": 201.59375,
+          "bottom": 730,
+          "left": 1065.375,
+          "right": 1395.375,
+          "width": 330,
+          "height": 528.40625
+        },
+        "trigger": {
+          "top": 370.34375,
+          "bottom": 414.34375,
+          "left": 1090.375,
+          "right": 1395.375,
+          "width": 305,
+          "height": 44
+        },
+        "table": {
+          "top": 506.421875,
+          "bottom": 712.390625,
+          "left": 1090.375,
+          "right": 1395.375,
+          "width": 305,
+          "height": 205.96875
+        },
+        "narrative": {
+          "top": 163.1875,
+          "bottom": 728.90625,
+          "left": 46.078125,
+          "right": 516.078125,
+          "width": 470,
+          "height": 565.71875
+        },
+        "controls": {
+          "top": 742.609375,
+          "bottom": 895.609375,
+          "left": 955.375,
+          "right": 1395.375,
+          "width": 440,
+          "height": 153
+        },
+        "clientWidth": 329,
+        "scrollWidth": 329,
+        "width": 1440,
+        "height": 960
+      }
+    },
+    {
+      "name": "desktop: overflow scrolling reaches the explicit unknowns and precision guidance",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop: closing restores the ordinary facts, trigger focus, scroll origin, and unchanged journey",
+      "pass": true,
+      "details": null
+    },
+    {
       "name": "desktop: portrait Share preserves exact world, story, and camera state",
       "pass": true,
       "details": null
@@ -3534,7 +3694,7 @@
           "homeCueTarget": "Sun",
           "raycastCount": "1",
           "hoverRaycastCount": "1",
-          "lastRaycastFrame": "382",
+          "lastRaycastFrame": "379",
           "hoverKey": "planet:TRAPPIST-1 e",
           "hoverKind": "planet",
           "hoverActionable": "true"
@@ -3617,9 +3777,9 @@
           "fitRadius": 5.10025169650367,
           "fitDistance": 21.155975758253582,
           "position": [
-            -3.116949226589772,
-            15.002728929396321,
-            17.454340297690525
+            -3.116949394618722,
+            15.002729092126701,
+            17.45434012781086
           ],
           "target": [
             0,
@@ -3648,9 +3808,9 @@
           "fitRadius": 5.10025169650367,
           "fitDistance": 21.155975758253582,
           "position": [
-            -3.116949226589772,
-            15.002728929396321,
-            17.454340297690525
+            -3.116949394618722,
+            15.002729092126701,
+            17.45434012781086
           ],
           "target": [
             0,
@@ -3673,9 +3833,9 @@
           "fitRadius": 5.10025169650367,
           "fitDistance": 21.155975758253582,
           "position": [
-            -3.116949611967221,
-            15.002729302621226,
-            17.454339908068576
+            -3.1169496167047885,
+            15.00272930720949,
+            17.454339903278747
           ],
           "target": [
             0,
@@ -3686,6 +3846,166 @@
           "centerHit": "CANVAS"
         }
       }
+    },
+    {
+      "name": "desktop ordinary world: Earth comparison is collapsed by default without replacing the ordinary facts",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop ordinary world: comparison trigger retains a visible keyboard focus ring",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop ordinary world: side-by-side values match independent archive arithmetic and measured/derived labels",
+      "pass": true,
+      "details": {
+        "expectedRows": [
+          [
+            "radius",
+            "0.92 R⊕",
+            "1 R⊕",
+            "MEASURED",
+            "NASA pscomppars.pl_rade"
+          ],
+          [
+            "gravity",
+            "0.82 g",
+            "1 g",
+            "DERIVED",
+            "NASA pl_bmasse ÷ pl_rade²"
+          ],
+          [
+            "starlight",
+            "0.65 × Earth",
+            "1 × Earth",
+            "MEASURED",
+            "NASA pscomppars.pl_insol"
+          ]
+        ],
+        "expectedOrbits": 59.86710731480166,
+        "actual": {
+          "text": "DERIVED≈ 59.9 orbits in one Earth year6.101013 days around its host; Earth reference: 365.25 days.TRAPPIST-1 e beside EarthMeasureTRAPPIST-1 eEarthRadiusMEASUREDNASA pscomppars.pl_rade0.92 R⊕1 R⊕Gravity at archive radiusDERIVEDNASA pl_bmasse ÷ pl_rade²0.82 g1 gReceived starlightMEASUREDNASA pscomppars.pl_insol0.65 × Earth1 × EarthUnknown from these fieldsAtmosphere, surface conditions, oceans, and life. Similar size is not evidence of habitability; the portrait is IMAGINED.Rounded archive values; Earth = 1 is the comparison unit. Open the Observatory for full precision, uncertainties, publications, and composite-table limits.",
+          "lede": "DERIVED≈ 59.9 orbits in one Earth year6.101013 days around its host; Earth reference: 365.25 days.",
+          "unknown": "Unknown from these fieldsAtmosphere, surface conditions, oceans, and life. Similar size is not evidence of habitability; the portrait is IMAGINED.",
+          "note": "Rounded archive values; Earth = 1 is the comparison unit. Open the Observatory for full precision, uncertainties, publications, and composite-table limits.",
+          "headings": [
+            "Measure",
+            "TRAPPIST-1 e",
+            "Earth"
+          ],
+          "rows": [
+            {
+              "id": "radius",
+              "values": [
+                "0.92 R⊕",
+                "1 R⊕"
+              ],
+              "status": "MEASURED",
+              "source": "MEASUREDNASA pscomppars.pl_rade"
+            },
+            {
+              "id": "gravity",
+              "values": [
+                "0.82 g",
+                "1 g"
+              ],
+              "status": "DERIVED",
+              "source": "DERIVEDNASA pl_bmasse ÷ pl_rade²"
+            },
+            {
+              "id": "starlight",
+              "values": [
+                "0.65 × Earth",
+                "1 × Earth"
+              ],
+              "status": "MEASURED",
+              "source": "MEASUREDNASA pscomppars.pl_insol"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "desktop ordinary world: comparison states its unknowns, unit reference, rounding, and portrait boundary",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop ordinary world: opening comparison preserves the exact URL, canvas/still surface, and camera",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop ordinary world Earth comparison: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 960,
+        "scrollHeight": 960
+      }
+    },
+    {
+      "name": "desktop ordinary world: comparison has a 44px trigger and bounded table without narrative/control collisions",
+      "pass": true,
+      "details": {
+        "panel": {
+          "top": 201.59375,
+          "bottom": 780,
+          "left": 1065.375,
+          "right": 1395.375,
+          "width": 330,
+          "height": 578.40625
+        },
+        "trigger": {
+          "top": 370.34375,
+          "bottom": 414.34375,
+          "left": 1090.375,
+          "right": 1395.375,
+          "width": 305,
+          "height": 44
+        },
+        "table": {
+          "top": 506.421875,
+          "bottom": 712.390625,
+          "left": 1090.375,
+          "right": 1395.375,
+          "width": 305,
+          "height": 205.96875
+        },
+        "narrative": {
+          "top": 163.1875,
+          "bottom": 551.46875,
+          "left": 46.078125,
+          "right": 476.078125,
+          "width": 430,
+          "height": 388.28125
+        },
+        "controls": {
+          "top": 789.609375,
+          "bottom": 920,
+          "left": 1103.34375,
+          "right": 1395.375,
+          "width": 292.03125,
+          "height": 130.390625
+        },
+        "clientWidth": 329,
+        "scrollWidth": 329,
+        "width": 1440,
+        "height": 960
+      }
+    },
+    {
+      "name": "desktop ordinary world: overflow scrolling reaches the explicit unknowns and precision guidance",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "desktop ordinary world: closing restores the ordinary facts, trigger focus, scroll origin, and unchanged journey",
+      "pass": true,
+      "details": null
     },
     {
       "name": "measured evidence names its NASA source fields",
@@ -3730,7 +4050,7 @@
     {
       "name": "direct camera manipulation remains on the world canvas and updates URL state",
       "pass": true,
-      "details": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.145"
+      "details": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.146"
     },
     {
       "name": "deep link reopens the same world and camera",
@@ -3761,15 +4081,15 @@
       "name": "portrait: copy exact link preserves world, camera, and template",
       "pass": true,
       "details": {
-        "clipboard": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.145&share=portrait",
-        "current": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.145&share=portrait"
+        "clipboard": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.146&share=portrait",
+        "current": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.146&share=portrait"
       }
     },
     {
       "name": "portrait: actual high-resolution PNG download has correct dimensions and content",
       "pass": true,
       "details": {
-        "bytes": 2749272,
+        "bytes": 2749658,
         "filename": "trappist-1-e-portrait.png",
         "width": 1800,
         "height": 2250
@@ -3779,15 +4099,15 @@
       "name": "field-note: copy exact link preserves world, camera, and template",
       "pass": true,
       "details": {
-        "clipboard": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.145&share=field-note",
-        "current": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.145&share=field-note"
+        "clipboard": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.146&share=field-note",
+        "current": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.146&share=field-note"
       }
     },
     {
       "name": "field-note: actual high-resolution PNG download has correct dimensions and content",
       "pass": true,
       "details": {
-        "bytes": 1124419,
+        "bytes": 1125306,
         "filename": "trappist-1-e-field-note.png",
         "width": 2400,
         "height": 1800
@@ -3797,15 +4117,15 @@
       "name": "orbital-study: copy exact link preserves world, camera, and template",
       "pass": true,
       "details": {
-        "clipboard": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.145&share=orbital-study",
-        "current": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.145&share=orbital-study"
+        "clipboard": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.146&share=orbital-study",
+        "current": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.146&share=orbital-study"
       }
     },
     {
       "name": "orbital-study: actual high-resolution PNG download has correct dimensions and content",
       "pass": true,
       "details": {
-        "bytes": 545587,
+        "bytes": 546037,
         "filename": "trappist-1-e-orbital-study.png",
         "width": 2200,
         "height": 2200
@@ -3815,8 +4135,8 @@
       "name": "Share closes with Escape back to the same world and camera",
       "pass": true,
       "details": {
-        "before": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.145",
-        "after": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.145"
+        "before": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.146",
+        "after": "http://127.0.0.1:7106/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.165&el=0.146"
       }
     },
     {
@@ -4804,7 +5124,7 @@
           "homeCueTarget": "Earth",
           "raycastCount": "1",
           "hoverRaycastCount": "1",
-          "lastRaycastFrame": "588",
+          "lastRaycastFrame": "589",
           "hoverKey": "solar:Earth",
           "hoverKind": "solar",
           "hoverActionable": "true"
@@ -7023,8 +7343,8 @@
           },
           {
             "label": "Approach TRAPPIST-1",
-            "top": 357.54644775390625,
-            "bottom": 401.54644775390625,
+            "top": 357.5466003417969,
+            "bottom": 401.5466003417969,
             "left": 22,
             "right": 353,
             "width": 331,
@@ -7631,12 +7951,12 @@
           "height": 149
         },
         "guide": {
-          "top": 374,
+          "top": 360.53125,
           "bottom": 596,
           "left": 20,
           "right": 355,
           "width": 335,
-          "height": 222
+          "height": 235.46875
         },
         "sibling": null,
         "actions": {
@@ -7658,7 +7978,7 @@
       "pass": true,
       "details": {
         "guide": {
-          "top": 374,
+          "top": 360.53125,
           "bottom": 596,
           "left": 20,
           "right": 355
@@ -7672,6 +7992,161 @@
         "viewportWidth": 375,
         "viewportHeight": 812
       }
+    },
+    {
+      "name": "mobile: Earth comparison is collapsed by default without replacing the ordinary facts",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: side-by-side values match independent archive arithmetic and measured/derived labels",
+      "pass": true,
+      "details": {
+        "expectedRows": [
+          [
+            "radius",
+            "0.92 R⊕",
+            "1 R⊕",
+            "MEASURED",
+            "NASA pscomppars.pl_rade"
+          ],
+          [
+            "gravity",
+            "0.82 g",
+            "1 g",
+            "DERIVED",
+            "NASA pl_bmasse ÷ pl_rade²"
+          ],
+          [
+            "starlight",
+            "0.65 × Earth",
+            "1 × Earth",
+            "MEASURED",
+            "NASA pscomppars.pl_insol"
+          ]
+        ],
+        "expectedOrbits": 59.86710731480166,
+        "actual": {
+          "text": "DERIVED≈ 59.9 orbits in one Earth year6.101013 days around its host; Earth reference: 365.25 days.TRAPPIST-1 e beside EarthMeasureTRAPPIST-1 eEarthRadiusMEASUREDNASA pscomppars.pl_rade0.92 R⊕1 R⊕Gravity at archive radiusDERIVEDNASA pl_bmasse ÷ pl_rade²0.82 g1 gReceived starlightMEASUREDNASA pscomppars.pl_insol0.65 × Earth1 × EarthUnknown from these fieldsAtmosphere, surface conditions, oceans, and life. Similar size is not evidence of habitability; the portrait is IMAGINED.Rounded archive values; Earth = 1 is the comparison unit. Open the Observatory for full precision, uncertainties, publications, and composite-table limits.",
+          "lede": "DERIVED≈ 59.9 orbits in one Earth year6.101013 days around its host; Earth reference: 365.25 days.",
+          "unknown": "Unknown from these fieldsAtmosphere, surface conditions, oceans, and life. Similar size is not evidence of habitability; the portrait is IMAGINED.",
+          "note": "Rounded archive values; Earth = 1 is the comparison unit. Open the Observatory for full precision, uncertainties, publications, and composite-table limits.",
+          "headings": [
+            "Measure",
+            "TRAPPIST-1 e",
+            "Earth"
+          ],
+          "rows": [
+            {
+              "id": "radius",
+              "values": [
+                "0.92 R⊕",
+                "1 R⊕"
+              ],
+              "status": "MEASURED",
+              "source": "MEASUREDNASA pscomppars.pl_rade"
+            },
+            {
+              "id": "gravity",
+              "values": [
+                "0.82 g",
+                "1 g"
+              ],
+              "status": "DERIVED",
+              "source": "DERIVEDNASA pl_bmasse ÷ pl_rade²"
+            },
+            {
+              "id": "starlight",
+              "values": [
+                "0.65 × Earth",
+                "1 × Earth"
+              ],
+              "status": "MEASURED",
+              "source": "MEASUREDNASA pscomppars.pl_insol"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "mobile: comparison states its unknowns, unit reference, rounding, and portrait boundary",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: opening comparison preserves the exact URL, canvas/still surface, and camera",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile Earth comparison: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 375,
+        "scrollWidth": 375,
+        "height": 812,
+        "scrollHeight": 812
+      }
+    },
+    {
+      "name": "mobile: comparison has a 44px trigger and bounded table without narrative/control collisions",
+      "pass": true,
+      "details": {
+        "panel": {
+          "top": 360.53125,
+          "bottom": 596,
+          "left": 20,
+          "right": 355,
+          "width": 335,
+          "height": 235.46875
+        },
+        "trigger": {
+          "top": 393.53125,
+          "bottom": 437.53125,
+          "left": 37,
+          "right": 338,
+          "width": 301,
+          "height": 44
+        },
+        "table": {
+          "top": 518.75,
+          "bottom": 712.71875,
+          "left": 37,
+          "right": 338,
+          "width": 301,
+          "height": 193.96875
+        },
+        "narrative": {
+          "top": 126,
+          "bottom": 274.421875,
+          "left": 22,
+          "right": 353,
+          "width": 331,
+          "height": 148.421875
+        },
+        "controls": {
+          "top": 626.203125,
+          "bottom": 775.203125,
+          "left": 20,
+          "right": 355,
+          "width": 335,
+          "height": 149
+        },
+        "clientWidth": 333,
+        "scrollWidth": 333,
+        "width": 375,
+        "height": 812
+      }
+    },
+    {
+      "name": "mobile: overflow scrolling reaches the explicit unknowns and precision guidance",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "mobile: closing restores the ordinary facts, trigger focus, scroll origin, and unchanged journey",
+      "pass": true,
+      "details": null
     },
     {
       "name": "mobile: portrait Share preserves exact world, story, and camera state",
@@ -7889,6 +8364,11 @@
     },
     {
       "name": "mobile uses a non-terrain atmospheric treatment for K2-18 b",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "Earth comparison remains scoped to TRAPPIST-1 e rather than leaking into another world",
       "pass": true,
       "details": null
     },
@@ -8515,7 +8995,7 @@
           "homeCueTarget": "Earth",
           "raycastCount": "1",
           "hoverRaycastCount": "1",
-          "lastRaycastFrame": "528",
+          "lastRaycastFrame": "570",
           "hoverKey": "solar:Earth",
           "hoverKind": "solar",
           "hoverActionable": "true"
@@ -8588,12 +9068,12 @@
           "fitRadius": 26.26612725048145,
           "fitDistance": 179.94549306583892,
           "position": [
-            2.7513915086418543,
+            2.7513915086418517,
             4.837054963249523,
             -0.8050009005402261
           ],
           "target": [
-            3.4850020814036857,
+            3.485002081403683,
             -0.0009393414422643395,
             -7.2638624299998344
           ],
@@ -10193,6 +10673,166 @@
       }
     },
     {
+      "name": "reduced-motion: Earth comparison is collapsed by default without replacing the ordinary facts",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: comparison trigger retains a visible keyboard focus ring",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: side-by-side values match independent archive arithmetic and measured/derived labels",
+      "pass": true,
+      "details": {
+        "expectedRows": [
+          [
+            "radius",
+            "0.92 R⊕",
+            "1 R⊕",
+            "MEASURED",
+            "NASA pscomppars.pl_rade"
+          ],
+          [
+            "gravity",
+            "0.82 g",
+            "1 g",
+            "DERIVED",
+            "NASA pl_bmasse ÷ pl_rade²"
+          ],
+          [
+            "starlight",
+            "0.65 × Earth",
+            "1 × Earth",
+            "MEASURED",
+            "NASA pscomppars.pl_insol"
+          ]
+        ],
+        "expectedOrbits": 59.86710731480166,
+        "actual": {
+          "text": "DERIVED≈ 59.9 orbits in one Earth year6.101013 days around its host; Earth reference: 365.25 days.TRAPPIST-1 e beside EarthMeasureTRAPPIST-1 eEarthRadiusMEASUREDNASA pscomppars.pl_rade0.92 R⊕1 R⊕Gravity at archive radiusDERIVEDNASA pl_bmasse ÷ pl_rade²0.82 g1 gReceived starlightMEASUREDNASA pscomppars.pl_insol0.65 × Earth1 × EarthUnknown from these fieldsAtmosphere, surface conditions, oceans, and life. Similar size is not evidence of habitability; the portrait is IMAGINED.Rounded archive values; Earth = 1 is the comparison unit. Open the Observatory for full precision, uncertainties, publications, and composite-table limits.",
+          "lede": "DERIVED≈ 59.9 orbits in one Earth year6.101013 days around its host; Earth reference: 365.25 days.",
+          "unknown": "Unknown from these fieldsAtmosphere, surface conditions, oceans, and life. Similar size is not evidence of habitability; the portrait is IMAGINED.",
+          "note": "Rounded archive values; Earth = 1 is the comparison unit. Open the Observatory for full precision, uncertainties, publications, and composite-table limits.",
+          "headings": [
+            "Measure",
+            "TRAPPIST-1 e",
+            "Earth"
+          ],
+          "rows": [
+            {
+              "id": "radius",
+              "values": [
+                "0.92 R⊕",
+                "1 R⊕"
+              ],
+              "status": "MEASURED",
+              "source": "MEASUREDNASA pscomppars.pl_rade"
+            },
+            {
+              "id": "gravity",
+              "values": [
+                "0.82 g",
+                "1 g"
+              ],
+              "status": "DERIVED",
+              "source": "DERIVEDNASA pl_bmasse ÷ pl_rade²"
+            },
+            {
+              "id": "starlight",
+              "values": [
+                "0.65 × Earth",
+                "1 × Earth"
+              ],
+              "status": "MEASURED",
+              "source": "MEASUREDNASA pscomppars.pl_insol"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "reduced-motion: comparison states its unknowns, unit reference, rounding, and portrait boundary",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: opening comparison preserves the exact URL, canvas/still surface, and camera",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion Earth comparison: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1280,
+        "scrollWidth": 1280,
+        "height": 800,
+        "scrollHeight": 800
+      }
+    },
+    {
+      "name": "reduced-motion: comparison has a 44px trigger and bounded table without narrative/control collisions",
+      "pass": true,
+      "details": {
+        "panel": {
+          "top": 168,
+          "bottom": 570,
+          "left": 910.328125,
+          "right": 1240.328125,
+          "width": 330,
+          "height": 402
+        },
+        "trigger": {
+          "top": 336.75,
+          "bottom": 380.75,
+          "left": 935.328125,
+          "right": 1240.328125,
+          "width": 305,
+          "height": 44
+        },
+        "table": {
+          "top": 472.828125,
+          "bottom": 678.796875,
+          "left": 935.328125,
+          "right": 1240.328125,
+          "width": 305,
+          "height": 205.96875
+        },
+        "narrative": {
+          "top": 136,
+          "bottom": 611.03125,
+          "left": 40.953125,
+          "right": 510.953125,
+          "width": 470,
+          "height": 475.03125
+        },
+        "controls": {
+          "top": 582.609375,
+          "bottom": 735.609375,
+          "left": 800.328125,
+          "right": 1240.328125,
+          "width": 440,
+          "height": 153
+        },
+        "clientWidth": 329,
+        "scrollWidth": 329,
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "name": "reduced-motion: overflow scrolling reaches the explicit unknowns and precision guidance",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "reduced-motion: closing restores the ordinary facts, trigger focus, scroll origin, and unchanged journey",
+      "pass": true,
+      "details": null
+    },
+    {
       "name": "reduced-motion: portrait Share preserves exact world, story, and camera state",
       "pass": true,
       "details": null
@@ -11638,8 +12278,8 @@
           },
           {
             "label": "Look back from TRAPPIST-1",
-            "top": 559.2156372070312,
-            "bottom": 605.2156372070312,
+            "top": 559.4659423828125,
+            "bottom": 605.4659423828125,
             "left": 40.953125,
             "right": 540.953125,
             "width": 500,
@@ -12165,6 +12805,166 @@
       }
     },
     {
+      "name": "no-WebGL: Earth comparison is collapsed by default without replacing the ordinary facts",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: comparison trigger retains a visible keyboard focus ring",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: side-by-side values match independent archive arithmetic and measured/derived labels",
+      "pass": true,
+      "details": {
+        "expectedRows": [
+          [
+            "radius",
+            "0.92 R⊕",
+            "1 R⊕",
+            "MEASURED",
+            "NASA pscomppars.pl_rade"
+          ],
+          [
+            "gravity",
+            "0.82 g",
+            "1 g",
+            "DERIVED",
+            "NASA pl_bmasse ÷ pl_rade²"
+          ],
+          [
+            "starlight",
+            "0.65 × Earth",
+            "1 × Earth",
+            "MEASURED",
+            "NASA pscomppars.pl_insol"
+          ]
+        ],
+        "expectedOrbits": 59.86710731480166,
+        "actual": {
+          "text": "DERIVED≈ 59.9 orbits in one Earth year6.101013 days around its host; Earth reference: 365.25 days.TRAPPIST-1 e beside EarthMeasureTRAPPIST-1 eEarthRadiusMEASUREDNASA pscomppars.pl_rade0.92 R⊕1 R⊕Gravity at archive radiusDERIVEDNASA pl_bmasse ÷ pl_rade²0.82 g1 gReceived starlightMEASUREDNASA pscomppars.pl_insol0.65 × Earth1 × EarthUnknown from these fieldsAtmosphere, surface conditions, oceans, and life. Similar size is not evidence of habitability; the portrait is IMAGINED.Rounded archive values; Earth = 1 is the comparison unit. Open the Observatory for full precision, uncertainties, publications, and composite-table limits.",
+          "lede": "DERIVED≈ 59.9 orbits in one Earth year6.101013 days around its host; Earth reference: 365.25 days.",
+          "unknown": "Unknown from these fieldsAtmosphere, surface conditions, oceans, and life. Similar size is not evidence of habitability; the portrait is IMAGINED.",
+          "note": "Rounded archive values; Earth = 1 is the comparison unit. Open the Observatory for full precision, uncertainties, publications, and composite-table limits.",
+          "headings": [
+            "Measure",
+            "TRAPPIST-1 e",
+            "Earth"
+          ],
+          "rows": [
+            {
+              "id": "radius",
+              "values": [
+                "0.92 R⊕",
+                "1 R⊕"
+              ],
+              "status": "MEASURED",
+              "source": "MEASUREDNASA pscomppars.pl_rade"
+            },
+            {
+              "id": "gravity",
+              "values": [
+                "0.82 g",
+                "1 g"
+              ],
+              "status": "DERIVED",
+              "source": "DERIVEDNASA pl_bmasse ÷ pl_rade²"
+            },
+            {
+              "id": "starlight",
+              "values": [
+                "0.65 × Earth",
+                "1 × Earth"
+              ],
+              "status": "MEASURED",
+              "source": "MEASUREDNASA pscomppars.pl_insol"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "no-WebGL: comparison states its unknowns, unit reference, rounding, and portrait boundary",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: opening comparison preserves the exact URL, canvas/still surface, and camera",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL Earth comparison: no page overflow",
+      "pass": true,
+      "details": {
+        "width": 1280,
+        "scrollWidth": 1280,
+        "height": 800,
+        "scrollHeight": 800
+      }
+    },
+    {
+      "name": "no-WebGL: comparison has a 44px trigger and bounded table without narrative/control collisions",
+      "pass": true,
+      "details": {
+        "panel": {
+          "top": 168,
+          "bottom": 570,
+          "left": 910.328125,
+          "right": 1240.328125,
+          "width": 330,
+          "height": 402
+        },
+        "trigger": {
+          "top": 336.75,
+          "bottom": 380.75,
+          "left": 935.328125,
+          "right": 1240.328125,
+          "width": 305,
+          "height": 44
+        },
+        "table": {
+          "top": 472.828125,
+          "bottom": 678.796875,
+          "left": 935.328125,
+          "right": 1240.328125,
+          "width": 305,
+          "height": 205.96875
+        },
+        "narrative": {
+          "top": 136,
+          "bottom": 611.03125,
+          "left": 40.953125,
+          "right": 510.953125,
+          "width": 470,
+          "height": 475.03125
+        },
+        "controls": {
+          "top": 582.609375,
+          "bottom": 735.609375,
+          "left": 800.328125,
+          "right": 1240.328125,
+          "width": 440,
+          "height": 153
+        },
+        "clientWidth": 329,
+        "scrollWidth": 329,
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "name": "no-WebGL: overflow scrolling reaches the explicit unknowns and precision guidance",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "no-WebGL: closing restores the ordinary facts, trigger focus, scroll origin, and unchanged journey",
+      "pass": true,
+      "details": null
+    },
+    {
       "name": "no-WebGL: portrait Share preserves exact world, story, and camera state",
       "pass": true,
       "details": null
@@ -12300,15 +13100,15 @@
       "gaiaObserver": "sun",
       "camera": {
         "x": 0,
-        "y": 0.705779331554227,
-        "z": 11.045464598862946,
+        "y": 0.7124628909835541,
+        "z": 10.970707244458573,
         "targetX": 0,
         "targetY": 0,
         "targetZ": 0
       },
       "transitioning": true,
       "resources": 12,
-      "transferBytes": 2363389
+      "transferBytes": 2364758
     },
     "iss": {
       "ready": true,
@@ -12338,7 +13138,7 @@
       "ready": true,
       "view": "earth",
       "planet": null,
-      "fps": 45,
+      "fps": 44,
       "drawCalls": 5,
       "triangles": 22728,
       "systems": 4865,
@@ -12364,13 +13164,13 @@
       "before": 2,
       "after": 3,
       "hoverAfter": 3,
-      "frame": 507
+      "frame": 503
     },
     "solar": {
       "ready": true,
       "view": "solar",
       "planet": null,
-      "fps": 57,
+      "fps": 56,
       "drawCalls": 19,
       "triangles": 14754,
       "systems": 4865,
@@ -12381,21 +13181,21 @@
       "gaiaYearOffset": 0,
       "gaiaObserver": "sun",
       "camera": {
-        "x": -21.149608915311468,
-        "y": 79.86591505136339,
-        "z": 101.12724617922137,
+        "x": -21.149608915311365,
+        "y": 79.86591505136344,
+        "z": 101.12724617922136,
         "targetX": 0,
         "targetY": 0,
         "targetZ": 0
       },
       "transitioning": false
     },
-    "milkyWayMethodOpenMs": 117,
+    "milkyWayMethodOpenMs": 115,
     "neighbourhood": {
       "ready": true,
       "view": "neighbourhood",
       "planet": null,
-      "fps": 59,
+      "fps": 58,
       "drawCalls": 5,
       "triangles": 2,
       "systems": 4865,
@@ -12421,7 +13221,7 @@
         "full": 213,
         "reduced": 160,
         "nodes": 224,
-        "updateMs": 0.5
+        "updateMs": 0.3999999761581421
       }
     },
     "neighbourhoodBarnard": {
@@ -12454,7 +13254,7 @@
         "full": 226,
         "reduced": 150,
         "nodes": 226,
-        "updateMs": 0.30000001192092896
+        "updateMs": 0.3999999761581421
       }
     },
     "lookback": {
@@ -12496,9 +13296,9 @@
       "gaiaYearOffset": 0,
       "gaiaObserver": "sun",
       "camera": {
-        "x": -0.18747088734726264,
+        "x": -0.18601205077455973,
         "y": 0.4500000000000045,
-        "z": 7.797746768547855,
+        "z": 7.797781704880428,
         "targetX": 0,
         "targetY": 0,
         "targetZ": 0
@@ -12508,7 +13308,7 @@
       "transferBytes": 4200
     },
     "discoveryFootprints": {
-      "openWallMs": 113,
+      "openWallMs": 112,
       "allRows": 6473,
       "maxCoordinateError": 2.2737367544323206e-13
     },
@@ -12516,7 +13316,7 @@
       "ready": true,
       "view": "planet",
       "planet": "TRAPPIST-1 e",
-      "fps": 25,
+      "fps": 24,
       "drawCalls": 4,
       "triangles": 26498,
       "systems": 4865,
@@ -12540,7 +13340,7 @@
       "ready": true,
       "view": "system",
       "planet": "Kepler-16 b",
-      "fps": 60,
+      "fps": 59,
       "drawCalls": 8,
       "triangles": 7188,
       "systems": 4865,
@@ -12591,6 +13391,8 @@
     "desktop-discovery-kepler.png",
     "desktop-discovery-reduced-motion-all.png",
     "desktop-earth-boundary-cue.png",
+    "desktop-earth-comparison-limits.png",
+    "desktop-earth-comparison.png",
     "desktop-earth-iss-method.png",
     "desktop-earth-iss-reduced-motion.png",
     "desktop-earth-iss.png",
@@ -12691,6 +13493,8 @@
     "desktop-static-story-sun.png",
     "desktop-static-system-circumbinary.png",
     "desktop-static-system-home-unknown.png",
+    "desktop-static-world-story-earth-comparison-limits.png",
+    "desktop-static-world-story-earth-comparison.png",
     "desktop-static-world-story-lookback.png",
     "desktop-static-world-story-portrait.png",
     "desktop-static-world-story-share.png",
@@ -12718,8 +13522,12 @@
     "desktop-system-manipulating.png",
     "desktop-system-memory-restored.png",
     "desktop-system.png",
+    "desktop-world-story-earth-comparison-limits.png",
+    "desktop-world-story-earth-comparison.png",
     "desktop-world-story-lookback.png",
     "desktop-world-story-portrait.png",
+    "desktop-world-story-reduced-motion-earth-comparison-limits.png",
+    "desktop-world-story-reduced-motion-earth-comparison.png",
     "desktop-world-story-reduced-motion-lookback.png",
     "desktop-world-story-reduced-motion-portrait.png",
     "desktop-world-story-reduced-motion-share.png",
@@ -12775,6 +13583,8 @@
     "mobile-story-share.png",
     "mobile-story-sun.png",
     "mobile-system-circumbinary.png",
+    "mobile-world-story-earth-comparison-limits.png",
+    "mobile-world-story-earth-comparison.png",
     "mobile-world-story-lookback.png",
     "mobile-world-story-portrait.png",
     "mobile-world-story-share.png",

@@ -1,11 +1,53 @@
 import type { Catalogue, EvidenceStatus, PlanetRow } from '../types';
-import { derivedGravity, formatValue, generateWorld } from './world';
+import { derivedGravity, EARTH_STANDARD_GRAVITY, EARTH_YEAR_DAYS, formatValue, generateWorld } from './world';
 
 export interface WonderFact {
   label: string;
   value: string;
   explanation: string;
   status: EvidenceStatus;
+}
+
+export interface EarthComparisonRow {
+  id: 'radius' | 'gravity' | 'starlight';
+  label: string;
+  value: string;
+  earthValue: string;
+  status: EvidenceStatus;
+  source: string;
+}
+
+export interface EarthComparison {
+  orbitsPerEarthYear: number | null;
+  rows: EarthComparisonRow[];
+}
+
+function positive(value: number | null): value is number {
+  return value !== null && Number.isFinite(value) && value > 0;
+}
+
+export function earthComparisonFor(planet: PlanetRow): EarthComparison {
+  const gravity = derivedGravity(planet);
+  return {
+    orbitsPerEarthYear: positive(planet.pl_orbper) ? EARTH_YEAR_DAYS / planet.pl_orbper : null,
+    rows: [
+      {
+        id: 'radius', label: 'Radius',
+        value: positive(planet.pl_rade) ? `${number(planet.pl_rade)} R⊕` : 'Unknown',
+        earthValue: '1 R⊕', status: 'MEASURED', source: 'NASA pscomppars.pl_rade',
+      },
+      {
+        id: 'gravity', label: 'Gravity at archive radius',
+        value: gravity === null ? 'Unknown' : `${number(gravity / EARTH_STANDARD_GRAVITY)} g`,
+        earthValue: '1 g', status: 'DERIVED', source: 'NASA pl_bmasse ÷ pl_rade²',
+      },
+      {
+        id: 'starlight', label: 'Received starlight',
+        value: positive(planet.pl_insol) ? `${number(planet.pl_insol)} × Earth` : 'Unknown',
+        earthValue: '1 × Earth', status: 'MEASURED', source: 'NASA pscomppars.pl_insol',
+      },
+    ],
+  };
 }
 
 export interface CuratedJourney {

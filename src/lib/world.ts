@@ -1,6 +1,9 @@
 import type { PlanetRow, SurfaceKind, WorldKind, WorldRecipe } from '../types';
 import { hashString } from './catalogue';
 
+export const EARTH_STANDARD_GRAVITY = 9.80665;
+export const EARTH_YEAR_DAYS = 365.25;
+
 export function seededRandom(seed: number): () => number {
   let state = seed >>> 0;
   return () => {
@@ -109,8 +112,8 @@ export function generateWorld(planet: PlanetRow): WorldRecipe {
 }
 
 export function derivedGravity(planet: PlanetRow): number | null {
-  if (planet.pl_bmasse === null || planet.pl_rade === null || planet.pl_rade <= 0) return null;
-  return 9.80665 * planet.pl_bmasse / (planet.pl_rade ** 2);
+  if (planet.pl_bmasse === null || !Number.isFinite(planet.pl_bmasse) || planet.pl_bmasse <= 0 || planet.pl_rade === null || !Number.isFinite(planet.pl_rade) || planet.pl_rade <= 0) return null;
+  return EARTH_STANDARD_GRAVITY * planet.pl_bmasse / (planet.pl_rade ** 2);
 }
 
 export interface SystemArchitecture {
@@ -134,7 +137,7 @@ export function displayOrbit(planet: PlanetRow, index: number): { radius: number
   let basis: 'MEASURED' | 'DERIVED' | 'IMAGINED' = 'MEASURED';
   // A circumbinary orbit needs total binary/system mass; one row-level stellar mass is not a substitute.
   if (au === null && systemArchitecture(planet).kind === 'single-star' && planet.pl_orbper !== null && planet.st_mass !== null && planet.st_mass > 0) {
-    au = Math.cbrt(planet.st_mass * (planet.pl_orbper / 365.25) ** 2);
+    au = Math.cbrt(planet.st_mass * (planet.pl_orbper / EARTH_YEAR_DAYS) ** 2);
     basis = 'DERIVED';
   }
   if (au === null) {

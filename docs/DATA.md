@@ -46,6 +46,17 @@ The Atlas disclosure **Discovery has a geography** uses only the preserved base 
 
 `public/textures/earth-blue-marble.jpg` is the NASA Blue Marble Earth composite packaged with the pinned Three.js `r180` examples. It was retrieved from `https://raw.githubusercontent.com/mrdoob/three.js/r180/examples/textures/planets/earth_atmos_2048.jpg` and is served locally. It is composite imagery, not a live cloud view or an observed current surface. The exoplanet portraits remain procedural and are not represented as observed surfaces.
 
+### TRAPPIST-1 e beside Earth
+
+The collapsed-by-default **Compare with Earth** control exists only for exact `pl_name = "TRAPPIST-1 e"` in the existing Wonder field guide. It uses the same preserved `pscomppars` row and no new source or request. Opening replaces the ordinary three facts inline rather than adding a route or changing the scene, camera, story, scientific selection, URL, or history.
+
+- **Orbital rhythm — DERIVED:** `365.25 / pl_orbper`. The retained period is `6.101013 days`, producing `59.86710731480166` orbits per 365.25-day Earth-year reference, displayed as `≈ 59.9 orbits in one Earth year`. The reference length is a comparison convention, not a new observation.
+- **Radius — MEASURED / archive-reported:** `pl_rade = 0.92 R⊕` beside Earth’s `1 R⊕` unit anchor, sourced as `NASA pscomppars.pl_rade`.
+- **Gravity at archive radius — DERIVED:** `9.80665 × pl_bmasse / pl_rade²` m/s², with `pl_bmasse = 0.692 M⊕`. The Earth-gravity ratio is `0.8175803402646502`, displayed as `0.82 g` beside `1 g`. Missing, non-finite, or nonpositive mass/radius fails closed to `Unknown`.
+- **Received starlight — MEASURED / archive-reported:** `pl_insol = 0.646` in Earth-flux units, displayed as `0.65 × Earth` beside `1 × Earth`, sourced as `NASA pscomppars.pl_insol`.
+
+The displayed values are rounded for orientation. The existing Observatory retains full source precision, uncertainties, publications, composite-table limitations, and raw evidence. Atmosphere, surface conditions, oceans, and life remain unknown from these fields; similar radius and received starlight are not evidence of habitability, and the procedural portrait remains IMAGINED. `scripts/validate-data.mjs` pins all four source inputs and independently checks the derived arithmetic and display rounding.
+
 ### Archived ISS expedition
 
 `data/raw/iss-omm.json` preserves one CelesTrak general-perturbations response for ISS (ZARYA), international designator `1998-067A`, NORAD catalogue ID `25544`. The exact request is `https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=json-pretty`; the response is SGP4 mean-element data in Orbit Mean-Elements Message JSON semantics. CelesTrak's GP documentation supplies the omitted common OMM defaults: Earth centre, TEME frame, UTC time system, and SGP4 theory. Documentation: https://celestrak.org/NORAD/documentation/gp-data-formats.php and https://celestrak.org/NORAD/documentation/gp-data-requests.php.
@@ -139,7 +150,7 @@ The label means **archive-reported source field**, not necessarily a direct inst
 - **ISS position:** satellite.js SGP4 propagation of one preserved CelesTrak OMM at an explicit historical UTC instant, in Earth-centred TEME kilometres. The interface and manifest distinguish this derivation from the source elements and from any live observation; radial display scaling is separately disclosed and does not alter the retained vector.
 - **Gaia selected-time direction:** constant Cartesian transverse motion from measured J2016.0 tangent components and the published geometric median distance. Zero radial velocity is a model assumption; source proper-motion errors remain visible, no selected-time covariance is claimed, and the displayed J2016.0 distance interval is not relabeled as a propagated result.
 - **Gaia observer-relative geometry:** subtraction of Barnard’s selected-time derived Cartesian vector from every other retained source at the same TCB offset. Observer-relative direction, model distance, display radius, and the Sun’s negative-observer-vector position are derived; published distances remain heliocentric J2016.0 values and no observer-relative interval or light-time/aberration correction is invented.
-- **Surface gravity:** `9.80665 × pl_bmasse / pl_rade²` m/s², only when both values exist. This is not a habitability claim.
+- **Surface gravity:** `9.80665 × pl_bmasse / pl_rade²` m/s², only when both values are finite and positive. This is not a habitability claim.
 - **World class:** app-only thresholds: gas giant if radius ≥ 5.5 R⊕ or mass ≥ 100 M⊕; otherwise ice giant if radius ≥ 3.1 R⊕ or mass ≥ 30 M⊕; otherwise sub-Neptune if radius ≥ 1.8 R⊕; otherwise rocky when radius < 1.8 R⊕ or mass < 30 M⊕; otherwise unknown. These are visualization categories, not official NASA classes.
 - **Orbit radius:** measured au is compressed as `clamp(3.8 + ln(1 + au) × 5, 4, 24)` scene units. If au is missing on an explicitly single-star row but period and host mass exist, a Kepler estimate `a = (M × P_years²)^(1/3)` is labeled DERIVED. Circumbinary, generic multi-star, and unknown architectures cannot use this one-mass fallback.
 - **Planet display scale:** bounded cube-root radius scaling preserves influence without implying a to-scale body.

@@ -1,5 +1,5 @@
 {
-  "validatedAt": "2026-12-10T20:08:23.594Z",
+  "validatedAt": "2026-12-11T20:06:15.976Z",
   "passed": true,
   "base": {
     "rows": 6473,
@@ -22,14 +22,17 @@
     "semantics": "sy_snum counts bound stars; cb_flag reports a planet orbiting a binary; st_mass is one stellar mass, never total binary mass.",
     "oneMassKeplerFallback": "explicit single-star rows only",
     "trappistSingleStarRows": 7,
-    "architectureFieldsCompared": 16,
+    "architectureFieldsCompared": 19,
     "contracts": {
       "TRAPPIST-1 e": {
         "hostname": "TRAPPIST-1",
         "sy_snum": 1,
         "cb_flag": 0,
+        "pl_rade": 0.92,
+        "pl_bmasse": 0.692,
         "pl_orbper": 6.101013,
         "pl_orbsmax": 0.02925,
+        "pl_insol": 0.646,
         "st_mass": 0.0898,
         "st_rad": 0.1192,
         "st_teff": 2566
@@ -45,6 +48,41 @@
         "st_teff": 4450
       }
     }
+  },
+  "earthComparison": {
+    "status": "DERIVED",
+    "subject": "TRAPPIST-1 e beside Earth",
+    "sourceFields": {
+      "pl_rade": 0.92,
+      "pl_bmasse": 0.692,
+      "pl_orbper": 6.101013,
+      "pl_insol": 0.646
+    },
+    "earthReferences": {
+      "radius": 1,
+      "mass": 1,
+      "standardGravityMps2": 9.80665,
+      "orbitalPeriodDays": 365.25,
+      "insolation": 1
+    },
+    "derived": {
+      "gravityEarthRatio": 0.8175803402646502,
+      "orbitsPerEarthYear": 59.86710731480166
+    },
+    "roundedDisplay": {
+      "radius": "0.92 R⊕",
+      "gravity": "0.82 g",
+      "starlight": "0.65 × Earth",
+      "orbitsPerEarthYear": "59.9"
+    },
+    "unknowns": [
+      "atmosphere",
+      "surface conditions",
+      "oceans",
+      "life"
+    ],
+    "habitabilityClaim": false,
+    "observedSurface": false
   },
   "discoveryFootprints": {
     "status": "DERIVED",
