@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { A_WORLD_AROUND_ANOTHER_STAR, END_OF_CONSTELLATIONS, STORIES, THE_MOVING_SKY, YOU_ARE_HERE, normalizeStoryName, normalizeStoryStep, storyMoment, storyObserver } from './stories';
+import { A_WORLD_AROUND_ANOTHER_STAR, END_OF_CONSTELLATIONS, LOOKING_BACK, STORIES, THE_MOVING_SKY, YOU_ARE_HERE, normalizeStoryName, normalizeStoryStep, storyMoment, storyObserver } from './stories';
 
 const END_OF_CONSTELLATIONS_MOMENTS = STORIES[END_OF_CONSTELLATIONS].moments;
 const YOU_ARE_HERE_MOMENTS = STORIES[YOU_ARE_HERE].moments;
 const WORLD_STORY_MOMENTS = STORIES[A_WORLD_AROUND_ANOTHER_STAR].moments;
 const MOVING_SKY_MOMENTS = STORIES[THE_MOVING_SKY].moments;
+const LOOKING_BACK_MOMENTS = STORIES[LOOKING_BACK].moments;
 
 describe('The End of Constellations authored story', () => {
   it('defines exactly three canonical Sun → Barnard → Sun moments', () => {
@@ -89,6 +90,35 @@ describe('The Moving Sky authored story', () => {
     expect(storyMoment(THE_MOVING_SKY, 3).body).toContain('no selected-time distance interval');
     expect(storyMoment(THE_MOVING_SKY, 3).body).toContain('not an observed future sky');
     for (const moment of MOVING_SKY_MOMENTS) expect(moment.evidence).toContain('fixed reference-distance display');
+  });
+});
+
+
+describe('Looking Back authored story', () => {
+  it('defines three explicit Earth → Barnard observer → TRAPPIST-1 look-back moments', () => {
+    expect(LOOKING_BACK_MOMENTS.map((moment) => moment.step)).toEqual([1, 2, 3]);
+    expect(LOOKING_BACK_MOMENTS.map((moment) => moment.view)).toEqual(['earth', 'neighbourhood', 'lookback']);
+    expect(LOOKING_BACK_MOMENTS.map((moment) => moment.observer)).toEqual(['sun', 'barnard', 'sun']);
+    expect(LOOKING_BACK_MOMENTS.map((moment) => moment.planetName)).toEqual([undefined, undefined, 'TRAPPIST-1 e']);
+    expect(LOOKING_BACK_MOMENTS.at(-1)?.action).toBe('Return to Earth');
+  });
+
+  it('normalizes only its exact name and three strict steps', () => {
+    expect(normalizeStoryName('looking-back')).toBe(LOOKING_BACK);
+    expect(normalizeStoryName('Looking-Back')).toBeNull();
+    expect(normalizeStoryStep(LOOKING_BACK, null)).toBe(1);
+    expect([1, 2, 3].map((step) => normalizeStoryStep(LOOKING_BACK, String(step)))).toEqual([1, 2, 3]);
+    for (const invalid of ['', '0', '4', '03', '+1', '1.0', 'home', ' 1']) expect(normalizeStoryStep(LOOKING_BACK, invalid)).toBeNull();
+  });
+
+  it('keeps composite Earth imagery, derived observer geometry, and schematic home direction distinct', () => {
+    expect(storyMoment(LOOKING_BACK, 1).body).toContain('not a live cloud view');
+    expect(storyMoment(LOOKING_BACK, 2).body).toContain('selected-time vector is subtracted');
+    expect(storyMoment(LOOKING_BACK, 2).body).toContain('exact negative observer vector');
+    expect(storyMoment(LOOKING_BACK, 2).body).toContain('not an observed sky');
+    expect(storyMoment(LOOKING_BACK, 3).body).toContain('Earth remains unresolved');
+    expect(storyMoment(LOOKING_BACK, 3).body).toContain('not an observed sky');
+    for (const moment of LOOKING_BACK_MOMENTS) expect(moment.evidence.length).toBeGreaterThan(30);
   });
 });
 

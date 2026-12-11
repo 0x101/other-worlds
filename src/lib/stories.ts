@@ -5,7 +5,8 @@ export const END_OF_CONSTELLATIONS = 'end-of-constellations' as const;
 export const YOU_ARE_HERE = 'you-are-here' as const;
 export const A_WORLD_AROUND_ANOTHER_STAR = 'a-world-around-another-star' as const;
 export const THE_MOVING_SKY = 'the-moving-sky' as const;
-export const STORY_NAMES = [YOU_ARE_HERE, THE_MOVING_SKY, A_WORLD_AROUND_ANOTHER_STAR, END_OF_CONSTELLATIONS] as const;
+export const LOOKING_BACK = 'looking-back' as const;
+export const STORY_NAMES = [YOU_ARE_HERE, LOOKING_BACK, THE_MOVING_SKY, A_WORLD_AROUND_ANOTHER_STAR, END_OF_CONSTELLATIONS] as const;
 export type StoryName = typeof STORY_NAMES[number];
 export type StoryStep = 1 | 2 | 3 | 4 | 5;
 export type StoryPlace = Extract<ViewName, 'earth' | 'solar' | 'neighbourhood' | 'system' | 'planet' | 'lookback'>;
@@ -183,6 +184,48 @@ export const STORIES: Record<StoryName, StoryDefinition> = {
         placeLabel: 'TRAPPIST-1 / facing the Sun',
         title: ['Our Sun.', 'One distant light.'],
         body: 'The archive direction reverses toward the Sun; Earth remains unresolved. Distance is compressed and this geometric look-back is schematic—not an observed sky from TRAPPIST-1 e or its surface.',
+        action: 'Return to Earth',
+        evidence: 'Archive direction and distance · compressed schematic · not an observed view',
+      },
+    ],
+  },
+  [LOOKING_BACK]: {
+    name: LOOKING_BACK,
+    title: 'Looking Back',
+    description: 'Leave Earth for two distant viewpoints. At Barnard’s Star and TRAPPIST-1, home becomes a direction—not an observed alien sky.',
+    action: 'Begin the three-moment return',
+    moments: [
+      {
+        step: 1,
+        view: 'earth',
+        observer: 'sun',
+        shortLabel: 'Earth',
+        placeLabel: 'Earth / local portrait',
+        title: ['Begin with', 'a world called home.'],
+        body: 'Start with the world we can still see as a world. This NASA Blue Marble composite is an enlarged local portrait, not a live cloud view. From here, the story seeks two distant viewpoints and one direction home.',
+        action: 'Look back from Barnard’s Star',
+        evidence: 'NASA Blue Marble composite · enlarged local portrait · not a live cloud view',
+      },
+      {
+        step: 2,
+        view: 'neighbourhood',
+        observer: 'barnard',
+        shortLabel: 'From Barnard’s Star',
+        placeLabel: 'Derived observer / Barnard’s Star',
+        title: ['From Barnard,', 'find our Sun.'],
+        body: 'A derived observer at Barnard’s Star changes the geometry, not the catalogue. Its selected-time vector is subtracted from every other retained Gaia source; the Sun sits at the exact negative observer vector. Earth is not separately resolved. This is not an observed sky or observer-surface view.',
+        action: 'Look back from TRAPPIST-1',
+        evidence: 'Measured Gaia astrometry · derived observer-relative geometry · no observed-sky claim',
+      },
+      {
+        step: 3,
+        view: 'lookback',
+        observer: 'sun',
+        planetName: 'TRAPPIST-1 e',
+        shortLabel: 'From TRAPPIST-1',
+        placeLabel: 'TRAPPIST-1 / facing the Sun',
+        title: ['One Sun.', 'One distant home.'],
+        body: 'The preserved archive direction reverses toward the Sun, and the published Earth–system distance gives the scale of the separation. Earth remains unresolved; the display distance is compressed. This schematic look-back is not an observed sky from TRAPPIST-1 e or its surface.',
         action: 'Return to Earth',
         evidence: 'Archive direction and distance · compressed schematic · not an observed view',
       },

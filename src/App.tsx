@@ -21,7 +21,7 @@ import { SOLAR_SNAPSHOT, lookBackGeometry } from './lib/goldenPath';
 import { GAIA_NEIGHBOURHOOD, formatGaiaTime, type GaiaObserver, type GaiaStar } from './lib/gaia';
 import { ISS_EXPEDITION } from './lib/iss';
 import { MOON_EXPEDITION } from './lib/moon';
-import { THE_MOVING_SKY, storyDefinition, storyMoment, type StoryName, type StoryStep } from './lib/stories';
+import { LOOKING_BACK, THE_MOVING_SKY, storyDefinition, storyMoment, type StoryName, type StoryStep } from './lib/stories';
 
 function positionLabel(view: ViewName, planet: PlanetRow | null, gaiaYearOffset: number, gaiaObserver: GaiaObserver, story: StoryName | null, storyStep: StoryStep | null): string {
   if (story && storyStep) {
@@ -142,7 +142,7 @@ export default function App() {
   }, [navigate]);
 
   useEffect(() => {
-    if (journeyRef.current.story === THE_MOVING_SKY) updateBrowserUrl(journeyRef.current);
+    if (journeyRef.current.story === THE_MOVING_SKY || journeyRef.current.story === LOOKING_BACK) updateBrowserUrl(journeyRef.current);
   }, []);
 
   useEffect(() => {
@@ -491,7 +491,7 @@ export default function App() {
       {catalogue && journey.view === 'atlas' && discoveryOpen && <DiscoveryFootprints catalogue={catalogue} onClose={() => setDiscoveryOpen(false)} />}
       {catalogue && journey.story && journey.storyStep && storyShareOpen && <StoryShareDialog journey={journey} onClose={() => setStoryShareOpen(false)} />}
 
-      {sceneFailed && !journey.shareTemplate && !storyShareOpen && !discoveryOpen && <div className="fallback-notice" role="status">3D is unavailable. Still reconstructions are active; the full journey remains accessible.</div>}
+      {sceneFailed && !journey.shareTemplate && !storyShareOpen && !discoveryOpen && !journeysOpen && <div className="fallback-notice" role="status">3D is unavailable. Still reconstructions are active; the full journey remains accessible.</div>}
       {toast && <div className="toast" role="status">{toast}</div>}
       <div key={`${journey.view}-${selected?.pl_name ?? 'home'}`} className="journey-wipe" aria-hidden="true" />
     </main>

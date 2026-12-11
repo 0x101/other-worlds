@@ -242,6 +242,41 @@ describe('The Moving Sky URL state', () => {
 });
 
 
+describe('Looking Back URL state', () => {
+  it('round-trips Earth, exact Barnard observer context, and the canonical TRAPPIST-1 look-back', () => {
+    const moments = [
+      { ...DEFAULT_JOURNEY, story: 'looking-back' as const, storyStep: 1 as const },
+      { ...DEFAULT_JOURNEY, view: 'neighbourhood' as const, story: 'looking-back' as const, storyStep: 2 as const, gaiaObserver: 'barnard' as const, gaiaYearOffset: 1000, galacticFrame: true },
+      { ...DEFAULT_JOURNEY, view: 'lookback' as const, story: 'looking-back' as const, storyStep: 3 as const, planetName: 'TRAPPIST-1 e' },
+    ];
+    for (const selected of moments) expect(parseJourney(journeySearch(selected))).toEqual(selected);
+    expect(journeySearch(moments[0])).toBe('?story=looking-back&storyStep=1');
+    expect(journeySearch(moments[1])).toBe('?view=neighbourhood&story=looking-back&storyStep=2&gaiaTime=1000&gaiaObserver=barnard&galacticFrame=1');
+    expect(journeySearch(moments[2])).toBe('?planet=TRAPPIST-1+e&view=lookback&story=looking-back&storyStep=3');
+  });
+
+  it('canonicalizes the observer and destination instead of trusting contradictory input', () => {
+    expect(parseJourney('?story=looking-back')).toMatchObject({ view: 'earth', story: 'looking-back', storyStep: 1, planetName: null });
+    expect(parseJourney('?view=neighbourhood&story=looking-back&storyStep=2&gaiaObserver=sun')).toMatchObject({ storyStep: 2, gaiaObserver: 'barnard' });
+    expect(journeySearch({ ...DEFAULT_JOURNEY, view: 'neighbourhood', story: 'looking-back', storyStep: 2, gaiaObserver: 'sun' })).toBe('?view=neighbourhood&story=looking-back&storyStep=2&gaiaObserver=barnard');
+    expect(parseJourney('?planet=K2-18+b&view=lookback&story=looking-back&storyStep=3')).toMatchObject({ storyStep: 3, planetName: 'TRAPPIST-1 e' });
+    expect(journeySearch({ ...DEFAULT_JOURNEY, view: 'lookback', story: 'looking-back', storyStep: 3, planetName: 'K2-18 b', origin: 'atlas', shareTemplate: 'portrait' })).toBe('?planet=TRAPPIST-1+e&view=lookback&story=looking-back&storyStep=3');
+  });
+
+  it('fails malformed, duplicate, and misplaced Looking Back state closed', () => {
+    for (const search of [
+      '?story=looking-back&storyStep=0',
+      '?planet=TRAPPIST-1+e&view=lookback&story=looking-back&storyStep=4',
+      '?view=neighbourhood&story=looking-back&storyStep=02',
+      '?view=neighbourhood&story=looking-back&storyStep=2&storyStep=3',
+      '?view=solar&story=looking-back&storyStep=2',
+      '?view=neighbourhood&story=looking-back&storyStep=1',
+      '?view=neighbourhood&story=Looking-Back&storyStep=2',
+    ]) expect(parseJourney(search).story).toBeNull();
+  });
+});
+
+
 describe('A World Around Another Star URL state', () => {
   it('round-trips all three canonical places and the exact portrait camera', () => {
     const moments = [

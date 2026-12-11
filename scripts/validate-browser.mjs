@@ -164,7 +164,7 @@ async function exerciseConstellationsStory(page, label, { staticMode = false, mo
   await wait('atlas');
   await activate(page.getByRole('button', { name: 'Follow a curated journey' }));
   await page.getByRole('dialog').waitFor();
-  check(`${label}: four authored stories join—not replace—the three catalogue journeys`, await page.locator('.authored-story').count() === 4 && await page.locator('.journey-list article').count() === 3 && await page.locator('.journey-list article').first().locator('.journey-stops button').count() === 7);
+  check(`${label}: five authored stories join—not replace—the three catalogue journeys`, await page.locator('.authored-story').count() === 5 && await page.locator('.journey-list article').count() === 3 && await page.locator('.journey-list article').first().locator('.journey-stops button').count() === 7);
   await activate(page.getByRole('button', { name: 'Begin the three-moment story' }));
   await wait('neighbourhood');
   await rememberScene();
@@ -381,7 +381,7 @@ async function exerciseMovingSkyStory(page, label, { staticMode = false, mobile 
   await wait('atlas');
   await activate(page.getByRole('button', { name: 'Follow a curated journey' }));
   await page.getByRole('dialog').waitFor();
-  check(`${label}: four authored stories join—not replace—the three catalogue journeys`, await page.locator('.authored-story').count() === 4 && await page.locator('.journey-list article').count() === 3 && await page.locator('.journey-list article').first().locator('.journey-stops button').count() === 7);
+  check(`${label}: five authored stories join—not replace—the three catalogue journeys`, await page.locator('.authored-story').count() === 5 && await page.locator('.journey-list article').count() === 3 && await page.locator('.journey-list article').first().locator('.journey-stops button').count() === 7);
   await activate(page.getByRole('button', { name: 'Begin the three-moment time journey' }));
   await waitMoment(1, -10000);
   await rememberScene();
@@ -482,6 +482,234 @@ async function exerciseMovingSkyStory(page, label, { staticMode = false, mobile 
   await page.goto(`${base}/?view=solar&story=the-moving-sky&storyStep=2`, { waitUntil: 'networkidle' });
   await wait('solar');
   check(`${label}: misplaced Moving Sky state fails closed to the ordinary Solar System`, await page.locator('.app').getAttribute('data-story') === null && await page.getByRole('button', { name: 'Travel to nearby suns' }).isVisible());
+  await page.goto(`${base}/?view=atlas`, { waitUntil: 'networkidle' });
+  await wait('atlas');
+}
+
+async function exerciseLookingBackStory(page, label, { staticMode = false, mobile = false, capturePrefix = null } = {}) {
+  const activate = (locator) => mobile ? locator.tap() : locator.click();
+  const wait = async (view) => {
+    if (staticMode) await page.waitForFunction((expected) => document.querySelector('.app')?.dataset.view === expected && !document.querySelector('.loading-state'), view);
+    else await ready(page, view);
+  };
+  const capture = async (name) => { if (capturePrefix) await shot(page, `${capturePrefix}-${name}`); };
+  const rememberCanvas = () => page.evaluate(() => { window.__lookingBackCanvas = document.querySelector('.scene-canvas canvas'); });
+  const sameScene = () => page.evaluate((isStatic) => isStatic
+    ? Boolean(document.querySelector('[data-testid="static-scene"]')) && !document.querySelector('.scene-canvas canvas')
+    : Boolean(window.__lookingBackCanvas && window.__lookingBackCanvas === document.querySelector('.scene-canvas canvas')), staticMode);
+  const neighbourhood = () => page.evaluate((isStatic) => {
+    if (isStatic) {
+      const svg = document.querySelector('.static-neighbourhood svg');
+      const home = svg?.querySelector('.gaia-home');
+      return {
+        year: Number(new URL(location.href).searchParams.get('gaiaTime') ?? 0),
+        sources: svg?.querySelectorAll('.gaia-star').length ?? 0,
+        nasa: svg?.querySelectorAll('.nasa-exoplanet-host').length ?? 0,
+        observer: svg?.getAttribute('data-gaia-observer'),
+        frame: Boolean(svg?.querySelector('.galactic-plane-guide')),
+        homePositionPc: home?.getAttribute('data-relative-position-pc')?.split(',').map(Number) ?? [],
+        homeDistancePc: Number(home?.getAttribute('data-observer-distance-pc')),
+        homeDisplay: home?.getAttribute('data-display-position')?.split(',').map(Number) ?? [],
+      };
+    }
+    const data = document.querySelector('.scene-canvas')?.dataset;
+    return {
+      year: Number(data?.gaiaYearOffset),
+      sources: Number(data?.gaiaCatalogueCount),
+      nasa: data?.nasaHostNames ? JSON.parse(data.nasaHostNames).length : 0,
+      observer: data?.gaiaObserver,
+      frame: data?.galacticFrame === 'on',
+      homePositionPc: data?.gaiaHomePositionPc?.split(',').map(Number) ?? [],
+      homeDistancePc: Number(data?.gaiaHomeDistancePc),
+      homeDisplay: data?.gaiaHomeDisplay?.split(',').map(Number) ?? [],
+    };
+  }, staticMode);
+  const matchesHome = (actual, offset) => {
+    const expected = independentGaiaSunView(barnard, offset);
+    const tolerance = staticMode ? 1e-10 : 0.000002;
+    const vectorMatches = (actualVector, expectedVector) => actualVector.length === 3 && actualVector.every((value, index) => Math.abs(value - expectedVector[index]) < tolerance);
+    return vectorMatches(actual.homePositionPc, expected.relativePositionPc) && vectorMatches(actual.homeDisplay, expected.displayPosition) && Math.abs(actual.homeDistancePc - expected.observerDistancePc) < tolerance;
+  };
+  const geometryCheck = async (view, step) => {
+    await page.locator('.story-controls').evaluate(async (element) => {
+      const container = element.closest('.story-active') ?? element;
+      // The ancestor's intro-arrive transform scales every control. Descendant
+      // hover transitions can be cancelled as controls move under the pointer;
+      // their rejected finished promises are irrelevant to container geometry.
+      await Promise.all(container.getAnimations().map((animation) => animation.finished));
+    });
+    const geometry = await page.evaluate((currentView) => {
+      const box = (selector) => {
+        const element = document.querySelector(selector);
+        if (!element) return null;
+        const rect = element.getBoundingClientRect();
+        return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right, width: rect.width, height: rect.height };
+      };
+      const overlaps = (a, b) => Boolean(a && b && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5);
+      const narrative = box(currentView === 'neighbourhood' ? '.neighbourhood-copy' : `.${currentView}-copy`);
+      const method = box('.neighbourhood-copy .gaia-method');
+      const time = box('.gaia-time');
+      const disclosure = box('.expedition-disclosure');
+      const context = box('.scene-context');
+      const credit = box('.earth-credit');
+      const home = box('.home-marker');
+      const storyControls = box('.story-controls');
+      return {
+        narrative,
+        method,
+        time,
+        disclosure,
+        context,
+        credit,
+        home,
+        storyControls,
+        controls: [...document.querySelectorAll('.story-controls button')].map((element) => {
+          const rect = element.getBoundingClientRect();
+          return { label: element.getAttribute('aria-label') ?? element.textContent, top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right, width: rect.width, height: rect.height };
+        }),
+        earthCreditOverlap: overlaps(narrative, credit),
+        methodContextOverlap: overlaps(method, context),
+        methodDisclosureOverlap: overlaps(method, disclosure),
+        lookbackHomeOverlap: overlaps(narrative, home),
+        lookbackDisclosureOverlap: overlaps(narrative, disclosure),
+        width: innerWidth,
+      };
+    }, view);
+    const targets = geometry.controls.length === (step === 1 ? 5 : 6) && geometry.controls.every((control) => control.width >= 44 && control.height >= 44 && control.left >= 0 && control.right <= geometry.width);
+    let composition;
+    if (mobile && view === 'earth') composition = geometry.narrative.bottom <= geometry.credit.top + 1;
+    else if (mobile && view === 'neighbourhood') composition = geometry.narrative.bottom <= geometry.time.top + 1 && geometry.method.bottom <= geometry.time.top + 1 && geometry.time.bottom <= geometry.disclosure.top + 1;
+    else if (mobile && view === 'lookback') composition = geometry.narrative.bottom <= geometry.home.top + 1 && geometry.home.bottom <= geometry.storyControls.top + 1 && geometry.storyControls.bottom <= geometry.disclosure.top + 1;
+    else if (view === 'earth') composition = !geometry.earthCreditOverlap;
+    else if (view === 'neighbourhood') composition = !geometry.methodContextOverlap && !geometry.methodDisclosureOverlap;
+    else composition = !geometry.lookbackHomeOverlap && !geometry.lookbackDisclosureOverlap;
+    check(`${label}: Looking Back ${view} keeps 44px controls clear of scientific instruments`, targets && composition, geometry);
+  };
+
+  const trappistE = archiveRows.find((row) => row.pl_name === 'TRAPPIST-1 e');
+  if (!trappistE || trappistE.ra === null || trappistE.dec === null || trappistE.sy_dist === null) throw new Error('Looking Back requires complete preserved TRAPPIST-1 e archive geometry.');
+  const trappistRa = trappistE.ra * Math.PI / 180;
+  const trappistDec = trappistE.dec * Math.PI / 180;
+  const expectedLookbackCamera = [Math.cos(trappistDec) * Math.cos(trappistRa) * 42, Math.sin(trappistDec) * 42, Math.cos(trappistDec) * Math.sin(trappistRa) * 42];
+
+  await wait('atlas');
+  await activate(page.getByRole('button', { name: 'Follow a curated journey' }));
+  await page.getByRole('dialog').waitFor();
+  const storyStart = page.getByRole('button', { name: 'Begin the three-moment return' });
+  await storyStart.scrollIntoViewIfNeeded();
+  check(`${label}: five authored stories join—not replace—the three catalogue journeys`, await page.locator('.authored-story').count() === 5 && await page.locator('.authored-story[data-story="looking-back"]').isVisible() && await page.locator('.journey-list article').count() === 3 && await page.locator('.journey-list article').first().locator('.journey-stops button').count() === 7);
+  const fallbackNoticeSuppressed = !staticMode || await page.locator('.fallback-notice').count() === 0;
+  await capture('journeys');
+  await activate(storyStart);
+  await wait('earth');
+  await rememberCanvas();
+  check(`${label}: Looking Back opens at the exact Earth moment on the persistent scene`, new URL(page.url()).search === '?story=looking-back&storyStep=1' && await page.locator('.app').getAttribute('data-story') === 'looking-back' && await page.locator('.story-moment-nav button').count() === 3 && await page.locator('.earth-copy > p').textContent().then((text) => text?.includes('not a live cloud view')) && await sameScene());
+  if (staticMode) check(`${label}: Stories suppresses the fallback notice over its title and closing restores the rendering status`, fallbackNoticeSuppressed && await page.locator('.fallback-notice').isVisible());
+  await noOverflow(page, `${label} Looking Back Earth`);
+  await geometryCheck('earth', 1);
+  await capture('earth');
+
+  await activate(page.getByRole('button', { name: 'Look back from Barnard’s Star' }));
+  await wait('neighbourhood');
+  let gaiaState = await neighbourhood();
+  check(`${label}: moment two derives the Barnard observer and exact opposite-vector home`, new URL(page.url()).search === '?view=neighbourhood&story=looking-back&storyStep=2&gaiaObserver=barnard' && gaiaState.sources === 383 && gaiaState.nasa === 0 && gaiaState.observer === 'barnard' && !gaiaState.frame && matchesHome(gaiaState, 0) && await sameScene() && await page.locator('.neighbourhood-copy > p').textContent().then((text) => text?.includes('exact negative observer vector') && text?.includes('not an observed sky')));
+  await activate(page.getByRole('button', { name: 'Next 1,000 years' }));
+  await page.waitForFunction(() => new URL(location.href).searchParams.get('gaiaTime') === '1000' && document.querySelector('.app')?.dataset.storyStep === '2');
+  await activate(page.getByRole('button', { name: 'Show the Galactic frame guides' }));
+  await page.waitForFunction(() => new URL(location.href).searchParams.get('galacticFrame') === '1');
+  await wait('neighbourhood');
+  gaiaState = await neighbourhood();
+  const barnardUrl = page.url();
+  check(`${label}: selected time and frame remain exact inside the canonical Barnard moment`, new URL(page.url()).search === '?view=neighbourhood&story=looking-back&storyStep=2&gaiaTime=1000&gaiaObserver=barnard&galacticFrame=1' && gaiaState.year === 1000 && gaiaState.sources === 383 && gaiaState.nasa === 0 && gaiaState.observer === 'barnard' && gaiaState.frame && matchesHome(gaiaState, 1000) && await sameScene());
+  await noOverflow(page, `${label} Looking Back Barnard`);
+  await geometryCheck('neighbourhood', 2);
+  if (staticMode) check(`${label}: equivalent SVG reconstruction retains the derived home vector and all 383 visible sources`, await page.locator('.static-neighbourhood svg').isVisible() && matchesHome(gaiaState, 1000) && gaiaState.sources === 383 && await sameScene());
+  await capture('barnard');
+
+  await activate(page.getByRole('button', { name: 'Previous moment' }));
+  await wait('earth');
+  check(`${label}: Previous restores Earth without replacing the persistent scene`, new URL(page.url()).search === '?story=looking-back&storyStep=1' && await sameScene());
+  await activate(page.getByRole('button', { name: 'Moment 2: From Barnard’s Star' }));
+  await wait('neighbourhood');
+  gaiaState = await neighbourhood();
+  check(`${label}: direct moment navigation restores the exact Barnard time, frame, and geometry`, page.url() === barnardUrl && gaiaState.frame && matchesHome(gaiaState, 1000) && await sameScene());
+
+  await activate(page.getByRole('button', { name: 'Look back from TRAPPIST-1' }));
+  await wait('lookback');
+  const lookbackCamera = staticMode ? null : await page.evaluate(() => ({ ...window.__OTHER_WORLDS__?.camera }));
+  const cameraMatches = staticMode || ['x', 'y', 'z'].every((key, index) => Math.abs(lookbackCamera[key] - expectedLookbackCamera[index]) < 0.000002);
+  check(`${label}: final moment exactly reverses preserved TRAPPIST-1 e archive geometry`, new URL(page.url()).search === '?planet=TRAPPIST-1+e&view=lookback&story=looking-back&storyStep=3' && cameraMatches && await page.locator('.home-marker').isVisible() && await page.locator('.lookback-copy > p').textContent().then((text) => text?.includes('Earth remains unresolved') && text?.includes('not an observed sky') && text?.includes(`Published Earth–system distance: ${trappistE.sy_dist.toFixed(2)} pc`)) && await sameScene(), { expectedLookbackCamera, lookbackCamera, sourceDistancePc: trappistE.sy_dist });
+  if (staticMode) check(`${label}: static look-back names the same archive distance and unresolved Earth`, await page.locator('.static-home-sun').getAttribute('aria-label').then((text) => text?.includes(`TRAPPIST-1 towards the Sun and unresolved Earth, ${trappistE.sy_dist.toFixed(2)} parsecs`)) && await sameScene());
+  if (label.includes('reduced-motion')) check(`${label}: Looking Back has explicit moments without animation or timed playback`, await page.locator('.story-controls').evaluate((element) => getComputedStyle(element).animationName === 'none') && await page.locator('.journey-wipe').evaluate((element) => getComputedStyle(element).display === 'none') && await page.getByRole('button', { name: /Play/ }).count() === 0);
+  await noOverflow(page, `${label} Looking Back look-back`);
+  await geometryCheck('lookback', 3);
+  await capture('lookback');
+
+  await activate(page.getByRole('button', { name: 'Previous moment' }));
+  await wait('neighbourhood');
+  check(`${label}: Previous from look-back restores the selected Barnard moment`, page.url() === barnardUrl && matchesHome(await neighbourhood(), 1000));
+  await activate(page.getByRole('button', { name: 'Moment 3: From TRAPPIST-1' }));
+  await wait('lookback');
+
+  const shareTrigger = page.getByRole('button', { name: 'Share this moment' });
+  await activate(shareTrigger);
+  await page.getByRole('dialog', { name: 'Share this perspective.' }).waitFor();
+  await page.locator('.story-share-dialog').evaluate(async (dialog) => { await Promise.all(dialog.getAnimations().map((animation) => animation.finished)); });
+  const shareInput = page.locator('#story-exact-link');
+  const sharedUrl = await shareInput.inputValue();
+  check(`${label}: Looking Back Share preserves the exact canonical world and continuous scene`, sharedUrl === page.url() && sharedUrl.includes('planet=TRAPPIST-1+e') && sharedUrl.includes('story=looking-back') && sharedUrl.includes('storyStep=3') && !sharedUrl.includes('share=') && await sameScene() && await page.locator('.story-share-preview').textContent().then((text) => text?.includes('not an observed sky')));
+  await page.keyboard.press('Shift+Tab');
+  check(`${label}: Looking Back Share contains reverse keyboard focus`, await page.evaluate(() => document.querySelector('.story-share-dialog')?.contains(document.activeElement) && document.activeElement?.textContent?.includes('Copy exact story link')));
+  await page.keyboard.press('Tab');
+  check(`${label}: Looking Back Share wraps forward focus to close`, await page.locator('.story-share-dialog').getByRole('button', { name: 'Close story sharing' }).evaluate((element) => document.activeElement === element));
+  if (mobile) {
+    check(`${label}: mobile Looking Back Share keeps link and copy action tappable`, await shareInput.evaluate((element) => element.getBoundingClientRect().height >= 44) && await page.getByRole('button', { name: 'Copy exact story link' }).evaluate((element) => element.getBoundingClientRect().height >= 44));
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => Promise.reject(new Error('Clipboard blocked for Looking Back validation')) } }));
+    await activate(page.getByRole('button', { name: 'Copy exact story link' }));
+    check(`${label}: blocked clipboard selects the exact Looking Back link for manual recovery`, await shareInput.evaluate((element) => document.activeElement === element && element.selectionStart === 0 && element.selectionEnd === element.value.length));
+  } else if (label === 'desktop') {
+    await page.getByRole('button', { name: 'Copy exact story link' }).click();
+    check(`${label}: copied Looking Back link is the exact reopen URL`, await page.evaluate(() => navigator.clipboard.readText()) === sharedUrl);
+  }
+  await noOverflow(page, `${label} Looking Back Share`);
+  await capture('share');
+  await page.keyboard.press('Escape');
+  check(`${label}: Escape closes Looking Back Share and restores its trigger`, await page.getByRole('dialog').count() === 0 && await shareTrigger.evaluate((element) => document.activeElement === element));
+
+  await page.goto(sharedUrl, { waitUntil: 'networkidle' });
+  await wait('lookback');
+  await rememberCanvas();
+  check(`${label}: exact reopen restores the canonical TRAPPIST-1 look-back`, page.url() === sharedUrl && await page.locator('.app').getAttribute('data-story') === 'looking-back' && await page.locator('.app').getAttribute('data-story-step') === '3' && await page.locator('.home-marker').isVisible() && await sameScene());
+  await activate(page.getByRole('button', { name: 'Leave the story' }));
+  check(`${label}: Leave story retains ordinary look-back and its route to the portrait`, !page.url().includes('story=') && page.url().includes('planet=TRAPPIST-1+e') && page.url().includes('view=lookback') && await page.getByRole('button', { name: 'Resume TRAPPIST-1 e' }).isVisible());
+
+  await page.goto(sharedUrl, { waitUntil: 'networkidle' });
+  await wait('lookback');
+  await activate(page.getByRole('button', { name: 'Return to Earth', exact: true }));
+  await wait('earth');
+  check(`${label}: final Looking Back action returns home and clears story and remote destination`, !page.url().includes('story=') && !page.url().includes('planet=') && await page.locator('.app').getAttribute('data-story') === null && await page.getByRole('button', { name: 'Leave Earth' }).isVisible());
+
+  await page.goto(barnardUrl, { waitUntil: 'networkidle' });
+  await wait('neighbourhood');
+  await activate(page.getByRole('button', { name: 'Return to the Sun observer' }));
+  await page.waitForFunction(() => !document.querySelector('.app')?.dataset.story && document.querySelector('.app')?.dataset.view === 'neighbourhood');
+  check(`${label}: ordinary observer navigation exits Looking Back without losing selected context`, !page.url().includes('story=') && !page.url().includes('gaiaObserver=') && page.url().includes('gaiaTime=1000') && page.url().includes('galacticFrame=1') && (await neighbourhood()).observer === 'sun' && (await neighbourhood()).sources === 384 && (await neighbourhood()).nasa === 96);
+  await page.goBack({ waitUntil: 'networkidle' });
+  await wait('neighbourhood');
+  check(`${label}: browser Back restores the authored Barnard moment after observer exit`, page.url() === barnardUrl && await page.locator('.app').getAttribute('data-story') === 'looking-back' && matchesHome(await neighbourhood(), 1000));
+  await page.goForward({ waitUntil: 'networkidle' });
+  await page.waitForFunction(() => !document.querySelector('.app')?.dataset.story && new URL(location.href).searchParams.get('gaiaTime') === '1000');
+  check(`${label}: browser Forward restores ordinary Sun-observer exploration`, !page.url().includes('story=') && !page.url().includes('gaiaObserver=') && (await neighbourhood()).observer === 'sun');
+
+  await page.goto(`${base}/?view=neighbourhood&story=looking-back&storyStep=2&gaiaTime=1000&gaiaObserver=sun&galacticFrame=1`, { waitUntil: 'networkidle' });
+  await wait('neighbourhood');
+  check(`${label}: contradictory observer input is replaced by the canonical initial URL and geometry`, new URL(page.url()).search === '?view=neighbourhood&story=looking-back&storyStep=2&gaiaTime=1000&gaiaObserver=barnard&galacticFrame=1' && matchesHome(await neighbourhood(), 1000));
+  await page.goto(`${base}/?planet=K2-18+b&view=lookback&story=looking-back&storyStep=3&from=atlas`, { waitUntil: 'networkidle' });
+  await wait('lookback');
+  check(`${label}: contradictory world input is replaced by the canonical TRAPPIST-1 initial URL`, page.url() === sharedUrl && await page.locator('.app').getAttribute('data-story') === 'looking-back' && await page.locator('.lookback-copy > p').textContent().then((text) => text?.includes(`Published Earth–system distance: ${trappistE.sy_dist.toFixed(2)} pc`)));
+  await page.goto(`${base}/?view=earth&story=looking-back&storyStep=2`, { waitUntil: 'networkidle' });
+  await wait('earth');
+  check(`${label}: misplaced Looking Back state fails closed to ordinary Earth`, await page.locator('.app').getAttribute('data-story') === null && await page.getByRole('button', { name: 'Begin You Are Here' }).isVisible());
   await page.goto(`${base}/?view=atlas`, { waitUntil: 'networkidle' });
   await wait('atlas');
 }
@@ -718,7 +946,7 @@ async function exerciseWorldStory(page, label, { staticMode = false, mobile = fa
   await wait('atlas');
   await activate(page.getByRole('button', { name: 'Follow a curated journey' }));
   await page.getByRole('dialog').waitFor();
-  check(`${label}: four authored stories join—not replace—the three catalogue journeys`, await page.locator('.authored-story').count() === 4 && await page.locator('.journey-list article').count() === 3 && await page.locator('.journey-list article').first().locator('.journey-stops button').count() === 7);
+  check(`${label}: five authored stories join—not replace—the three catalogue journeys`, await page.locator('.authored-story').count() === 5 && await page.locator('.journey-list article').count() === 3 && await page.locator('.journey-list article').first().locator('.journey-stops button').count() === 7);
   await activate(page.getByRole('button', { name: 'Begin the three-moment encounter' }));
   await wait('system');
   await rememberScene();
@@ -2039,6 +2267,7 @@ try {
   await exerciseDiscoveryMap(page, 'desktop Atlas', { thorough: true, capturePrefix: 'desktop-discovery' });
   await exerciseConstellationsStory(page, 'desktop', { capturePrefix: 'desktop-story' });
   await exerciseMovingSkyStory(page, 'desktop', { capturePrefix: 'desktop-moving-sky' });
+  await exerciseLookingBackStory(page, 'desktop', { capturePrefix: 'desktop-looking-back' });
   await exerciseYouAreHereStory(page, 'desktop', { capturePrefix: 'desktop-you-are-here' });
   await exerciseWorldStory(page, 'desktop', { capturePrefix: 'desktop-world-story' });
 
@@ -2676,6 +2905,7 @@ try {
   await exerciseDiscoveryMap(phone, 'mobile Atlas', { capturePrefix: 'mobile-discovery' });
   await exerciseConstellationsStory(phone, 'mobile', { mobile: true, capturePrefix: 'mobile-story' });
   await exerciseMovingSkyStory(phone, 'mobile', { mobile: true, capturePrefix: 'mobile-moving-sky' });
+  await exerciseLookingBackStory(phone, 'mobile', { mobile: true, capturePrefix: 'mobile-looking-back' });
   await exerciseYouAreHereStory(phone, 'mobile', { mobile: true, capturePrefix: 'mobile-you-are-here' });
   await exerciseWorldStory(phone, 'mobile', { mobile: true, capturePrefix: 'mobile-world-story' });
   await phone.getByLabel('Search planets or host stars').fill('K2-18 b');
@@ -2904,6 +3134,7 @@ try {
   await exerciseDiscoveryMap(quiet, 'reduced-motion Atlas', { capturePrefix: 'desktop-discovery-reduced-motion' });
   await exerciseConstellationsStory(quiet, 'reduced-motion', { capturePrefix: 'desktop-story-reduced-motion' });
   await exerciseMovingSkyStory(quiet, 'reduced-motion', { capturePrefix: 'desktop-moving-sky-reduced-motion' });
+  await exerciseLookingBackStory(quiet, 'reduced-motion', { capturePrefix: 'desktop-looking-back-reduced-motion' });
   await exerciseYouAreHereStory(quiet, 'reduced-motion', { capturePrefix: 'desktop-you-are-here-reduced-motion' });
   await exerciseWorldStory(quiet, 'reduced-motion', { capturePrefix: 'desktop-world-story-reduced-motion' });
   await quiet.goto(`${base}/?planet=Kepler-16+b&view=system&from=atlas`, { waitUntil: 'networkidle' });
@@ -3120,6 +3351,7 @@ try {
   await exerciseDiscoveryMap(fallbackPage, 'no-WebGL Atlas', { capturePrefix: 'desktop-static-discovery' });
   await exerciseConstellationsStory(fallbackPage, 'no-WebGL', { staticMode: true, capturePrefix: 'desktop-static-story' });
   await exerciseMovingSkyStory(fallbackPage, 'no-WebGL', { staticMode: true, capturePrefix: 'desktop-static-moving-sky' });
+  await exerciseLookingBackStory(fallbackPage, 'no-WebGL', { staticMode: true, capturePrefix: 'desktop-static-looking-back' });
   await exerciseYouAreHereStory(fallbackPage, 'no-WebGL', { staticMode: true, capturePrefix: 'desktop-static-you-are-here' });
   await exerciseWorldStory(fallbackPage, 'no-WebGL', { staticMode: true, capturePrefix: 'desktop-static-world-story' });
   await fallbackContext.close();
