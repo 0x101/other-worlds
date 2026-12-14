@@ -491,7 +491,7 @@ export default function App() {
       {catalogue && journey.view === 'atlas' && discoveryOpen && <DiscoveryFootprints catalogue={catalogue} onClose={() => setDiscoveryOpen(false)} />}
       {catalogue && journey.story && journey.storyStep && storyShareOpen && <StoryShareDialog journey={journey} onClose={() => setStoryShareOpen(false)} />}
 
-      {sceneFailed && !journey.shareTemplate && !storyShareOpen && !discoveryOpen && !journeysOpen && <div className="fallback-notice" role="status">3D is unavailable. Still reconstructions are active; the full journey remains accessible.</div>}
+      {sceneFailed && !journey.shareTemplate && !journey.evidenceOpen && !storyShareOpen && !discoveryOpen && !journeysOpen && <div className="fallback-notice" role="status">3D is unavailable. Still reconstructions are active; the full journey remains accessible.</div>}
       {toast && <div className="toast" role="status">{toast}</div>}
       <div key={`${journey.view}-${selected?.pl_name ?? 'home'}`} className="journey-wipe" aria-hidden="true" />
     </main>

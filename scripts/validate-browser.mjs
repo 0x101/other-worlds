@@ -994,6 +994,88 @@ async function exerciseEarthComparison(page, label, { staticMode = false, mobile
   check(`${label}: closing restores the ordinary facts, trigger focus, scroll origin, and unchanged journey`, await trigger.textContent() === 'Compare with Earth' && await trigger.getAttribute('aria-expanded') === 'false' && await page.locator('.wonder-facts').isVisible() && (mobile || await trigger.evaluate((element) => document.activeElement === element)) && page.url() === beforeUrl && await sameScene());
 }
 
+async function exerciseHowDoWeKnow(page, label, { staticMode = false, mobile = false, capturePrefix = null } = {}) {
+  const planetName = (await page.locator('.world-intro h1').textContent())?.trim();
+  const source = archiveRows.find((row) => row.pl_name === planetName);
+  if (!source) throw new Error(`${label}: no independent archive row for ${planetName}`);
+  const detectionFields = [
+    ['tran_flag', 'Transit'], ['rv_flag', 'Radial velocity'], ['ttv_flag', 'Transit timing'],
+    ['pul_flag', 'Pulsar timing'], ['ptv_flag', 'Pulsation timing'], ['ast_flag', 'Astrometry'],
+    ['obm_flag', 'Orbital brightness'], ['micro_flag', 'Microlensing'], ['etv_flag', 'Eclipse timing'],
+    ['ima_flag', 'Direct imaging'], ['dkin_flag', 'Disk kinematics'],
+  ];
+  const expectedDetections = detectionFields.filter(([field]) => source[field] === 1).map(([, detection]) => detection);
+  const beforeUrl = page.url();
+  const beforeHistory = await page.evaluate(() => history.length);
+  await page.evaluate((isStatic) => {
+    window.__howDoWeKnowScene = isStatic ? document.querySelector('[data-testid="static-scene"]') : document.querySelector('.scene-canvas canvas');
+    window.__howDoWeKnowCamera = window.__OTHER_WORLDS__?.camera ? { ...window.__OTHER_WORLDS__.camera } : null;
+  }, staticMode);
+  const sameScene = () => page.evaluate((isStatic) => {
+    const sameSurface = isStatic
+      ? Boolean(window.__howDoWeKnowScene && window.__howDoWeKnowScene === document.querySelector('[data-testid="static-scene"]') && !document.querySelector('.scene-canvas canvas'))
+      : Boolean(window.__howDoWeKnowScene && window.__howDoWeKnowScene === document.querySelector('.scene-canvas canvas'));
+    const before = window.__howDoWeKnowCamera;
+    const current = window.__OTHER_WORLDS__?.camera;
+    return sameSurface && (!before || Object.keys(before).every((key) => Math.abs(current[key] - before[key]) < 0.000001));
+  }, staticMode);
+  const capture = async (name) => { if (capturePrefix) await shot(page, `${capturePrefix}-${name}`); };
+  const details = page.locator('.evidence-how');
+  const summary = details.locator('summary');
+  await page.locator('.evidence-panel').evaluate(async (panel) => { await Promise.all(panel.getAnimations().map((animation) => animation.finished)); });
+  check(`${label}: How Do We Know is collapsed without hiding the expert evidence path`, await details.evaluate((element) => !element.open) && !await details.locator('.evidence-how-body').isVisible() && await page.getByRole('button', { name: /^MEASURED/ }).getAttribute('aria-pressed') === 'true' && await page.getByRole('button', { name: 'Raw JSON' }).isVisible());
+  if (staticMode) check(`${label}: Observatory suppresses the fallback notice over its content`, await page.locator('.fallback-notice').count() === 0);
+  await capture('how-do-we-know-collapsed');
+  if (mobile) await summary.tap();
+  else {
+    await summary.focus();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Shift+Tab');
+    check(`${label}: explanation summary has visible keyboard focus`, await summary.evaluate((element) => element.matches(':focus-visible') && getComputedStyle(element).outlineStyle !== 'none' && Number.parseFloat(getComputedStyle(element).outlineWidth) >= 2));
+    await page.keyboard.press('Enter');
+  }
+  await page.waitForFunction(() => document.querySelector('.evidence-how')?.open);
+  const explanation = await details.textContent();
+  const detectionCopy = expectedDetections.length
+    ? explanation.includes(`Positive detection flags: ${expectedDetections.join(' · ')}.`)
+    : explanation.includes('No positive detection flags are present in this snapshot.');
+  check(`${label}: novice explanation matches the independent discovery and detection fields`, explanation.includes(`For ${source.pl_name}, the archive lists ${source.discoverymethod ?? 'Unknown'} as the discovery method.`) && detectionCopy && explanation.includes('not mean every parameter came from the same observation or publication'), { expectedDetections, discoverymethod: source.discoverymethod, explanation });
+  check(`${label}: explanation distinguishes archive-reported, modeled, derived, imagined, and unknown evidence`, explanation.includes('MEASURED means archive-reported here, not necessarily a direct instrument reading.') && explanation.includes('equilibrium temperature, for example, is a modeled source value') && explanation.includes('different references and need not be self-consistent') && explanation.includes('DERIVED marks calculations by Other Worlds') && explanation.includes('surface gravity combines archive mass and radius') && explanation.includes('IMAGINED marks artistic surfaces, palettes, and scene choices, never an observed surface.') && explanation.includes('Missing inputs remain Unknown.'));
+  check(`${label}: opening the explanation preserves exact URL, history, scene, and camera`, page.url() === beforeUrl && await page.evaluate(() => history.length) === beforeHistory && await sameScene());
+  await noOverflow(page, `${label} How Do We Know`);
+  const layout = await page.evaluate(() => {
+    const box = (selector) => {
+      const rect = document.querySelector(selector).getBoundingClientRect();
+      return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right, width: rect.width, height: rect.height };
+    };
+    const panel = document.querySelector('.evidence-panel');
+    return { panel: box('.evidence-panel'), summary: box('.evidence-how > summary'), body: box('.evidence-how-body'), clientWidth: panel.clientWidth, scrollWidth: panel.scrollWidth, viewportWidth: innerWidth, viewportHeight: innerHeight };
+  });
+  check(`${label}: explanation has a 44px summary and bounded horizontal composition`, layout.summary.width >= 44 && layout.summary.height >= 44 && layout.panel.left >= 0 && layout.panel.right <= layout.viewportWidth && layout.panel.top >= 0 && layout.panel.bottom <= layout.viewportHeight && layout.body.left >= layout.panel.left && layout.body.right <= layout.panel.right && layout.scrollWidth <= layout.clientWidth + 1, layout);
+  await capture('how-do-we-know');
+  const finalSection = details.locator('section').last();
+  await finalSection.scrollIntoViewIfNeeded();
+  check(`${label}: overflow scrolling reaches derived, imagined, and unknown guidance`, await finalSection.evaluate((element) => {
+    const section = element.getBoundingClientRect();
+    const panel = document.querySelector('.evidence-panel').getBoundingClientRect();
+    return section.top >= panel.top - 1 && section.bottom <= panel.bottom + 1 && element.textContent.includes('Missing inputs remain Unknown.');
+  }));
+  await capture('how-do-we-know-limits');
+  await page.getByRole('button', { name: /^DERIVED/ }).click();
+  check(`${label}: expert calculation remains available while the explanation is open`, await details.evaluate((element) => element.open) && await page.getByText('g = 9.80665 × pl_bmasse / pl_rade²', { exact: true }).isVisible());
+  if (label.includes('reduced-motion')) check(`${label}: disclosure and icon retain reduced-motion behavior`, await details.locator('summary svg').evaluate((element) => getComputedStyle(element).transitionDuration === '0s') && await page.locator('.evidence-panel').evaluate((element) => getComputedStyle(element).animationName === 'none'));
+  await page.getByRole('button', { name: /^MEASURED/ }).click();
+  await summary.scrollIntoViewIfNeeded();
+  if (mobile) await summary.tap();
+  else {
+    await summary.focus();
+    await page.keyboard.press('Space');
+  }
+  await page.waitForFunction(() => !document.querySelector('.evidence-how')?.open);
+  check(`${label}: closing restores the collapsed explanation, measured audit, focus, and unchanged journey`, !await details.locator('.evidence-how-body').isVisible() && await page.getByRole('button', { name: /^MEASURED/ }).getAttribute('aria-pressed') === 'true' && (mobile || await summary.evaluate((element) => document.activeElement === element)) && page.url() === beforeUrl && await page.evaluate(() => history.length) === beforeHistory && await sameScene());
+  await page.locator('.evidence-panel').evaluate((panel) => { panel.scrollTop = 0; });
+}
+
 async function exerciseWorldStory(page, label, { staticMode = false, mobile = false, capturePrefix = null } = {}) {
   const activate = (locator) => mobile ? locator.tap() : locator.click();
   const wait = async (view) => {
@@ -1120,8 +1202,9 @@ async function exerciseWorldStory(page, label, { staticMode = false, mobile = fa
   await activate(page.getByRole('button', { name: 'Evidence', exact: true }));
   await page.getByRole('dialog').waitFor();
   check(`${label}: entering Observatory exits the story and preserves the selected world’s evidence`, !page.url().includes('story=') && page.url().includes('mode=observatory') && await page.getByRole('dialog').isVisible());
+  await exerciseHowDoWeKnow(page, label, { staticMode, mobile, capturePrefix });
   await page.keyboard.press('Escape');
-  check(`${label}: closing Observatory retains the ordinary portrait`, await page.getByRole('dialog').count() === 0 && await page.locator('.app').getAttribute('data-story') === null && await page.getByRole('button', { name: 'Inspect the evidence' }).isVisible());
+  check(`${label}: closing Observatory retains the ordinary portrait`, await page.getByRole('dialog').count() === 0 && await page.locator('.app').getAttribute('data-story') === null && await page.getByRole('button', { name: 'Inspect the evidence' }).isVisible() && (!staticMode || await page.locator('.fallback-notice').isVisible()));
 
   await page.goto(finalUrl, { waitUntil: 'networkidle' });
   await wait('lookback');

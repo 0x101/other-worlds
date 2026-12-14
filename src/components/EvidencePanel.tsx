@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowUpRight, Download, X } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, Download, X } from 'lucide-react';
 import type { Catalogue, EvidenceStatus, PlanetRow, Provenance, TraceabilityRow } from '../types';
 import { detectionLabels, evidenceFor } from '../lib/evidence';
 import { downloadText, rawExportDocument, rawPlanetRecord, recordsToCsv, safeFilename } from '../lib/exports';
@@ -41,6 +41,24 @@ export default function EvidencePanel({ planet, catalogue, provenance, traceProv
           <button className="icon-button" onClick={onClose} aria-label="Close evidence"><X size={20} /></button>
         </header>
         <p className="evidence-intro">The portrait is a reconstruction. The evidence is not. Every available uncertainty, limit, and publication stays attached to its own parameter.</p>
+        <details key={planet.pl_name} className="evidence-how">
+          <summary>How do we know?<ChevronDown size={16} aria-hidden="true" /></summary>
+          <div className="evidence-how-body">
+            <section>
+              <h3>Begin with a detection</h3>
+              <p>Telescopes record light, motion, images, or timing signals. For {planet.pl_name}, the archive lists <strong>{planet.discoverymethod ?? 'Unknown'}</strong> as the discovery method.</p>
+              <p>{detections.length ? <>Positive detection flags: <strong>{detections.join(' · ')}</strong>.</> : 'No positive detection flags are present in this snapshot.'} They do not mean every parameter came from the same observation or publication.</p>
+            </section>
+            <section>
+              <h3>Keep each value’s context</h3>
+              <p><strong>MEASURED</strong> means archive-reported here, not necessarily a direct instrument reading. Researchers compare observations with physical models; equilibrium temperature, for example, is a modeled source value. Available uncertainties and publication links stay attached to each parameter. This composite row can combine different references and need not be self-consistent.</p>
+            </section>
+            <section>
+              <h3>Separate evidence from illustration</h3>
+              <p><strong>DERIVED</strong> marks calculations by Other Worlds—for example, surface gravity combines archive mass and radius. <strong>IMAGINED</strong> marks artistic surfaces, palettes, and scene choices, never an observed surface. Missing inputs remain <strong>Unknown</strong>.</p>
+            </section>
+          </div>
+        </details>
         <div className="evidence-tabs" aria-label="Evidence categories">
           {(['MEASURED', 'DERIVED', 'IMAGINED'] as EvidenceStatus[]).map((name) => (
             <button key={name} className={status === name ? 'active' : ''} aria-pressed={status === name} onClick={() => setStatus(name)}>

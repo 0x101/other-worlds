@@ -141,6 +141,8 @@ Selected missing counts in this snapshot: radius 50; mass 31; density 146; orbit
 
 ## MEASURED / DERIVED / IMAGINED contract
 
+The Observatory’s collapsed-by-default **How do we know?** disclosure gives novices a source-bounded path through this contract. It reports the selected row’s `discoverymethod` (the method of first identification) and existing positive detection labels, without claiming that either supplies every parameter. It explicitly defines MEASURED as archive-reported rather than necessarily directly read by an instrument, identifies equilibrium temperature as a modeled source field, and retains the warning that PSCompPars can combine different references into a set that is not self-consistent. DERIVED describes application calculations such as mass-and-radius surface gravity; IMAGINED describes artistic surfaces, palettes, and scene choices. Missing context remains Unknown. The native disclosure is transient and preserves the expert tabs, source links, exports, exact requests, URL/history, and scene/camera state. Field semantics follow the [NASA Exoplanet Archive PS/PSCompPars column definitions](https://exoplanetarchive.ipac.caltech.edu/docs/API_PS_columns.html).
+
 ### MEASURED
 
 The label means **archive-reported source field**, not necessarily a direct instrument reading. Each item names its `pscomppars` column. Original sources may themselves model values, notably equilibrium temperature and composite mass. Other Worlds does not add uncertainty, provenance, or precision that is absent from the snapshot.

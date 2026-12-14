@@ -155,6 +155,17 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .evidence-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .evidence-header h2 { margin: 8px 0 0; font-family: var(--font-display); font-size: 43px; font-weight: 400; line-height: 1; }
 .evidence-intro { margin: 18px 0 24px; color: var(--text-muted); font-size: 13px; }
+.evidence-how { margin: -4px 0 20px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.evidence-how > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; list-style: none; }
+.evidence-how > summary::-webkit-details-marker { display: none; }
+.evidence-how > summary svg { flex: 0 0 auto; color: var(--accent); transition: transform 160ms ease-out; }
+.evidence-how[open] > summary svg { transform: rotate(180deg); }
+.evidence-how > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.evidence-how-body > section { padding: 12px 0; border-top: 1px solid var(--line); }
+.evidence-how-body h3 { margin: 0 0 5px; color: var(--text); font-size: 12px; font-weight: 600; }
+.evidence-how-body p { margin: 0; color: var(--text-muted); font-size: 13px; line-height: 1.7; }
+.evidence-how-body p + p { margin-top: 7px; }
+.evidence-how-body strong { color: var(--text); font-weight: 500; }
 .evidence-tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); }
 .evidence-tabs button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; border-bottom: 2px solid transparent; color: var(--text-muted); font-size: 9px; letter-spacing: .08em; }
 .evidence-tabs button span { color: var(--p-faint); font-size: 9px; }
@@ -253,6 +264,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .sibling-rail button { padding: 0 10px; }
   .evidence-panel { padding: calc(20px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom)); border-left: 0; }
   .evidence-header h2 { font-size: 38px; }
+  .evidence-how-body p { font-size: 14px; }
   .evidence-list > div { gap: 12px; }
   .static-globe { width: 74vmin; height: 74vmin; margin: 0 0 30vh; }
   .toast { bottom: calc(16px + env(safe-area-inset-bottom)); }
