@@ -281,7 +281,7 @@ class WorldEngine {
   private camera = new THREE.PerspectiveCamera(46, 1, 0.1, 500);
   private controls: OrbitControls;
   private content = new THREE.Group();
-  private departing: { group: THREE.Group; started: number }[] = [];
+  private departing: { group: THREE.Group; started: number; isolated: boolean }[] = [];
   private currentView: ViewName = 'earth';
   private currentPlanet: PlanetRow | null = null;
   private currentSolarEpoch = '';
@@ -1852,8 +1852,11 @@ class WorldEngine {
           material.depthWrite = false;
         });
       });
-      this.scene.add(previous);
-      this.departing.push({ group: previous, started: performance.now() });
+      // Local scale travel keeps the fade, but not a temporary mixture of Earth
+      // and Solar lights that would compile extra shader variants for both scenes.
+      const isolated = (previousView === 'earth' && view === 'solar') || (previousView === 'solar' && view === 'earth');
+      if (!isolated) this.scene.add(previous);
+      this.departing.push({ group: previous, started: performance.now(), isolated });
     }
     this.content = new THREE.Group();
     this.scene.add(this.content);
@@ -2284,7 +2287,20 @@ class WorldEngine {
       if (!this.cataloguePending) this.updateWayfinding();
       this.lastDiagnosticAt = now;
     }
+    const isolatedDepartures = this.departing.filter((departing) => departing.isolated);
+    if (isolatedDepartures.length) {
+      this.renderer.info.autoReset = false;
+      this.renderer.info.reset();
+    }
     this.renderer.render(this.scene, this.camera);
+    if (isolatedDepartures.length) {
+      // Render over the current frame with its original local lights, preserving
+      // the same depth buffer, fade, and aggregate draw diagnostics.
+      this.renderer.autoClear = false;
+      for (const departing of isolatedDepartures) this.renderer.render(departing.group, this.camera);
+      this.renderer.autoClear = true;
+      this.renderer.info.autoReset = true;
+    }
     this.frameCount += 1;
     if (now - this.frameWindowStart >= 2000) {
       const fps = Math.round(this.frameCount * 1000 / (now - this.frameWindowStart));

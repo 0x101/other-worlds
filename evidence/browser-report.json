@@ -1,12 +1,12 @@
 {
-  "validatedAt": "2026-12-22T08:51:47.913Z",
+  "validatedAt": "2026-12-22T20:24:59.019Z",
   "mode": "preview",
-  "baseUrl": "http://127.0.0.1:7101",
+  "baseUrl": "http://127.0.0.1:7100",
   "checks": [
     {
       "name": "local validation server starts on requested host and port",
       "pass": true,
-      "details": "http://127.0.0.1:7101"
+      "details": "http://127.0.0.1:7100"
     },
     {
       "name": "cold start opens Earth with a You Are Here frame",
@@ -118,7 +118,7 @@
       "pass": true,
       "details": {
         "sawGathering": true,
-        "peakScore": 0.775,
+        "peakScore": 0.869,
         "arrived": true,
         "collisions": [],
         "inside": true,
@@ -130,7 +130,7 @@
       "pass": true,
       "details": {
         "sawGathering": true,
-        "peakScore": 0.775,
+        "peakScore": 0.869,
         "arrived": true
       }
     },
@@ -346,8 +346,8 @@
           "fitDistance": 130.58643324428115,
           "position": [
             0,
-            9.965903355053051,
-            21.192087054313305
+            8.986789134445116,
+            19.84595809800286
           ],
           "target": [
             0,
@@ -371,8 +371,8 @@
           "fitDistance": 130.58643324428115,
           "position": [
             0,
-            39.62060974549309,
-            64.31107020300823
+            36.59657578150637,
+            59.825248879751165
           ],
           "target": [
             0,
@@ -486,7 +486,7 @@
           "homeCueTarget": "Earth",
           "raycastCount": "2",
           "hoverRaycastCount": "2",
-          "lastRaycastFrame": "501",
+          "lastRaycastFrame": "504",
           "hoverKey": "solar:Earth",
           "hoverKind": "solar",
           "hoverActionable": "true"
@@ -506,7 +506,7 @@
         "before": 2,
         "after": 3,
         "hoverAfter": 3,
-        "frame": 505
+        "frame": 508
       }
     },
     {
@@ -566,7 +566,7 @@
           "homeCueTarget": "Earth",
           "raycastCount": "4",
           "hoverRaycastCount": "4",
-          "lastRaycastFrame": "546",
+          "lastRaycastFrame": "550",
           "hoverKey": "solar:Earth",
           "hoverKind": "solar",
           "hoverActionable": "true"
@@ -902,11 +902,11 @@
       "pass": true,
       "details": {
         "rate": 0.25,
-        "elapsedSeconds": 1.2038999999761582,
-        "expectedDays": 0.30097499999403954,
-        "actualDays": 0.301225,
+        "elapsedSeconds": 1.2157999999523164,
+        "expectedDays": 0.3039499999880791,
+        "actualDays": 0.304,
         "toleranceDays": 0.08,
-        "readoutLagMs": 1594080,
+        "readoutLagMs": 1596240,
         "replacements": 0
       }
     },
@@ -915,11 +915,11 @@
       "pass": true,
       "details": {
         "rate": 1,
-        "elapsedSeconds": 1.219100000023842,
-        "expectedDays": 1.219100000023842,
-        "actualDays": 1.2209,
-        "toleranceDays": 0.30629200000286105,
-        "readoutLagMs": 3127680,
+        "elapsedSeconds": 1.2040999999046327,
+        "expectedDays": 1.2040999999046327,
+        "actualDays": 1.2022,
+        "toleranceDays": 0.3044919999885559,
+        "readoutLagMs": 1572480,
         "replacements": 0
       }
     },
@@ -928,11 +928,11 @@
       "pass": true,
       "details": {
         "rate": 7,
-        "elapsedSeconds": 1.203699999988079,
-        "expectedDays": 8.425899999916554,
-        "actualDays": 8.428,
-        "toleranceDays": 2.131107999989987,
-        "readoutLagMs": 57335040,
+        "elapsedSeconds": 1.2111999999284744,
+        "expectedDays": 8.47839999949932,
+        "actualDays": 8.4847,
+        "toleranceDays": 2.1374079999399185,
+        "readoutLagMs": 44331840,
         "replacements": 0
       }
     },
@@ -941,11 +941,11 @@
       "pass": true,
       "details": {
         "rate": 30,
-        "elapsedSeconds": 1.2191999999880792,
-        "expectedDays": 36.57599999964238,
-        "actualDays": 36.6,
-        "toleranceDays": 9.189119999957086,
-        "readoutLagMs": 140745600,
+        "elapsedSeconds": 1.218399999976158,
+        "expectedDays": 36.551999999284746,
+        "actualDays": 36.561,
+        "toleranceDays": 9.186239999914168,
+        "readoutLagMs": 196732800,
         "replacements": 0
       }
     },
@@ -954,11 +954,11 @@
       "pass": true,
       "details": {
         "rate": 365,
-        "elapsedSeconds": 1.2144000000357629,
-        "expectedDays": 443.25600001305344,
-        "actualDays": 443.14650001157406,
-        "toleranceDays": 111.59072000156641,
-        "readoutLagMs": 3115756800,
+        "elapsedSeconds": 1.2039000000953675,
+        "expectedDays": 439.42350003480914,
+        "actualDays": 439.4235,
+        "toleranceDays": 111.1308200041771,
+        "readoutLagMs": 1166832000,
         "replacements": 0
       }
     },
@@ -966,53 +966,53 @@
       "name": "pause commits exactly one stable precise epoch and matching exact link",
       "pass": true,
       "details": {
-        "pausedEpoch": "2029-04-13T00:28:39.360Z",
+        "pausedEpoch": "2029-03-29T14:27:20.879Z",
         "historyBeforePlayback": 4,
         "historyAfterPause": 5,
         "playbackMeasurements": [
           {
             "rate": 0.25,
-            "elapsedSeconds": 1.2038999999761582,
-            "expectedDays": 0.30097499999403954,
-            "actualDays": 0.301225,
+            "elapsedSeconds": 1.2157999999523164,
+            "expectedDays": 0.3039499999880791,
+            "actualDays": 0.304,
             "toleranceDays": 0.08,
-            "readoutLagMs": 1594080,
+            "readoutLagMs": 1596240,
             "replacements": 0
           },
           {
             "rate": 1,
-            "elapsedSeconds": 1.219100000023842,
-            "expectedDays": 1.219100000023842,
-            "actualDays": 1.2209,
-            "toleranceDays": 0.30629200000286105,
-            "readoutLagMs": 3127680,
+            "elapsedSeconds": 1.2040999999046327,
+            "expectedDays": 1.2040999999046327,
+            "actualDays": 1.2022,
+            "toleranceDays": 0.3044919999885559,
+            "readoutLagMs": 1572480,
             "replacements": 0
           },
           {
             "rate": 7,
-            "elapsedSeconds": 1.203699999988079,
-            "expectedDays": 8.425899999916554,
-            "actualDays": 8.428,
-            "toleranceDays": 2.131107999989987,
-            "readoutLagMs": 57335040,
+            "elapsedSeconds": 1.2111999999284744,
+            "expectedDays": 8.47839999949932,
+            "actualDays": 8.4847,
+            "toleranceDays": 2.1374079999399185,
+            "readoutLagMs": 44331840,
             "replacements": 0
           },
           {
             "rate": 30,
-            "elapsedSeconds": 1.2191999999880792,
-            "expectedDays": 36.57599999964238,
-            "actualDays": 36.6,
-            "toleranceDays": 9.189119999957086,
-            "readoutLagMs": 140745600,
+            "elapsedSeconds": 1.218399999976158,
+            "expectedDays": 36.551999999284746,
+            "actualDays": 36.561,
+            "toleranceDays": 9.186239999914168,
+            "readoutLagMs": 196732800,
             "replacements": 0
           },
           {
             "rate": 365,
-            "elapsedSeconds": 1.2144000000357629,
-            "expectedDays": 443.25600001305344,
-            "actualDays": 443.14650001157406,
-            "toleranceDays": 111.59072000156641,
-            "readoutLagMs": 3115756800,
+            "elapsedSeconds": 1.2039000000953675,
+            "expectedDays": 439.42350003480914,
+            "actualDays": 439.4235,
+            "toleranceDays": 111.1308200041771,
+            "readoutLagMs": 1166832000,
             "replacements": 0
           }
         ]
@@ -1048,17 +1048,17 @@
       "pass": true,
       "details": {
         "before": {
-          "x": -21.149608915310694,
-          "y": 79.86591505136327,
-          "z": 101.12724617922163,
+          "x": -21.14960891531077,
+          "y": 79.86591505136329,
+          "z": 101.1272461792216,
           "targetX": 0,
           "targetY": 0,
           "targetZ": 0
         },
         "after": {
-          "x": -21.149608915311365,
-          "y": 79.86591505136344,
-          "z": 101.12724617922136,
+          "x": -21.149608915311468,
+          "y": 79.86591505136339,
+          "z": 101.12724617922137,
           "targetX": 0,
           "targetY": 0,
           "targetZ": 0
@@ -1184,7 +1184,7 @@
         "nodes": 224,
         "leaves": 185,
         "visited": 224,
-        "updateMs": 0.30000001192092896,
+        "updateMs": 0.2999999523162842,
         "idCount": 373,
         "uniqueIds": 373,
         "camera": {
@@ -1247,7 +1247,7 @@
           "gaiaSpatialMaxDepth": "3",
           "gaiaSpatialVisitedNodes": "224",
           "gaiaSpatialCulledNodes": "10",
-          "gaiaSpatialUpdateMs": "0.30000001192092896",
+          "gaiaSpatialUpdateMs": "0.2999999523162842",
           "gaiaPatternSourceId": "114207651462714880",
           "gaiaPatternRaDeg": "41.068881780380366",
           "gaiaPatternDecDeg": "25.521751094351313",
@@ -1264,7 +1264,7 @@
           "cameraRestored": "false",
           "raycastCount": "1",
           "hoverRaycastCount": "1",
-          "lastRaycastFrame": "240",
+          "lastRaycastFrame": "242",
           "hoverKey": "gaia:1926461164913660160",
           "hoverKind": "gaia",
           "hoverActionable": "true",
@@ -1337,7 +1337,7 @@
           "gaiaSpatialMaxDepth": "3",
           "gaiaSpatialVisitedNodes": "224",
           "gaiaSpatialCulledNodes": "10",
-          "gaiaSpatialUpdateMs": "0.30000001192092896",
+          "gaiaSpatialUpdateMs": "0.2999999523162842",
           "gaiaPatternSourceId": "114207651462714880",
           "gaiaPatternRaDeg": "41.068881780380366",
           "gaiaPatternDecDeg": "25.521751094351313",
@@ -1354,7 +1354,7 @@
           "cameraRestored": "false",
           "raycastCount": "3",
           "hoverRaycastCount": "2",
-          "lastRaycastFrame": "301",
+          "lastRaycastFrame": "302",
           "hoverKey": "gaia:2395413147718069504",
           "hoverKind": "gaia",
           "hoverActionable": "true",
@@ -1418,7 +1418,7 @@
           "gaiaSpatialMaxDepth": "3",
           "gaiaSpatialVisitedNodes": "224",
           "gaiaSpatialCulledNodes": "10",
-          "gaiaSpatialUpdateMs": "0.30000001192092896",
+          "gaiaSpatialUpdateMs": "0.2999999523162842",
           "gaiaPatternSourceId": "114207651462714880",
           "gaiaPatternRaDeg": "41.068881780380366",
           "gaiaPatternDecDeg": "25.521751094351313",
@@ -1498,7 +1498,7 @@
         "nodes": 224,
         "leaves": 185,
         "visited": 224,
-        "updateMs": 0.8999999761581421,
+        "updateMs": 0.7000000476837158,
         "idCount": 373,
         "uniqueIds": 373,
         "camera": {
@@ -1677,7 +1677,7 @@
       "pass": true,
       "details": {
         "sawGathering": true,
-        "peakScore": 0.971,
+        "peakScore": 0.97,
         "arrived": true
       }
     },
@@ -1686,7 +1686,7 @@
       "pass": true,
       "details": {
         "sawGathering": true,
-        "peakScore": 0.775,
+        "peakScore": 0.887,
         "arrived": true
       }
     },
@@ -3647,7 +3647,7 @@
     {
       "name": "system URL is shareable",
       "pass": true,
-      "details": "http://127.0.0.1:7101/?planet=TRAPPIST-1+e&view=system&from=atlas&q=TRAPPIST-1+e"
+      "details": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=system&from=atlas&q=TRAPPIST-1+e"
     },
     {
       "name": "all seven TRAPPIST-1 worlds have DOM alternatives",
@@ -3840,7 +3840,7 @@
           "homeCueTarget": "Sun",
           "raycastCount": "1",
           "hoverRaycastCount": "1",
-          "lastRaycastFrame": "505",
+          "lastRaycastFrame": "482",
           "hoverKey": "planet:TRAPPIST-1 e",
           "hoverKind": "planet",
           "hoverActionable": "true"
@@ -3923,9 +3923,9 @@
           "fitRadius": 5.10025169650367,
           "fitDistance": 21.155975758253582,
           "position": [
-            -3.1169493375547677,
-            15.002729036862112,
-            17.454340185503447
+            -3.1169493524988066,
+            15.00272905133495,
+            17.45434017039468
           ],
           "target": [
             0,
@@ -3954,9 +3954,9 @@
           "fitRadius": 5.10025169650367,
           "fitDistance": 21.155975758253582,
           "position": [
-            -3.1169493375547677,
-            15.002729036862112,
-            17.454340185503447
+            -3.1169493524988066,
+            15.00272905133495,
+            17.45434017039468
           ],
           "target": [
             0,
@@ -3979,9 +3979,9 @@
           "fitRadius": 5.10025169650367,
           "fitDistance": 21.155975758253582,
           "position": [
-            -3.1169496142092528,
-            15.002729304792538,
-            17.45433990580191
+            -3.116949616764414,
+            15.002729307267186,
+            17.454339903218465
           ],
           "target": [
             0,
@@ -4196,7 +4196,7 @@
     {
       "name": "direct camera manipulation remains on the world canvas and updates URL state",
       "pass": true,
-      "details": "http://127.0.0.1:7101/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.164&el=0.145"
+      "details": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.168&el=0.147"
     },
     {
       "name": "deep link reopens the same world and camera",
@@ -4227,15 +4227,15 @@
       "name": "portrait: copy exact link preserves world, camera, and template",
       "pass": true,
       "details": {
-        "clipboard": "http://127.0.0.1:7101/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.164&el=0.145&share=portrait",
-        "current": "http://127.0.0.1:7101/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.164&el=0.145&share=portrait"
+        "clipboard": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.168&el=0.147&share=portrait",
+        "current": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.168&el=0.147&share=portrait"
       }
     },
     {
       "name": "portrait: actual high-resolution PNG download has correct dimensions and content",
       "pass": true,
       "details": {
-        "bytes": 2749211,
+        "bytes": 2748679,
         "filename": "trappist-1-e-portrait.png",
         "width": 1800,
         "height": 2250
@@ -4245,15 +4245,15 @@
       "name": "field-note: copy exact link preserves world, camera, and template",
       "pass": true,
       "details": {
-        "clipboard": "http://127.0.0.1:7101/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.164&el=0.145&share=field-note",
-        "current": "http://127.0.0.1:7101/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.164&el=0.145&share=field-note"
+        "clipboard": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.168&el=0.147&share=field-note",
+        "current": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.168&el=0.147&share=field-note"
       }
     },
     {
       "name": "field-note: actual high-resolution PNG download has correct dimensions and content",
       "pass": true,
       "details": {
-        "bytes": 1124312,
+        "bytes": 1124604,
         "filename": "trappist-1-e-field-note.png",
         "width": 2400,
         "height": 1800
@@ -4263,15 +4263,15 @@
       "name": "orbital-study: copy exact link preserves world, camera, and template",
       "pass": true,
       "details": {
-        "clipboard": "http://127.0.0.1:7101/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.164&el=0.145&share=orbital-study",
-        "current": "http://127.0.0.1:7101/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.164&el=0.145&share=orbital-study"
+        "clipboard": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.168&el=0.147&share=orbital-study",
+        "current": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.168&el=0.147&share=orbital-study"
       }
     },
     {
       "name": "orbital-study: actual high-resolution PNG download has correct dimensions and content",
       "pass": true,
       "details": {
-        "bytes": 545774,
+        "bytes": 545266,
         "filename": "trappist-1-e-orbital-study.png",
         "width": 2200,
         "height": 2200
@@ -4281,8 +4281,8 @@
       "name": "Share closes with Escape back to the same world and camera",
       "pass": true,
       "details": {
-        "before": "http://127.0.0.1:7101/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.164&el=0.145",
-        "after": "http://127.0.0.1:7101/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.164&el=0.145"
+        "before": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.168&el=0.147",
+        "after": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&from=atlas&q=TRAPPIST-1+e&az=-0.168&el=0.147"
       }
     },
     {
@@ -4303,7 +4303,7 @@
     {
       "name": "migrated exact link removes all legacy Studio parameters",
       "pass": true,
-      "details": "http://127.0.0.1:7101/?planet=TRAPPIST-1+e&view=planet&az=0.000&el=0.080&share=portrait"
+      "details": "http://127.0.0.1:7100/?planet=TRAPPIST-1+e&view=planet&az=0.000&el=0.080&share=portrait"
     },
     {
       "name": "system view contains a seven-world orbital fingerprint",
@@ -4497,9 +4497,9 @@
         "solarEpoch": "2026-11-26T00:00:00.000Z",
         "solarPlaybackRate": "1",
         "gaiaYearOffset": "0",
+        "cameraTransitioning": "false",
         "hoverSuppressed": "true",
         "ready": "true",
-        "cameraTransitioning": "false",
         "cameraPose": "0,15.977755262796656,25.770573004510723,0,0,0",
         "boundaryState": "idle",
         "systemHomeStatus": "ready",
@@ -9227,7 +9227,7 @@
           "homeCueTarget": "Earth",
           "raycastCount": "1",
           "hoverRaycastCount": "1",
-          "lastRaycastFrame": "570",
+          "lastRaycastFrame": "547",
           "hoverKey": "solar:Earth",
           "hoverKind": "solar",
           "hoverActionable": "true"
@@ -9300,12 +9300,12 @@
           "fitRadius": 26.26612725048145,
           "fitDistance": 179.94549306583892,
           "position": [
-            2.751391508641854,
+            2.7513915086418543,
             4.837054963249523,
             -0.8050009005402261
           ],
           "target": [
-            3.4850020814036853,
+            3.4850020814036857,
             -0.0009393414422643395,
             -7.2638624299998344
           ],
@@ -11279,7 +11279,7 @@
       "name": "reduced-motion exports a full-resolution Field Note PNG",
       "pass": true,
       "details": {
-        "bytes": 1176619
+        "bytes": 1176968
       }
     },
     {
@@ -11665,7 +11665,7 @@
       "name": "no-WebGL static renderer exports a high-resolution Orbital Study PNG",
       "pass": true,
       "details": {
-        "bytes": 542923
+        "bytes": 542832
       }
     },
     {
@@ -12611,8 +12611,8 @@
           },
           {
             "label": "Look back from TRAPPIST-1",
-            "top": 559.2166137695312,
-            "bottom": 605.2166137695312,
+            "top": 559.218505859375,
+            "bottom": 605.218505859375,
             "left": 40.953125,
             "right": 540.953125,
             "width": 500,
@@ -13607,7 +13607,7 @@
       "ready": true,
       "view": "earth",
       "planet": null,
-      "fps": 46,
+      "fps": 44,
       "drawCalls": 2,
       "triangles": 20896,
       "systems": 0,
@@ -13619,21 +13619,21 @@
       "gaiaObserver": "sun",
       "camera": {
         "x": 0,
-        "y": 0.7073109986095952,
-        "z": 11.028599449706146,
+        "y": 0.7087941991396118,
+        "z": 11.012126568454413,
         "targetX": 0,
         "targetY": 0,
         "targetZ": 0
       },
       "transitioning": true,
       "resources": 8,
-      "transferBytes": 986694
+      "transferBytes": 986821
     },
     "iss": {
       "ready": true,
       "view": "earth",
       "planet": null,
-      "fps": 40,
+      "fps": 42,
       "drawCalls": 5,
       "triangles": 22056,
       "systems": 0,
@@ -13657,7 +13657,7 @@
       "ready": true,
       "view": "earth",
       "planet": null,
-      "fps": 43,
+      "fps": 44,
       "drawCalls": 5,
       "triangles": 22728,
       "systems": 0,
@@ -13683,7 +13683,7 @@
       "before": 2,
       "after": 3,
       "hoverAfter": 3,
-      "frame": 505
+      "frame": 508
     },
     "solar": {
       "ready": true,
@@ -13700,16 +13700,16 @@
       "gaiaYearOffset": 0,
       "gaiaObserver": "sun",
       "camera": {
-        "x": -21.149608915311365,
-        "y": 79.86591505136344,
-        "z": 101.12724617922136,
+        "x": -21.149608915311468,
+        "y": 79.86591505136339,
+        "z": 101.12724617922137,
         "targetX": 0,
         "targetY": 0,
         "targetZ": 0
       },
       "transitioning": false
     },
-    "milkyWayMethodOpenMs": 117,
+    "milkyWayMethodOpenMs": 115,
     "neighbourhood": {
       "ready": true,
       "view": "neighbourhood",
@@ -13740,7 +13740,7 @@
         "full": 213,
         "reduced": 160,
         "nodes": 224,
-        "updateMs": 0.3999999761581421
+        "updateMs": 0.5
       }
     },
     "neighbourhoodBarnard": {
@@ -13815,9 +13815,9 @@
       "gaiaYearOffset": 0,
       "gaiaObserver": "sun",
       "camera": {
-        "x": -0.19082005588843606,
-        "y": 0.450000000000005,
-        "z": 7.797665529264008,
+        "x": -0.18430754354772597,
+        "y": 0.4500000000000048,
+        "z": 7.797822178620947,
         "targetX": 0,
         "targetY": 0,
         "targetZ": 0
@@ -13827,7 +13827,7 @@
       "transferBytes": 4200
     },
     "discoveryFootprints": {
-      "openWallMs": 115,
+      "openWallMs": 150,
       "allRows": 6473,
       "maxCoordinateError": 2.2737367544323206e-13
     },
@@ -13835,7 +13835,7 @@
       "ready": true,
       "view": "planet",
       "planet": "TRAPPIST-1 e",
-      "fps": 24,
+      "fps": 23,
       "drawCalls": 4,
       "triangles": 26498,
       "systems": 4865,
@@ -13859,7 +13859,7 @@
       "ready": true,
       "view": "system",
       "planet": "Kepler-16 b",
-      "fps": 60,
+      "fps": 59,
       "drawCalls": 8,
       "triangles": 7188,
       "systems": 4865,
