@@ -144,7 +144,9 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .loading-state p, .error-state p { color: var(--text-muted); font-size: 14px; }
 .loading-line { display: block; width: 160px; height: 1px; margin: 28px auto; overflow: hidden; background: var(--line); }
 .loading-line::after { content: ''; display: block; width: 45%; height: 1px; background: var(--accent); animation: loading-slide 1.4s ease-in-out infinite alternate; }
-.error-state .primary-button { margin: 18px auto; }
+.error-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 20px; margin: 18px 0 8px; }
+.error-state .primary-button { margin: 0; }
+.error-actions .text-button { min-height: 52px; color: var(--text); }
 .error-state > a { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; color: var(--text-muted); font-size: 11px; }
 @keyframes slow-turn { to { transform: rotate(360deg); } }
 @keyframes loading-slide { from { transform: translateX(-20%); } to { transform: translateX(180%); } }

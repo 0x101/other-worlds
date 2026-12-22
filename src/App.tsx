@@ -13,8 +13,7 @@ import StoryMomentControls from './components/StoryMomentControls';
 import Expedition from './components/Expedition';
 import DiscoveryFootprints from './components/DiscoveryFootprints';
 import type { Catalogue, ExperienceName, JourneyState, PlanetRow, Provenance, ShareTemplate, TraceabilityCatalogue, ViewName } from './types';
-import { parseCatalogue } from './lib/catalogue';
-import { parseTraceability, validateTraceability } from './lib/traceability';
+import { EMPTY_CATALOGUE, loadCatalogueSnapshot, viewRequiresCatalogue } from './lib/catalogueLoader';
 import { DEFAULT_JOURNEY, parseJourney, updateBrowserUrl } from './lib/urlState';
 import { formatValue, generateWorld, systemArchitecture } from './lib/world';
 import { SOLAR_SNAPSHOT, lookBackGeometry } from './lib/goldenPath';
@@ -182,30 +181,28 @@ export default function App() {
     return () => window.removeEventListener('keydown', returnFromApproach);
   }, [solarApproach]);
 
+  const catalogueRequired = viewRequiresCatalogue(journey.view);
+  const cataloguePending = catalogueRequired && !catalogue;
+  const sceneCatalogue = catalogue ?? EMPTY_CATALOGUE;
+
   useEffect(() => {
+    if (!catalogueRequired || catalogue) {
+      setLoadError(null);
+      return;
+    }
     let active = true;
     setLoadError(null);
-    Promise.all([
-      fetch(`${import.meta.env.BASE_URL}data/pscomppars.json`).then((response) => { if (!response.ok) throw new Error(`Catalogue request failed (${response.status}).`); return response.json(); }),
-      fetch(`${import.meta.env.BASE_URL}data/provenance.json`).then((response) => { if (!response.ok) throw new Error(`Provenance request failed (${response.status}).`); return response.json(); }),
-      fetch(`${import.meta.env.BASE_URL}data/pscomppars-traceability.json`).then((response) => { if (!response.ok) throw new Error(`Traceability request failed (${response.status}).`); return response.json(); }),
-      fetch(`${import.meta.env.BASE_URL}data/traceability-provenance.json`).then((response) => { if (!response.ok) throw new Error(`Traceability provenance request failed (${response.status}).`); return response.json(); }),
-    ]).then(([raw, source, traceRaw, traceSource]: [unknown, Provenance, unknown, Provenance]) => {
+    loadCatalogueSnapshot().then((snapshot) => {
       if (!active) return;
-      const parsed = parseCatalogue(raw);
-      const parsedTrace = parseTraceability(traceRaw);
-      if (parsed.planets.length !== source.rowCount) throw new Error(`Snapshot integrity mismatch: ${parsed.planets.length} rows loaded, ${source.rowCount} expected.`);
-      if (parsedTrace.rows.length !== traceSource.rowCount) throw new Error(`Traceability snapshot integrity mismatch: ${parsedTrace.rows.length} rows loaded, ${traceSource.rowCount} expected.`);
-      validateTraceability(parsed, parsedTrace);
-      setCatalogue(parsed);
-      setProvenance(source);
-      setTraceability(parsedTrace);
-      setTraceProvenance(traceSource);
+      setCatalogue(snapshot.catalogue);
+      setProvenance(snapshot.provenance);
+      setTraceability(snapshot.traceability);
+      setTraceProvenance(snapshot.traceProvenance);
     }).catch((error: unknown) => {
       if (active) setLoadError(error instanceof Error ? error.message : 'The catalogue could not be read.');
     });
     return () => { active = false; };
-  }, [loadAttempt]);
+  }, [catalogueRequired, catalogue, loadAttempt]);
 
   const selected = journey.planetName && catalogue ? catalogue.byName.get(journey.planetName) ?? null : null;
   const siblings = useMemo(() => selected && catalogue ? catalogue.systems.get(selected.hostname) ?? [selected] : [], [catalogue, selected]);
@@ -345,9 +342,9 @@ export default function App() {
   return (
     <main className={`app view-${journey.view} experience-${journey.experience} ${earthExpeditionActive ? 'earth-expedition-active' : ''} ${sceneReady ? 'scene-ready' : ''}`} data-view={journey.view} data-story={journey.story ?? undefined} data-story-step={journey.storyStep ?? undefined}>
       <div className="scene-poster" aria-hidden="true"><span /><span /><span /></div>
-      {catalogue && !sceneFailed && (
+      {!sceneFailed && (
         <Scene
-          catalogue={catalogue}
+          catalogue={sceneCatalogue}
           view={journey.view}
           planet={selected}
           cameraState={journey.camera}
@@ -372,7 +369,7 @@ export default function App() {
           onFailure={() => { setSceneFailed(true); setSceneReady(true); }}
         />
       )}
-      {catalogue && sceneFailed && <StaticScene catalogue={catalogue} view={journey.view} planet={selected} solarEpoch={journey.solarEpoch} solarApproach={solarApproach} issEpoch={journey.issEpoch} moonEpoch={journey.moonEpoch} gaiaYearOffset={journey.gaiaYearOffset} gaiaObserver={journey.gaiaObserver} galacticFrame={journey.galacticFrame} onSelect={selectPlanet} onGaiaSelect={setSelectedGaia} />}
+      {(catalogue || !catalogueRequired) && sceneFailed && <StaticScene catalogue={sceneCatalogue} view={journey.view} planet={selected} solarEpoch={journey.solarEpoch} solarApproach={solarApproach} issEpoch={journey.issEpoch} moonEpoch={journey.moonEpoch} gaiaYearOffset={journey.gaiaYearOffset} gaiaObserver={journey.gaiaObserver} galacticFrame={journey.galacticFrame} onSelect={selectPlanet} onGaiaSelect={setSelectedGaia} />}
       <div className="scene-vignette" aria-hidden="true" />
 
       <header className="app-header">
@@ -388,27 +385,30 @@ export default function App() {
         </nav>
       </header>
 
-      {!catalogue && !loadError && (
+      {cataloguePending && !loadError && (
         <section className="loading-state" aria-live="polite">
           <Orbit size={34} strokeWidth={1} />
-          <h1>Opening our place in the universe</h1>
-          <p>Reading the included NASA Exoplanet Archive snapshot…</p>
+          <h1>Opening your destination</h1>
+          <p>Reading the preserved NASA Exoplanet Archive snapshot for this destination…</p>
           <span className="loading-line" />
         </section>
       )}
 
-      {loadError && (
+      {cataloguePending && loadError && (
         <section className="error-state" role="alert">
-          <span className="section-label">DATA CONNECTION INTERRUPTED</span>
-          <h1>The atlas could not be opened.</h1>
+          <span className="section-label">PRESERVED SNAPSHOT UNAVAILABLE</span>
+          <h1>This destination could not be opened.</h1>
           <p>{loadError}</p>
-          <button className="primary-button" onClick={() => setLoadAttempt((value) => value + 1)}>Try the snapshot again <ArrowRight size={17} /></button>
+          <div className="error-actions">
+            <button className="primary-button" onClick={() => setLoadAttempt((value) => value + 1)}>Try the snapshot again <ArrowRight size={17} /></button>
+            <button className="text-button" onClick={() => goToView('earth')}>Return to Earth <Home size={15} /></button>
+          </div>
           <a href="https://exoplanetarchive.ipac.caltech.edu/docs/TAP/usingTAP.html" target="_blank" rel="noreferrer">Check the NASA TAP documentation <ArrowUpRight size={14} /></a>
         </section>
       )}
 
-      {catalogue && <Expedition catalogue={catalogue} view={journey.view} planet={selected} gaiaStar={selectedGaia} solarEpoch={solarReadoutEpoch} solarApproach={solarApproach} issEpoch={journey.issEpoch} moonEpoch={journey.moonEpoch} gaiaYearOffset={journey.gaiaYearOffset} gaiaObserver={journey.gaiaObserver} galacticFrame={journey.galacticFrame} story={journey.story} storyStep={journey.storyStep} solarPlaying={solarPlaying} solarPlaybackRate={solarPlaybackRate} reducedMotion={reducedMotion} staticMode={sceneFailed} onView={goToView} onSelect={selectPlanet} onGaiaSelect={setSelectedGaia} onSolarApproach={setSolarApproach} onSolarEpoch={selectSolarEpoch} onIssEpoch={changeIssEpoch} onMoonEpoch={changeMoonEpoch} onGaiaYearOffset={selectGaiaYearOffset} onGaiaObserver={selectGaiaObserver} onGalacticFrame={selectGalacticFrame} onStoryStart={() => startStory('you-are-here')} onStoryStep={selectStoryStep} onStoryExit={() => navigate({ story: null, storyStep: null })} onStoryShare={() => setStoryShareOpen(true)} onSolarPlayingChange={setSolarPlaying} onSolarPlaybackRateChange={setSolarPlaybackRate} />}
-      {catalogue && !sceneFailed && (journey.view === 'earth' || journey.view === 'solar' || journey.view === 'system') && (
+      {(catalogue || !catalogueRequired) && <Expedition catalogue={sceneCatalogue} view={journey.view} planet={selected} gaiaStar={selectedGaia} solarEpoch={solarReadoutEpoch} solarApproach={solarApproach} issEpoch={journey.issEpoch} moonEpoch={journey.moonEpoch} gaiaYearOffset={journey.gaiaYearOffset} gaiaObserver={journey.gaiaObserver} galacticFrame={journey.galacticFrame} story={journey.story} storyStep={journey.storyStep} solarPlaying={solarPlaying} solarPlaybackRate={solarPlaybackRate} reducedMotion={reducedMotion} staticMode={sceneFailed} onView={goToView} onSelect={selectPlanet} onGaiaSelect={setSelectedGaia} onSolarApproach={setSolarApproach} onSolarEpoch={selectSolarEpoch} onIssEpoch={changeIssEpoch} onMoonEpoch={changeMoonEpoch} onGaiaYearOffset={selectGaiaYearOffset} onGaiaObserver={selectGaiaObserver} onGalacticFrame={selectGalacticFrame} onStoryStart={() => startStory('you-are-here')} onStoryStep={selectStoryStep} onStoryExit={() => navigate({ story: null, storyStep: null })} onStoryShare={() => setStoryShareOpen(true)} onSolarPlayingChange={setSolarPlaying} onSolarPlaybackRateChange={setSolarPlaybackRate} />}
+      {(catalogue || !catalogueRequired) && !sceneFailed && (journey.view === 'earth' || journey.view === 'solar' || journey.view === 'system') && (
         <button className="scene-fit" onClick={() => { setSolarApproach(null); setFitRequest((request) => request + 1); }} aria-label={journey.view === 'system' ? `Fit ${selected?.hostname ?? 'system'} system` : journey.view === 'earth' ? 'Fit Earth' : 'Fit Solar System'} title="Fit the whole place in the usable view">
           <Maximize2 size={15} /><span>Fit place</span>
         </button>
@@ -489,9 +489,9 @@ export default function App() {
       )}
       {catalogue && journeysOpen && <JourneysPanel catalogue={catalogue} onSelect={selectPlanet} onStartStory={startStory} onClose={() => setJourneysOpen(false)} />}
       {catalogue && journey.view === 'atlas' && discoveryOpen && <DiscoveryFootprints catalogue={catalogue} onClose={() => setDiscoveryOpen(false)} />}
-      {catalogue && journey.story && journey.storyStep && storyShareOpen && <StoryShareDialog journey={journey} onClose={() => setStoryShareOpen(false)} />}
+      {journey.story && journey.storyStep && storyShareOpen && <StoryShareDialog journey={journey} onClose={() => setStoryShareOpen(false)} />}
 
-      {sceneFailed && !journey.shareTemplate && !journey.evidenceOpen && !storyShareOpen && !discoveryOpen && !journeysOpen && <div className="fallback-notice" role="status">3D is unavailable. Still reconstructions are active; the full journey remains accessible.</div>}
+      {sceneFailed && !cataloguePending && !journey.shareTemplate && !journey.evidenceOpen && !storyShareOpen && !discoveryOpen && !journeysOpen && <div className="fallback-notice" role="status">3D is unavailable. Still reconstructions are active; the full journey remains accessible.</div>}
       {toast && <div className="toast" role="status">{toast}</div>}
       <div key={`${journey.view}-${selected?.pl_name ?? 'home'}`} className="journey-wipe" aria-hidden="true" />
     </main>

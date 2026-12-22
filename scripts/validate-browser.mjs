@@ -101,6 +101,22 @@ function watch(page, label) {
   page.on('response', (response) => { if (response.status() >= 400) failedResponses.push({ page: label, status: response.status(), url: response.url() }); });
 }
 
+const catalogueFiles = ['pscomppars.json', 'provenance.json', 'pscomppars-traceability.json', 'traceability-provenance.json'];
+
+function observeCatalogueRequests(page) {
+  const counts = Object.fromEntries(catalogueFiles.map((file) => [file, 0]));
+  page.on('request', (request) => {
+    const pathname = new URL(request.url()).pathname;
+    const file = catalogueFiles.find((name) => pathname.endsWith(`/data/${name}`));
+    if (file) counts[file] += 1;
+  });
+  return () => ({ ...counts });
+}
+
+function catalogueRequestTotal(counts) {
+  return Object.values(counts).reduce((sum, count) => sum + count, 0);
+}
+
 async function ready(page, view) {
   await page.waitForFunction((expected) => window.__OTHER_WORLDS__?.ready && window.__OTHER_WORLDS__?.view === expected, view, { timeout: 30_000 });
   await page.waitForTimeout(2100);
@@ -1693,9 +1709,11 @@ try {
     history.replaceState = (...args) => { window.__validationHistory.replace += 1; return replace(...args); };
     history.pushState = (...args) => { window.__validationHistory.push += 1; return push(...args); };
   });
+  const mainCatalogueRequests = observeCatalogueRequests(page);
   await page.goto(base, { waitUntil: 'networkidle' });
   await ready(page, 'earth');
   check('cold start opens Earth with a You Are Here frame', await page.locator('.earth-copy').isVisible() && await page.getByText(/You are here \/ Earth/i).isVisible());
+  check('cold Earth makes zero NASA catalogue requests', catalogueRequestTotal(mainCatalogueRequests()) === 0, mainCatalogueRequests());
   const earthFraming = await framingSnapshot(page);
   const earthBounds = projectedSphere(earthFraming, 2.055);
   check('desktop Earth fits the actual globe inside its unobscured safe frame', insideFrame(earthBounds, earthFraming.frame) && earthFraming.centerHit === 'CANVAS', { ...earthFraming, globe: earthBounds });
@@ -1788,6 +1806,7 @@ try {
   await page.reload({ waitUntil: 'networkidle' });
   await ready(page, 'earth');
   check('ISS exact-link reload restores the open expedition and selected millisecond', page.url() === selectedIssUrl && await page.locator('.iss-selected-time time').getAttribute('datetime') === '2026-11-27T09:39:25.185Z' && await page.evaluate(() => window.__OTHER_WORLDS__?.issEpoch === '2026-11-27T09:39:25.185Z'));
+  check('cold ISS exact-link reload makes zero NASA catalogue requests', catalogueRequestTotal(mainCatalogueRequests()) === 0, mainCatalogueRequests());
   await page.getByText('Orbit, staleness & scale', { exact: true }).click();
   check('ISS source audit exposes exact epoch, historical age, no live refresh, and no invented accuracy bound', await page.getByText('2026-11-27T09:29:25.185696Z', { exact: true }).isVisible() && await page.getByText(/9 h 52 min old when preserved/).isVisible() && await page.getByText(/not an accuracy guarantee/).isVisible() && await page.getByText(/No live position, runtime refresh/).isVisible());
   await shot(page, 'desktop-earth-iss-method');
@@ -1826,6 +1845,7 @@ try {
   await page.reload({ waitUntil: 'networkidle' });
   await ready(page, 'earth');
   check('Moon exact-link reload restores the open expedition and selected instant', page.url() === selectedMoonUrl && await page.locator('.moon-expedition .iss-selected-time time').getAttribute('datetime') === '2026-12-18T03:00:00.000Z' && await page.evaluate(() => window.__OTHER_WORLDS__?.moonEpoch === '2026-12-18T03:00:00.000Z'));
+  check('cold Moon exact-link reload makes zero NASA catalogue requests', catalogueRequestTotal(mainCatalogueRequests()) === 0, mainCatalogueRequests());
   await page.getByText('Ephemeris, time & scale', { exact: true }).click();
   check('Moon source audit exposes reference epoch, time scales, display compression, and scientific limits', await page.getByText('2026-12-18T00:00:00.000Z', { exact: true }).isVisible() && await page.getByText(/UT1 ≈ UTC/).isVisible() && await page.getByText(/not an accuracy guarantee/).isVisible() && await page.getByText(/not an observed surface portrait or calculated phase/).isVisible());
   await shot(page, 'desktop-earth-moon-method');
@@ -2006,6 +2026,7 @@ try {
   await page.reload({ waitUntil: 'networkidle' });
   await ready(page, 'solar');
   check('selected Solar System epoch survives an exact-link reload at 00:00 UTC', page.url() === selectedSolarUrl && await page.locator('.solar-time time').getAttribute('datetime') === '2027-01-02T00:00:00.000Z' && await page.locator('.solar-time time').getByText('02 JAN 2027 · 00:00 UTC', { exact: true }).isVisible());
+  check('cold Solar exact-link reload makes zero NASA catalogue requests', catalogueRequestTotal(mainCatalogueRequests()) === 0, mainCatalogueRequests());
 
   await page.mouse.move(1040, 420);
   await page.mouse.down();
@@ -2035,8 +2056,12 @@ try {
   check('valid date recovery clears the input error even when the epoch was unchanged', await page.getByLabel('Choose UTC date').getAttribute('aria-invalid') === 'false' && await page.getByLabel('Choose UTC date').inputValue() === '2026-11-26' && await page.getByText('Paused · date choices select 00:00 UTC.', { exact: true }).isVisible());
   performance.solar = await page.evaluate(() => ({ ...window.__OTHER_WORLDS__ }));
 
+  await page.evaluate(() => { window.__catalogueJourneyCanvas = document.querySelector('.scene-canvas canvas'); });
   await page.getByRole('button', { name: 'Travel to nearby suns' }).click();
   await ready(page, 'neighbourhood');
+  const goldenPathCatalogueRequests = mainCatalogueRequests();
+  check('Earth to Solar to neighbourhood deduplicates each NASA file to exactly one request', catalogueFiles.every((file) => goldenPathCatalogueRequests[file] === 1), goldenPathCatalogueRequests);
+  check('catalogue arrival updates the retained Solar renderer without replacing its canvas', await page.evaluate(() => window.__catalogueJourneyCanvas === document.querySelector('.scene-canvas canvas')));
   check('Gaia neighbourhood discloses measured astrometry, derived time, fixed radius, incompleteness, and the unofficial thread', await page.getByText('Gaia DR3 measured J2016.0 astrometry · derived selected-time directions · fixed reference-distance display · illustrative six-star thread · not a complete census', { exact: true }).isVisible() && await page.getByText('Gaia DR3 neighbourhood / J2016.0', { exact: true }).isVisible() && await page.evaluate(() => document.querySelector('.scene-canvas')?.dataset.gaiaReferenceThreadSourceIds?.split(',').length === 6));
   check('Gaia selected time starts at J2016.0 with no playback or redundant URL state', await page.locator('.gaia-time output').textContent() === 'J2016.0 · reference epoch · TCB' && !page.url().includes('gaiaTime=') && await page.getByRole('button', { name: /Play/ }).count() === 0 && await page.getByRole('button', { name: 'Reset to Gaia J2016.0' }).isDisabled());
   await noOverflow(page, 'desktop Gaia neighbourhood');
@@ -3408,8 +3433,21 @@ try {
   await fallbackPage.locator('.static-solar:not(.static-solar-approach)').waitFor();
   check('no-WebGL return restores the whole Solar still and unchanged selected epoch', await fallbackPage.locator('.scene-return').count() === 0 && await fallbackPage.locator('.static-solar [data-solar-body="Earth"]').evaluate((element, expected) => element.getAttribute('data-eqj-au') === expected.eqj && element.getAttribute('data-ecl-au') === expected.ecl && document.querySelector('.solar-time time')?.dateTime === expected.epoch, staticEarthBefore));
   await shot(fallbackPage, 'desktop-static-solar-returned');
+  let releaseStaticCatalogue;
+  const staticCatalogueGate = new Promise((resolve) => { releaseStaticCatalogue = resolve; });
+  let staticCatalogueHeld = false;
+  await fallbackPage.route('**/data/pscomppars.json', async (route) => {
+    staticCatalogueHeld = true;
+    await staticCatalogueGate;
+    await route.continue();
+  });
   await fallbackPage.getByRole('button', { name: 'Travel to nearby suns' }).click();
+  await fallbackPage.locator('.loading-state').waitFor();
+  check('no-WebGL dependent loading keeps the URL, suppresses fallback chrome, and exposes no empty neighbourhood', staticCatalogueHeld && fallbackPage.url().includes('view=neighbourhood') && await fallbackPage.locator('.static-neighbourhood').count() === 0 && await fallbackPage.locator('.fallback-notice').count() === 0);
+  await shot(fallbackPage, 'desktop-static-catalogue-loading');
+  releaseStaticCatalogue();
   await fallbackPage.locator('.static-neighbourhood').waitFor();
+  await fallbackPage.unroute('**/data/pscomppars.json');
   check('no-WebGL Gaia fallback renders 384 traceable sources and discloses the unofficial six-source thread', await fallbackPage.locator('.static-neighbourhood .gaia-star').count() === 384 && await fallbackPage.locator('.static-neighbourhood [data-gaia-source]').count() === 384 && await fallbackPage.locator('.static-neighbourhood .gaia-star title').first().evaluate((element) => /^Gaia DR3 \d+:/.test(element.textContent ?? '')) && await fallbackPage.locator('.static-neighbourhood .gaia-reference-thread').getAttribute('data-source-ids') === patternIds.join(',') && (await fallbackPage.locator('.static-neighbourhood svg').getAttribute('aria-label'))?.includes('illustrative six-source thread, not an official constellation'));
   const staticBarnard = fallbackPage.locator(`.static-neighbourhood [data-gaia-source="${BARNARD_SOURCE_ID}"]`);
   const staticBarnardBefore = await staticBarnard.getAttribute('data-display-position');
@@ -3538,15 +3576,86 @@ try {
   await exerciseWorldStory(fallbackPage, 'no-WebGL', { staticMode: true, capturePrefix: 'desktop-static-world-story' });
   await fallbackContext.close();
 
+  const localContext = await browser.newContext({ viewport: { width: 1280, height: 800 }, permissions: ['clipboard-read', 'clipboard-write'] });
+  const localPage = await localContext.newPage();
+  watch(localPage, 'catalogue-free-local');
+  const localCatalogueRequests = observeCatalogueRequests(localPage);
+  await localPage.goto(`${base}/?story=looking-back&storyStep=1`, { waitUntil: 'networkidle' });
+  await ready(localPage, 'earth');
+  await localPage.getByRole('button', { name: 'Share this moment' }).click();
+  await localPage.getByRole('dialog').waitFor();
+  check('cold Earth authored-story Share works without a catalogue', await localPage.locator('#story-exact-link').inputValue() === `${base}/?story=looking-back&storyStep=1` && await localPage.getByText('NASA Blue Marble composite · enlarged local portrait · not a live cloud view', { exact: true }).isVisible());
+  await shot(localPage, 'desktop-catalogue-free-earth-story-share');
+  await localPage.keyboard.press('Escape');
+  await localPage.goto(`${base}/?view=solar&story=you-are-here&storyStep=2`, { waitUntil: 'networkidle' });
+  await ready(localPage, 'solar');
+  check('cold Solar authored story opens independently at its exact destination', localPage.url() === `${base}/?view=solar&story=you-are-here&storyStep=2` && await localPage.locator('.solar-copy').getAttribute('data-story-step') === '2');
+  await shot(localPage, 'desktop-catalogue-free-solar-story');
+  await localPage.getByRole('button', { name: 'Share this moment' }).click();
+  await localPage.getByRole('dialog').waitFor();
+  check('cold Solar authored-story Share works without a catalogue', await localPage.locator('#story-exact-link').inputValue() === `${base}/?view=solar&story=you-are-here&storyStep=2` && await localPage.getByText('Derived selected-epoch geometry · enlarged bodies · logarithmic distances', { exact: true }).isVisible());
+  await shot(localPage, 'desktop-catalogue-free-solar-story-share');
+  await localPage.keyboard.press('Escape');
+  check('Earth and Solar stories plus both Share dialogs make zero NASA catalogue requests', catalogueRequestTotal(localCatalogueRequests()) === 0, localCatalogueRequests());
+  await localContext.close();
+
+  const loadingContext = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+  const loadingPage = await loadingContext.newPage();
+  watch(loadingPage, 'catalogue-loading');
+  const loadingRequests = observeCatalogueRequests(loadingPage);
+  let releaseAtlas;
+  const atlasGate = new Promise((resolve) => { releaseAtlas = resolve; });
+  let atlasHeld = false;
+  await loadingPage.route('**/data/pscomppars.json', async (route) => {
+    atlasHeld = true;
+    await atlasGate;
+    await route.continue();
+  });
+  await loadingPage.goto(`${base}/?view=atlas`, { waitUntil: 'domcontentloaded' });
+  await loadingPage.locator('.loading-state').waitFor();
+  await loadingPage.evaluate(() => { window.__catalogueLoadingCanvas = document.querySelector('.scene-canvas canvas'); });
+  check('held Atlas request shows explicit loading, preserves the exact URL, and exposes no partial atlas or counts', atlasHeld && loadingPage.url() === `${base}/?view=atlas` && await loadingPage.getByText('Reading the preserved NASA Exoplanet Archive snapshot for this destination…', { exact: true }).isVisible() && await loadingPage.locator('.atlas-intro, .search-dock, .catalogue-count, .static-atlas').count() === 0);
+  check('catalogue loading suppresses retained-scene wayfinding and boundary instrumentation', await loadingPage.locator('.scene-canvas').getAttribute('data-catalogue-pending') === 'true' && await loadingPage.locator('.scene-range-cue, .scene-home-cue, .scene-boundary-cue').evaluateAll((elements) => elements.every((element) => element.hidden)));
+  check('reduced-motion catalogue loading has no CSS animation', await loadingPage.locator('.loading-state > svg').evaluate((element) => getComputedStyle(element).animationName === 'none') && await loadingPage.locator('.loading-line').evaluate((element) => getComputedStyle(element, '::after').animationName === 'none'));
+  await shot(loadingPage, 'desktop-catalogue-loading-reduced-motion');
+  await loadingPage.setViewportSize({ width: 375, height: 812 });
+  await noOverflow(loadingPage, 'mobile catalogue loading');
+  await shot(loadingPage, 'mobile-catalogue-loading');
+  await loadingPage.setViewportSize({ width: 1280, height: 800 });
+  releaseAtlas();
+  await ready(loadingPage, 'atlas');
+  await loadingPage.unroute('**/data/pscomppars.json');
+  const loadedRequests = loadingRequests();
+  check('released Atlas request reaches all 6,473 rows on the same canvas with one request per file', await loadingPage.locator('.catalogue-count').getByText('6,473', { exact: true }).isVisible() && await loadingPage.evaluate(() => window.__OTHER_WORLDS__?.planets === 6473 && window.__catalogueLoadingCanvas === document.querySelector('.scene-canvas canvas')) && catalogueFiles.every((file) => loadedRequests[file] === 1), loadedRequests);
+  await shot(loadingPage, 'desktop-catalogue-loaded-atlas');
+  await loadingContext.close();
+
   const errorContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const errorPage = await errorContext.newPage();
+  const errorRequests = observeCatalogueRequests(errorPage);
   await errorPage.route('**/data/pscomppars.json', (route) => route.abort());
-  await errorPage.goto(base, { waitUntil: 'networkidle' });
-  check('catalogue failure shows an explicit error state', await errorPage.getByText('The atlas could not be opened.').isVisible());
+  const failedDestination = `${base}/?planet=TRAPPIST-1+e&view=planet&mode=observatory`;
+  await errorPage.goto(failedDestination, { waitUntil: 'networkidle' });
+  check('catalogue failure shows a route-scoped error without a partial destination', await errorPage.getByText('This destination could not be opened.').isVisible() && errorPage.url() === failedDestination && await errorPage.locator('.world-intro, .planet-actions, .static-planet').count() === 0 && await errorPage.locator('.scene-range-cue, .scene-home-cue, .scene-boundary-cue').evaluateAll((elements) => elements.every((element) => element.hidden)));
+  await shot(errorPage, 'desktop-catalogue-error');
+  await errorPage.setViewportSize({ width: 375, height: 812 });
+  await noOverflow(errorPage, 'mobile catalogue error');
+  await shot(errorPage, 'mobile-catalogue-error');
+  await errorPage.setViewportSize({ width: 1280, height: 800 });
+  const requestsBeforeEarthReturn = catalogueRequestTotal(errorRequests());
+  await errorPage.getByRole('button', { name: 'Return to Earth', exact: true }).click();
+  await ready(errorPage, 'earth');
+  await errorPage.waitForTimeout(450);
+  check('Return to Earth reaches the independent shell after failure without new catalogue requests', await errorPage.locator('.earth-copy').isVisible() && await errorPage.locator('.error-state, .loading-state').count() === 0 && await errorPage.evaluate(() => window.__OTHER_WORLDS__?.planets === 0) && catalogueRequestTotal(errorRequests()) === requestsBeforeEarthReturn, errorRequests());
+  await shot(errorPage, 'desktop-catalogue-error-return-earth');
+  await errorPage.goto(failedDestination, { waitUntil: 'networkidle' });
+  await errorPage.getByText('This destination could not be opened.').waitFor();
   await errorPage.unroute('**/data/pscomppars.json');
   await errorPage.getByRole('button', { name: 'Try the snapshot again' }).click();
-  await ready(errorPage, 'earth');
-  check('data-error retry recovers the complete snapshot on Earth', await errorPage.evaluate(() => window.__OTHER_WORLDS__?.planets === 6473));
+  await ready(errorPage, 'planet');
+  check('data-error retry preserves the exact Observatory destination and recovers the complete snapshot', errorPage.url() === failedDestination && await errorPage.getByRole('dialog').isVisible() && await errorPage.evaluate(() => window.__OTHER_WORLDS__?.planets === 6473));
+  check('rejected catalogue transactions are evicted and Retry starts four fresh requests', catalogueRequestTotal(errorRequests()) === 12 && catalogueFiles.every((file) => errorRequests()[file] === 3), errorRequests());
+  await shot(errorPage, 'desktop-catalogue-retry-observatory');
   await errorContext.close();
 
   check('zero uncaught page errors', pageErrors.length === 0, pageErrors);

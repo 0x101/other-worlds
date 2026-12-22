@@ -16,6 +16,7 @@ import { gaiaInspection, hostInspection, nearestPointInspection, placeInspection
 import { displayRangeFeedback, placeDirectionCue, systemHomeGeometry } from '../lib/wayfinding';
 import { applyBoundaryInput, boundaryReady, boundaryScore, decayBoundaryIntent, type BoundaryDirection, type BoundaryIntentState } from '../lib/boundary-travel';
 import { narrativeShouldRest } from '../lib/narrative-rest';
+import { viewRequiresCatalogue } from '../lib/catalogueLoader';
 
 interface SceneProps {
   catalogue: Catalogue;
@@ -295,6 +296,7 @@ class WorldEngine {
   private gaiaSpatialUpdateMs = 0;
   private gaiaVisibilityDirty = true;
   private catalogue: Catalogue;
+  private cataloguePending = false;
   private callbacks: EngineCallbacks;
   private reducedMotion: boolean;
   private lowPower: boolean;
@@ -1797,7 +1799,23 @@ class WorldEngine {
     this.content.add(path);
   }
 
+  setCatalogue(catalogue: Catalogue): void {
+    this.catalogue = catalogue;
+  }
+
   setView(view: ViewName, planet: PlanetRow | null, solarEpoch: string, issEpoch: string | null, moonEpoch: string | null, gaiaYearOffset: number, gaiaObserver: GaiaObserver): void {
+    // A pending deep link must not erase the retained local scene or expose a partial scientific view.
+    this.cataloguePending = viewRequiresCatalogue(view) && this.catalogue.planets.length === 0;
+    if (this.cataloguePending) {
+      this.pendingActivation = null;
+      this.clearHover();
+      this.clearWayfinding();
+      this.boundaryCue.hidden = true;
+      this.controls.enabled = false;
+      this.container.dataset.cataloguePending = 'true';
+      return;
+    }
+    delete this.container.dataset.cataloguePending;
     const instant = this.reducedMotion || !this.ready;
     const previousView = this.currentView;
     const previousPlanet = this.currentPlanet;
@@ -2263,7 +2281,7 @@ class WorldEngine {
     if (now - this.lastDiagnosticAt >= 100) {
       this.container.dataset.cameraPose = [this.camera.position.x, this.camera.position.y, this.camera.position.z, this.controls.target.x, this.controls.target.y, this.controls.target.z].join(',');
       this.container.dataset.cameraTransitioning = String(this.transition !== null);
-      this.updateWayfinding();
+      if (!this.cataloguePending) this.updateWayfinding();
       this.lastDiagnosticAt = now;
     }
     this.renderer.render(this.scene, this.camera);
@@ -2378,6 +2396,7 @@ export default function Scene(props: SceneProps) {
   }, []);
 
   useEffect(() => {
+    engineRef.current?.setCatalogue(props.catalogue);
     engineRef.current?.setView(props.view, props.planet, props.solarEpoch, props.issEpoch, props.moonEpoch, props.gaiaYearOffset, props.gaiaObserver);
     if (props.view === 'solar') engineRef.current?.setSolarApproach(props.solarApproach);
     if (props.view === 'planet') engineRef.current?.setCamera(props.cameraState);

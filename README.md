@@ -31,7 +31,7 @@ Browser validation requires Playwright Chromium (`npx playwright install chromiu
 
 The application reads the bundled real snapshot at `public/data/pscomppars.json`; it does not depend on a live NASA request at runtime. `public/data/provenance.json` records the exact request URL, query, fetch time, counts, field list, missing counts, attribution, and composite-table caveat. `data-query.sql` contains the same query.
 
-A separate 3.5 MiB columnar companion adds source uncertainties, limit flags, per-parameter publications, and discovery instrument metadata. Its 17 MiB raw response remains reproducible at `data/raw/pscomppars-traceability.json` and is not shipped. Both files are cross-checked for all 6,473 planets before the atlas opens. Raw JSON/CSV export is available in the evidence inspector.
+A separate 3.5 MiB columnar companion adds source uncertainties, limit flags, per-parameter publications, and discovery instrument metadata. Its 17 MiB raw response remains reproducible at `data/raw/pscomppars-traceability.json` and is not shipped. The base, companion, and both provenance records load as one validated transaction only when a catalogue-dependent destination needs them; Earth and Solar—including their local stories and Earth-bound instruments—open without those requests. Concurrent callers share one request per file, success is retained for the session, and a rejected transaction permits a fresh retry. Dependent scenes stay closed until all 6,473 planets and their traceability records agree, with exact-destination retry and an independent Return to Earth action. Raw JSON/CSV export is available in the evidence inspector.
 
 The golden route is:
 
