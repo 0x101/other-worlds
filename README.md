@@ -6,7 +6,7 @@ The included NASA Exoplanet Archive snapshot contains **6,473 unique planets in 
 
 ## Run
 
-Requires Node.js 22.12+ (developed and verified with Node.js 24.22.1).
+Requires Node.js 22.12+ (developed and verified with Node.js 26.12.1).
 
 ```bash
 npm ci

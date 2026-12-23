@@ -41,7 +41,7 @@ Golden-path production-preview validation completed on `2026-12-23` local time. 
 
 ## Real-browser release gate
 
-Playwright Chromium passed **1,037/1,037 checks against the development server and again against production `dist/`**. The final development report is timestamped `2026-12-22T20:00:51.674Z`; the fresh production-preview report is timestamped `2026-12-22T20:24:59.019Z`. Each complete gate listed 240 screenshots. Coverage includes:
+Playwright Chromium passed **1,037/1,037 checks against the development server and again against production `dist/`**. The final development report is timestamped `2026-12-23T07:57:07.551Z`; the fresh production-preview report is timestamped `2026-12-23T08:23:11.537Z`. Each complete gate listed 240 screenshots. Coverage includes:
 
 - The Atlas discovery field note leaving every point unmounted while closed, then mounting all 6,473 exact planet identities at their unchanged planetary-system RA/Dec on open. Every facility string, source coordinate, and Hammer position matches the independent browser reference within `2.274e-13`; All / Kepler / K2 / TESS isolate exactly 6,473 / 2,787 / 550 / 1,027 rows without name-prefix or telescope inference. Native keyboard filtering, reverse focus containment, settled 44 px targets and collision-free geometry at desktop, mobile, 768 px, 1024 px, reduced-motion, and no-WebGL sizes passed. Escape, close, and exposed backdrop dismissal unmount the points and restore trigger focus; the no-WebGL status notice stays clear of the title and returns after close. Atlas search, canvas/static scene, and exact URL remain unchanged, and the disclosure makes zero network requests.
 
@@ -90,13 +90,26 @@ Playwright Chromium passed **1,037/1,037 checks against the development server a
 
 | Template | Filename | Dimensions | Bytes | Result |
 |---|---|---:|---:|---|
-| Portrait | `trappist-1-e-portrait.png` | 1800 × 2250 | 2,748,679 | PNG signature, dimensions, nonempty content, exact link, preview, and download passed |
-| Field Note | `trappist-1-e-field-note.png` | 2400 × 1800 | 1,124,604 | PNG signature, dimensions, nonempty content, exact link, preview, and download passed |
-| Orbital Study | `trappist-1-e-orbital-study.png` | 2200 × 2200 | 545,266 | PNG signature, dimensions, nonempty content, exact link, preview, and download passed |
+| Portrait | `trappist-1-e-portrait.png` | 1800 × 2250 | 2,750,447 | PNG signature, dimensions, nonempty content, exact link, preview, and download passed |
+| Field Note | `trappist-1-e-field-note.png` | 2400 × 1800 | 1,125,552 | PNG signature, dimensions, nonempty content, exact link, preview, and download passed |
+| Orbital Study | `trappist-1-e-orbital-study.png` | 2200 × 2200 | 545,790 | PNG signature, dimensions, nonempty content, exact link, preview, and download passed |
 
 Reduced-motion separately downloaded a nonempty 2400 × 1800 Field Note (1,176,968 bytes), and the no-WebGL context separately downloaded a nonempty 2200 × 2200 Orbital Study (542,832 bytes). File existence alone was not used as visual validation.
 
 ## Responsive and visual evidence
+
+Run 028's **30 final public production captures** were opened and visually inspected after the completed production-preview gate. Every file was present in the final report and below 3 MB before inspection. No release-blocking visual defect was found in these captures:
+
+| Captures | Viewport/output | Visually checked |
+|---|---|---|
+| `desktop-earth.png`, `desktop-solar.png`, `desktop-neighbourhood.png`, `desktop-system.png`, `desktop-planet.png`, `desktop-lookback.png` | 1440 × 960 | The complete Earth → Solar System → Gaia neighbourhood → real exoplanet system → imagined portrait → schematic look-back route remains nonblank, readable, spatially coherent, and clear about measured, derived, and imagined content |
+| `desktop-story-barnard.png`, `desktop-you-are-here-neighbourhood.png`, `desktop-world-story-portrait.png`, `desktop-moving-sky-future.png`, `desktop-looking-back-lookback.png` | 1440 × 960 | All five authored stories retain their intended persistent-scene composition, active moment, scientific limits, local controls, and route home |
+| `mobile-story-share.png`, `mobile-you-are-here-share.png`, `mobile-world-story-share.png`, `mobile-moving-sky-share.png`, `mobile-looking-back-share.png` | 375 × 812 | Every story's exact-link Share state remains readable and contained on a phone; close/copy controls, selected-link clipboard recovery, and canonical story context are visible without page overflow |
+| `desktop-story-reduced-motion-home.png`, `desktop-you-are-here-reduced-motion-solar.png`, `desktop-world-story-reduced-motion-earth-comparison.png` | 1280 × 800 | Reduced-motion stories retain nonblank settled scenes, explicit rather than automatic time controls, bounded comparison content, and unobstructed story navigation |
+| `desktop-static-story-home.png`, `desktop-static-looking-back-barnard.png`, `desktop-static-world-story-portrait.png` | 1280 × 800 | No-WebGL equivalents retain informative still reconstructions, explicit fallback status, selected-time/observer or portrait evidence, and complete story controls without a black canvas |
+| `desktop-evidence.png`, `desktop-world-story-how-do-we-know.png`, `desktop-earth-comparison.png` | 1440 × 960 | Observatory provenance/uncertainty, the native evidence explanation, archive/derived/imagined distinctions, and the TRAPPIST-1 e ↔ Earth comparison remain readable and compositionally bounded |
+| `desktop-gaia-method.png`, `desktop-discovery-all.png` | 1440 × 960 | The fixed-reference Gaia survey context and all-row discovery-geography figure remain nonblank, sourced, scientifically qualified, and clear of their controls |
+| `share-trappist-1-e-portrait.png`, `share-trappist-1-e-field-note.png`, `share-trappist-1-e-orbital-study.png` | 1800 × 2250; 2400 × 1800; 2200 × 2200 | All three actual downloaded PNGs are nonempty finished compositions with legible source/derived/imagined labels, exact-view QR codes, and no clipped scientific content |
 
 Run 027's **14 affected final public production captures** were opened and visually inspected after the completed production-preview gate. Every file was present in the final report and below 3 MB before inspection. No unresolved visual defect remains:
 
@@ -354,23 +367,23 @@ The Solar date pass found that an invalid controlled input was immediately resto
 
 ## Performance observations
 
-The run-027 production software-Chromium diagnostic sample, validated at `2026-12-22T20:24:59.019Z`, reported:
+The run-028 production software-Chromium diagnostic sample, validated at `2026-12-23T08:23:11.537Z`, reported:
 
 | View | FPS | Draw calls | Triangles |
 |---|---:|---:|---:|
-| Earth | 44 | 2 | 20,896 |
-| Earth + ISS expedition | 42 | 5 | 22,056 |
-| Earth + Moon expedition | 44 | 5 | 22,728 |
-| Solar System | 55 | 19 | 14,754 |
+| Earth | 37 | 2 | 20,896 |
+| Earth + ISS expedition | 32 | 5 | 22,056 |
+| Earth + Moon expedition | 33 | 5 | 22,728 |
+| Solar System | 45 | 19 | 14,754 |
 | Gaia neighbourhood + host overlay | 59 | 5 | 2 |
 | Gaia Barnard observer at +2,000 years | 60 | 5 | 4 |
 | Look-back | 60 | 3 | 722 |
-| Atlas | 60 | 6 | 2 |
-| TRAPPIST-1 e portrait | 23 | 4 | 26,498 |
-| Kepler-16 circumbinary system | 59 | 8 | 7,188 |
+| Atlas | 42 | 6 | 2 |
+| TRAPPIST-1 e portrait | 14 | 4 | 26,498 |
+| Kepler-16 circumbinary system | 48 | 8 | 7,188 |
 | Mobile Kepler-16 circumbinary system | 60 | 8 | 5,748 |
 
-Opening the method and decoding both local context figures measured **115 ms** wall time in production; neither image was requested by the cold scene. The separate discovery disclosure's 6,473-point open measured **150 ms** in production; all points remained unmounted while closed and opening added no request. These are individual headless timings, not general interaction-latency guarantees. The final Sun-observer performance sample recorded 384 eligible / 373 drawn / 11 culled sources, 213 full and 160 reduced points, 224 nodes, and a `0.50 ms` selection/buffer-update diagnostic. The Barnard-observer sample recorded 383 eligible / 376 drawn / 7 culled sources, 226 full and 150 reduced points, 226 nodes, and a `0.40 ms` update diagnostic. The dedicated hover sample dispatched 24 same-task pointer events and observed one additional render-frame raycast. These measurements establish the slice's actual work; they do not claim an FPS improvement over the prior run.
+Opening the method and decoding both local context figures measured **159 ms** wall time in production; neither image was requested by the cold scene. The separate discovery disclosure's 6,473-point open measured **340 ms** in production; all points remained unmounted while closed and opening added no request. These are individual headless timings, not general interaction-latency guarantees. The final Sun-observer performance sample recorded 384 eligible / 373 drawn / 11 culled sources, 213 full and 160 reduced points, 224 nodes, and a `0.50 ms` selection/buffer-update diagnostic. The Barnard-observer sample recorded 383 eligible / 376 drawn / 7 culled sources, 226 full and 150 reduced points, 226 nodes, and a `0.50 ms` update diagnostic. The dedicated hover sample dispatched 24 same-task pointer events and observed one additional render-frame raycast. These measurements establish the release candidate's actual work; they do not claim an FPS improvement over the prior run.
 
 The retained run-010 before/after motion probes used the same 1440 × 960 route and sample durations in separate software-Chromium processes:
 
@@ -387,7 +400,7 @@ Run 027 repeated the transition at the same 1440 × 960 viewport with fresh deve
 
 The retained optimization keeps the ordinary fade but renders only the Earth ↔ Solar departing group independently over the current frame without clearing the shared depth buffer. Each local scene keeps its own lights, and renderer statistics aggregate both passes. The post-change development trace recorded one **506 ms** long task and six programs with no cleanup task; the fresh production-preview trace recorded one **501 ms** task, a **533.4 ms** maximum frame, and six programs with zero console/page/HTTP errors. A separate Lambert-material experiment still produced **523 ms + 94 ms** tasks and was reverted. These are bounded software-Chromium diagnostics, not controlled physical-device benchmarks: they support removal of the extra mixed-light/cleanup compilation, **not** a claim that the roughly 500 ms first-render task or all transition jank is solved.
 
-The run-027 Earth sample recorded **8 resource entries and 986,821 transfer bytes**, with zero requests for the four NASA catalogue files; run 026 recorded 8 entries and 986,694 transfer bytes, while the eager-snapshot baseline before run 026 had 12 entries and 2,365,399 transfer bytes. The separate Atlas sampling window recorded 14 entries and 4,200 transfer bytes. Before editing, a development-mode Earth baseline recorded 102 resource entries / 16,075,286 transfer bytes and two requests per NASA file under StrictMode; that different-mode baseline is preserved for request attribution, not treated as a controlled production-byte comparison. These are diagnostic observations from one headless software-rendered environment, **not physical-device frame-rate or network benchmarks**. The raw base JSON snapshot is approximately 4.8 MiB on disk.
+The run-028 Earth sample recorded **8 resource entries and 986,821 transfer bytes**, with zero requests for the four NASA catalogue files; run 026 recorded 8 entries and 986,694 transfer bytes, while the eager-snapshot baseline before run 026 had 12 entries and 2,365,399 transfer bytes. The separate Atlas sampling window recorded **14 entries and 4,200 transfer bytes**. Before editing, a development-mode Earth baseline recorded 102 resource entries / 16,075,286 transfer bytes and two requests per NASA file under StrictMode; that different-mode baseline is preserved for request attribution, not treated as a controlled production-byte comparison. These are diagnostic observations from one headless software-rendered environment, **not physical-device frame-rate or network benchmarks**. The raw base JSON snapshot is approximately 4.8 MiB on disk.
 
 ## Known limitations
 

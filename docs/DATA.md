@@ -85,7 +85,7 @@ The displayed values are rounded for orientation. The existing Observatory retai
 - Input is an explicit UTC instant. Astronomy Engine documents that it approximates UT1 and UTC as equivalent and derives TT internally; this slice exposes no independent ephemeris uncertainty estimate.
 - Original EQJ vectors, heliocentric distances, generator version, generation time, and method are retained for the reference snapshot. Selected epochs retain both computed vectors in the pure data path and still-fallback attributes.
 - `RotateVector(Rotation_EQJ_ECL())` supplies ECL/J2000 display coordinates. The visible frame label names this display transformation; source EQJ and display ECL semantics are not conflated.
-- Previous/next-day controls and date selection pause playback. Optional playback advances six model hours per 250 ms update (one model day per nominal second), never the system clock. Reduced motion removes playback and retains manual stepping.
+- Previous/next-day controls and date selection pause playback. Optional playback advances by elapsed render time at 0.25, 1, 7, 30, or 365 model days per second, never the visitor clock. Reduced motion removes playback and retains manual stepping.
 - This eight-planet Solar System model includes no satellites or major moons and applies no light-time or aberration correction. The separate Earth-anchored ISS expedition above does not add satellites to this Solar model.
 - Display radius is `3.8 + ln(1 + au) × 6.2` scene units. Body glyphs are enlarged and rings are guides, not complete orbital paths. Epoch changes update existing meshes/rings without recreating the renderer or moving the camera.
 
